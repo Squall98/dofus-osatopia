@@ -1,0 +1,1141 @@
+<title>Cartographe Altérya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#efe9df; --panel:#f7f3ec; --panel-2:#fffdf8; --line:#ddd3c2;
+    --ink:#26211a; --muted:#6f665a; --faint:#9a8f7e;
+    --accent:#b3771e; --accent-soft:#f0e2c6; --accent-ink:#5e3d08;
+    --grid-cell:#e7ddc9; --grid-line:#cdbfa4; --grid-hover:#f4e7c6;
+    --map:#3f7d52; --map-bg:#e2efe4;
+    --pnj:#2f6bb0; --pnj-bg:#dfe9f5;
+    --mob:#b0453a; --mob-bg:#f5e1de;
+    --zaap:#7b53c4; --zaap-bg:#e9e1f6;
+    --res:#3f8f86; --res-bg:#dcefec;
+    --oth:#7a7266; --oth-bg:#e9e3d8;
+    --shadow:0 1px 2px rgba(50,38,20,.06),0 6px 20px rgba(50,38,20,.06);
+    --radius:12px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#15120d; --panel:#1e1a13; --panel-2:#252017; --line:#39301f;
+      --ink:#efe7d6; --muted:#a89c86; --faint:#7c7159;
+      --accent:#e0a63f; --accent-soft:#3a2e15; --accent-ink:#f3d493;
+      --grid-cell:#2a2417; --grid-line:#43381f; --grid-hover:#4a3c1c;
+      --map:#6fb883; --map-bg:#1e2f22; --pnj:#78add8; --pnj-bg:#1a2735;
+      --mob:#e08478; --mob-bg:#331c19; --zaap:#b394e6; --zaap-bg:#241a35;
+      --res:#6bc0b4; --res-bg:#152e2a; --oth:#b3a992; --oth-bg:#2a251b;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15120d; --panel:#1e1a13; --panel-2:#252017; --line:#39301f;
+    --ink:#efe7d6; --muted:#a89c86; --faint:#7c7159;
+    --accent:#e0a63f; --accent-soft:#3a2e15; --accent-ink:#f3d493;
+    --grid-cell:#2a2417; --grid-line:#43381f; --grid-hover:#4a3c1c;
+    --map:#6fb883; --map-bg:#1e2f22; --pnj:#78add8; --pnj-bg:#1a2735;
+    --mob:#e08478; --mob-bg:#331c19; --zaap:#b394e6; --zaap-bg:#241a35;
+    --res:#6bc0b4; --res-bg:#152e2a; --oth:#b3a992; --oth-bg:#2a251b;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+
+  header.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .brand h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(1.5rem,3vw,2.1rem);margin:0;letter-spacing:-.01em}
+  .brand .kicker{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .top-actions{display:flex;gap:8px;align-items:center}
+
+  .ctxbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:var(--panel);
+    border:1px solid var(--line);border-radius:var(--radius);padding:13px 16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .ctxbar .f{display:flex;flex-direction:column;gap:4px}
+  .ctxbar .f.grow{flex:1;min-width:180px}
+
+  label{display:block;font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0}
+  input,select,textarea{width:100%;font-family:inherit;font-size:.92rem;color:var(--ink);background:var(--panel-2);
+    border:1px solid var(--line);border-radius:9px;padding:8px 11px;transition:.12s}
+  input.mono,select.mono,textarea.mono{font-family:"IBM Plex Mono",monospace}
+  textarea{resize:vertical;min-height:60px;line-height:1.45}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .ctxbar input{min-width:90px}
+
+  .grid2{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+  @media(max-width:920px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  .mapcard{padding:16px}
+  .maptools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .maptools h2{font-family:"Fraunces",serif;font-weight:600;font-size:1.1rem;margin:0}
+  .legend{display:flex;gap:9px;flex-wrap:wrap}
+  .lg{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted);font-weight:600}
+  .lg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .lg.map i{background:var(--map)} .lg.pnj i{background:var(--pnj)} .lg.mob i{background:var(--mob)}
+  .lg.zaap i{background:var(--zaap)} .lg.res i{background:var(--res)} .lg.oth i{background:var(--oth)}
+
+  .mapview{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;overflow:auto;padding:10px}
+  svg.mapgrid{display:block;width:100%;height:auto;max-width:640px;margin:0 auto;touch-action:manipulation}
+  svg.mapgrid polygon{fill:var(--grid-cell);stroke:var(--grid-line);stroke-width:.6;cursor:pointer;transition:fill .08s}
+  svg.mapgrid polygon:hover{fill:var(--grid-hover)}
+  svg.mapgrid polygon.f-map{fill:var(--map)} svg.mapgrid polygon.f-pnj{fill:var(--pnj)}
+  svg.mapgrid polygon.f-mob{fill:var(--mob)} svg.mapgrid polygon.f-zaap{fill:var(--zaap)}
+  svg.mapgrid polygon.f-res{fill:var(--res)} svg.mapgrid polygon.f-oth{fill:var(--oth)}
+  svg.mapgrid text{font:600 5.4px "IBM Plex Mono",monospace;fill:var(--faint);pointer-events:none;opacity:.7}
+  svg.mapgrid.nonum text{display:none}
+  svg.mapgrid polygon.exist + text,svg.mapgrid polygon.f-map + text,svg.mapgrid polygon.f-pnj + text,
+  svg.mapgrid polygon.f-mob + text,svg.mapgrid polygon.f-zaap + text,svg.mapgrid polygon.f-res + text,
+  svg.mapgrid polygon.f-oth + text{fill:#fff;opacity:.95}
+  .maphint{font-size:.76rem;color:var(--faint);margin-top:9px;text-align:center}
+  .maphint b{color:var(--accent-ink)}
+
+  /* forme réelle de la carte : non marchable = creux, marchable = sol */
+  svg.mapgrid polygon.void{fill:var(--void);stroke:var(--void-line);stroke-width:.4;cursor:default}
+  svg.mapgrid polygon.walk{fill:var(--floor);stroke:var(--grid-line)}
+  svg.mapgrid polygon.exit-cell{fill:var(--exit-bg);stroke:var(--exit-line);stroke-width:1}
+  svg.mapgrid polygon.farm{fill:var(--res-bg);stroke:var(--res)}
+  :root{--void:#e2dccf;--void-line:#d6cebd;--floor:#f6efe0;--exit-bg:#cfe3cd;--exit-line:#4f8a5c}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --void:#12100b;--void-line:#1b1710;--floor:#2e2718;--exit-bg:#254528;--exit-line:#5f9a68}}
+  :root[data-theme="dark"]{--void:#12100b;--void-line:#1b1710;--floor:#2e2718;--exit-bg:#254528;--exit-line:#5f9a68}
+  svg.mapgrid polygon.void + text{display:none}
+
+  /* cellules occupées par du contenu DÉJÀ EN JEU */
+  svg.mapgrid polygon.exist{fill:var(--exist-bg);stroke:var(--exist);stroke-width:1.1}
+  svg.mapgrid polygon.exist-empty{fill:var(--panel);stroke:var(--faint);stroke-dasharray:2 1.5}
+  :root{--exist:#5b7fa6;--exist-bg:#d7e3ef}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--exist:#7ea6cf;--exist-bg:#1d2a38}}
+  :root[data-theme="dark"]{--exist:#7ea6cf;--exist-bg:#1d2a38}
+
+  .existing{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .existing h3{font-family:"Fraunces",serif;font-size:.95rem;margin:0 0 4px;font-weight:600}
+  .exits{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+  .exit{font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--panel-2)}
+  .exit.none{color:var(--mob);border-color:var(--mob);background:var(--mob-bg)}
+  .exit.ok{color:var(--map);border-color:var(--map);background:var(--map-bg)}
+  /* panneau d'analyse */
+  .diag{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .diag-h{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--panel-2);
+    font-weight:600;font-size:.85rem;border-bottom:1px solid var(--line)}
+  .diag-h .n{margin-left:auto;font-size:.74rem;color:var(--faint)}
+  .diag ul{list-style:none;margin:0;padding:0}
+  .diag li{display:flex;gap:9px;align-items:flex-start;padding:8px 12px;font-size:.8rem;border-top:1px solid var(--line)}
+  .diag li:first-child{border-top:none}
+  .sev{font-size:.62rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:2px 7px;border-radius:20px;flex:none;margin-top:1px}
+  .sev.haut{background:var(--mob-bg);color:var(--mob)}
+  .sev.moyen{background:var(--accent-soft);color:var(--accent-ink)}
+  .sev.bas{background:var(--oth-bg);color:var(--oth)}
+  .diag .fix{margin-left:auto;flex:none}
+  .ok-badge{color:var(--map);font-weight:600;font-size:.82rem}
+
+  /* groupes cochables du rapport d'audit */
+  .grp{border-top:1px solid var(--line)}
+  .grp-t{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--panel-2);
+    font-weight:700;font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+  .grp-t .n{margin-left:auto;font-weight:600;color:var(--faint);text-transform:none;letter-spacing:0}
+  .grp-z{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 26px;font-size:.83rem;
+    border-top:1px solid var(--line);cursor:pointer}
+  .grp-z:hover{background:var(--accent-soft)}
+  .grp-z input{width:auto;margin:0;accent-color:var(--accent)}
+  .grp-z .z{flex:1;min-width:0}
+  .grp-z .c{font-weight:700;color:var(--accent-ink);background:var(--accent-soft);
+    padding:1px 8px;border-radius:20px;font-size:.74rem}
+  .selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;
+    border-top:1px solid var(--line);background:var(--panel-2)}
+  .selbar .info{font-size:.78rem;color:var(--faint);margin-left:auto}
+
+  /* vue de zone */
+  .zonegrid{display:grid;gap:3px;margin-top:8px}
+  .zc{aspect-ratio:1;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);
+    font-size:.6rem;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--faint)}
+  .zc.has{background:var(--map-bg);color:var(--map);border-color:var(--map);font-weight:700}
+  .zc.hole{background:transparent;border-style:dashed;color:var(--faint);opacity:.5}
+  .zc.cur{outline:2px solid var(--accent);outline-offset:1px}
+  .zc:hover{border-color:var(--accent)}
+
+  .exlist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+  .ex{display:flex;gap:9px;align-items:baseline;font-size:.8rem;padding:5px 8px;border-radius:7px;background:var(--panel-2);border:1px solid var(--line)}
+  .ex .c{font-weight:700;color:var(--exist);flex:none}
+  .ex .t{color:var(--muted);flex:1;min-width:0}
+  .ex .warn{color:var(--mob);font-weight:600;font-size:.72rem}
+  .ex button{margin-left:auto}
+
+  .side h2{font-family:"Fraunces",serif;font-weight:600;font-size:1.1rem;margin:0}
+  .list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .count{font-size:.78rem;color:var(--faint)}
+  .exportbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .btn{font-family:inherit;font-weight:600;font-size:.9rem;cursor:pointer;border-radius:9px;padding:9px 15px;border:1px solid transparent;transition:.12s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent-ink)}
+  .btn-sm{padding:6px 11px;font-size:.8rem}
+  .btn-block{width:100%}
+
+  .entries{display:flex;flex-direction:column;gap:10px;max-height:64vh;overflow:auto;padding-right:2px}
+  .entry{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:flex;gap:11px;align-items:flex-start}
+  .entry .stripe{width:4px;align-self:stretch;border-radius:3px;flex:none}
+  .entry.map .stripe{background:var(--map)} .entry.pnj .stripe{background:var(--pnj)} .entry.mob .stripe{background:var(--mob)}
+  .entry.zaap .stripe{background:var(--zaap)} .entry.res .stripe{background:var(--res)} .entry.oth .stripe{background:var(--oth)}
+  .entry .body{flex:1;min-width:0}
+  .entry .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+  .chip{font-size:.64rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:20px}
+  .chip.map{background:var(--map-bg);color:var(--map)} .chip.pnj{background:var(--pnj-bg);color:var(--pnj)}
+  .chip.mob{background:var(--mob-bg);color:var(--mob)} .chip.zaap{background:var(--zaap-bg);color:var(--zaap)}
+  .chip.res{background:var(--res-bg);color:var(--res)} .chip.oth{background:var(--oth-bg);color:var(--oth)}
+  .cellno{font-size:.74rem;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:1px 6px;border-radius:5px}
+  .coords{font-size:.8rem;font-weight:600}
+  .zone{font-size:.78rem;color:var(--muted)}
+  .entry .desc{font-size:.87rem;margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+  .entry .sub{font-size:.74rem;color:var(--faint);margin-top:4px}
+  .entry .acts{display:flex;gap:2px;flex:none}
+  .iconbtn{cursor:pointer;border:none;background:transparent;color:var(--faint);font-size:.88rem;padding:3px 5px;border-radius:6px}
+  .iconbtn:hover{background:var(--accent-soft);color:var(--accent-ink)}
+  .empty{text-align:center;padding:36px 16px;color:var(--faint);border:1px dashed var(--line);border-radius:10px}
+  .empty .big{font-family:"Fraunces",serif;font-size:1.05rem;color:var(--muted);margin-bottom:5px}
+
+  dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);max-width:520px;width:92%;padding:0;box-shadow:var(--shadow)}
+  dialog::backdrop{background:rgba(20,15,8,.5)}
+  .dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);font-family:"Fraunces",serif;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .dlg-b{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+  .dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;align-items:center}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .seg button{font-family:inherit;font-size:.8rem;font-weight:600;cursor:pointer;padding:8px 4px;border-radius:8px;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px;transition:.12s}
+  .seg button i{width:9px;height:9px;border-radius:50%}
+  .seg button[data-c="map"] i{background:var(--map)} .seg button[data-c="pnj"] i{background:var(--pnj)}
+  .seg button[data-c="mob"] i{background:var(--mob)} .seg button[data-c="zaap"] i{background:var(--zaap)}
+  .seg button[data-c="res"] i{background:var(--res)} .seg button[data-c="oth"] i{background:var(--oth)}
+  .seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  .fieldlab{font-size:.7rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);
+    padding:10px 18px;border-radius:10px;font-size:.85rem;font-weight:600;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow);z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Cartographe Altérya</h1>
+      <span class="kicker">Relevé de corrections · clique une cellule pour placer</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="themeBtn">◐ Thème</button>
+      <button class="btn btn-ghost btn-sm" id="importBtn">Importer</button>
+    </div>
+  </header>
+
+  <!-- MAP CONTEXT -->
+  <div class="ctxbar">
+    <div class="f grow"><label for="zone">Zone / nom de la carte</label><input id="zone" placeholder="ex. Amakna (Château)" autocomplete="off"></div>
+    <div class="f"><label for="x">X</label><input id="x" class="mono" inputmode="numeric" placeholder="3" style="max-width:80px"></div>
+    <div class="f"><label for="y">Y</label><input id="y" class="mono" inputmode="numeric" placeholder="-5" style="max-width:80px"></div>
+    <div class="f"><label for="mapid">ID map <span style="text-transform:none;font-weight:400">ou coordonnées</span></label><input id="mapid" class="mono" placeholder="212861957  ou  2,-15" title="Un id de carte, ou des coordonnées comme 2,-15" style="max-width:190px"></div>
+    <button class="btn btn-primary btn-sm" id="loadBtn" title="Charge le contenu réel de la map depuis le serveur">Charger la map</button>
+    <button class="btn btn-ghost btn-sm" id="findBtn" title="Trouver les maps à ces coordonnées">Chercher par X,Y</button>
+    <button class="btn btn-ghost btn-sm" id="noteBtn" title="Signaler un problème de zone sans cellule précise">+ Note de zone</button>
+    <button class="btn btn-ghost btn-sm" id="auditZoneBtn" title="Analyse approfondie de la sous-zone de la carte chargée (entrées manquantes comprises)">🔎 Auditer cette zone</button>
+    <button class="btn btn-ghost btn-sm" id="auditBtn" title="Trouver toutes les cartes cassées du serveur">🔎 Audit serveur</button>
+    <span id="vmState" class="mono" style="font-size:.72rem;color:var(--faint);align-self:center"></span>
+  </div>
+
+  <div class="grid2">
+    <!-- MAP GRID -->
+    <div class="card mapcard">
+      <div class="maptools">
+        <h2>Carte — 560 cellules <button class="btn btn-ghost btn-sm" id="numBtn" style="margin-left:8px">N° on/off</button></h2>
+        <div class="legend">
+          <span class="lg map"><i></i>Sortie</span>
+          <span class="lg zaap"><i></i>Zaap</span>
+          <span class="lg res"><i></i>Ressource</span>
+          <span class="lg pnj"><i></i>PNJ</span>
+          <span class="lg mob"><i></i>Monstre</span>
+          <span class="lg oth"><i></i>Autre</span>
+        </div>
+      </div>
+      <div class="mapview"><svg class="mapgrid" id="mapgrid" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="maphint">Clique une <b>cellule</b> pour y placer un élément à ajouter. Les cellules déjà marquées se recliquent pour être modifiées.</div>
+      <div id="diagBox"></div>
+      <div class="existing" id="existing" hidden></div>
+    </div>
+
+    <!-- SIDE : RELEVÉ -->
+    <div class="side">
+      <div class="list-head">
+        <div><h2>Relevé</h2><span class="count" id="count">0 entrée</span></div>
+      </div>
+      <div class="exportbar">
+        <button class="btn btn-ghost btn-sm" id="clearBtn">Tout vider</button>
+        <button class="btn btn-primary btn-sm" id="copyBtn">📋 Copier le rapport</button>
+        <button class="btn btn-ghost btn-sm" id="copyJsonBtn" title="Format machine, pour apply-fix.py">JSON</button>
+        <button class="btn btn-ghost btn-sm" id="sqlBtn">Voir le SQL</button>
+        <button class="btn btn-primary btn-sm" id="applyBtn">Appliquer sur la VM</button>
+      </div>
+      <div class="entries" id="entries"></div>
+      <div id="zoneBox" style="margin-top:16px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CELL PLACEMENT DIALOG -->
+<dialog id="cellDlg">
+  <div class="dlg-h"><span id="cellTitle">Cellule</span><button class="iconbtn" id="cellClose">✕</button></div>
+  <div class="dlg-b">
+    <div id="cellExisting" hidden></div>
+    <div>
+      <span class="fieldlab">Action demandée</span>
+      <div class="seg" id="cellSeg">
+        <button data-c="map"><i></i>Sortie</button>
+        <button data-c="zaap"><i></i>Zaap</button>
+        <button data-c="res"><i></i>Ressource</button>
+        <button data-c="pnj"><i></i>PNJ</button>
+        <button data-c="mob"><i></i>Monstre</button>
+        <button data-c="oth"><i></i>Autre</button>
+      </div>
+    </div>
+    <div>
+      <span class="fieldlab">Que faire</span>
+      <select id="cellAction" class="mono">
+        <option value="ajouter">Ajouter ici</option>
+        <option value="corriger">Corriger ce qui existe</option>
+        <option value="supprimer">Supprimer ce qui existe</option>
+      </select>
+    </div>
+    <div id="cellDynamic"></div>
+    <div><span class="fieldlab">Détail</span><textarea id="cellDesc" placeholder="Ce qu’il faut ajouter / corriger ici (nom, direction, cible, précisions)…"></textarea></div>
+  </div>
+  <div class="dlg-f">
+    <button class="btn btn-ghost btn-sm" id="cellDelete" style="visibility:hidden">Retirer cette cellule</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" id="cellCancel">Annuler</button>
+      <button class="btn btn-primary" id="cellSave">Placer</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ZONE NOTE DIALOG -->
+<dialog id="noteDlg">
+  <div class="dlg-h"><span>Note de zone (sans cellule)</span><button class="iconbtn" id="noteClose">✕</button></div>
+  <div class="dlg-b">
+    <div>
+      <span class="fieldlab">Catégorie</span>
+      <div class="seg" id="noteSeg">
+        <button data-c="map" aria-pressed="true"><i></i>Map</button>
+        <button data-c="pnj"><i></i>PNJ</button>
+        <button data-c="mob"><i></i>Monstre</button>
+        <button data-c="zaap"><i></i>Zaap</button>
+        <button data-c="res"><i></i>Ressource</button>
+        <button data-c="oth"><i></i>Autre</button>
+      </div>
+    </div>
+    <div>
+      <span class="fieldlab">Problème</span>
+      <select id="noteProb" class="mono">
+        <option value="">— choisir —</option>
+        <option>Map mal placée (mauvaise position)</option>
+        <option>Mauvais ID / map en double</option>
+        <option>Sortie manquante (direction)</option>
+        <option>Sortie mène au mauvais endroit</option>
+        <option>PNJ absent / mal placé</option>
+        <option>Groupe de monstres manquant / en trop</option>
+        <option>Zaap absent / mal configuré</option>
+        <option>Ressource de récolte manquante</option>
+        <option>Autre</option>
+      </select>
+    </div>
+    <div><span class="fieldlab">Détail</span><textarea id="noteDesc" placeholder="Décris le problème et ce qui est attendu…"></textarea></div>
+  </div>
+  <div class="dlg-f">
+    <div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" id="noteCancel">Annuler</button>
+      <button class="btn btn-primary" id="noteSave">Ajouter la note</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var KEY="cartographe-alteria-v2";
+  var CATS={map:"Sortie",pnj:"PNJ",mob:"Monstre",zaap:"Zaap",res:"Ressource",oth:"Autre"};
+  var CATSHORT={map:"Sortie",pnj:"PNJ",mob:"Monstre",zaap:"Zaap",res:"Ressource",oth:"Autre"};
+  var MAPW=14, ROWS=40, TOTAL=MAPW*ROWS;  // 560 cellules
+  var data=[], editId=null, curCell=null, cellCat="map", noteCat="map";
+  var $=function(s){return document.querySelector(s)};
+
+  try{var s=localStorage.getItem(KEY);if(s)data=JSON.parse(s)||[];}catch(e){data=[]}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show")},1900)}
+  function esc(s){return (s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+  function val(id){var e=$("#"+id);return e?e.value.trim():""}
+  function set(id,v){var e=$("#"+id);if(e)e.value=v==null?"":v}
+
+  // theme
+  $("#themeBtn").onclick=function(){var r=document.documentElement,c=r.getAttribute("data-theme");
+    var n=c==="dark"?null:(c==="light"?"dark":"light");if(n)r.setAttribute("data-theme",n);else r.removeAttribute("data-theme");
+    try{localStorage.setItem(KEY+"-th",n||"")}catch(e){}};
+  try{var th=localStorage.getItem(KEY+"-th");if(th)document.documentElement.setAttribute("data-theme",th);}catch(e){}
+
+  // ---- build isometric-ish cell grid (Dofus: 14 cols, 40 rows, odd rows offset) ----
+  var CW=30, CH=16;  // cell diamond size
+  var svg=$("#mapgrid");
+  var vbW=MAPW*CW + CW/2 + 4, vbH=ROWS*(CH/2) + CH/2 + 4;
+  svg.setAttribute("viewBox","0 0 "+vbW+" "+vbH);
+  function cellCtx(id){
+    var row=Math.floor(id/MAPW), col=id%MAPW, off=(row%2)?CW/2:0;
+    var x=col*CW+off+2, y=row*(CH/2)+2;
+    return {row:row,col:col,x:x,y:y,cx:x+CW/2,cy:y+CH/2};
+  }
+  var frag="";
+  for(var id=0;id<TOTAL;id++){
+    var c=cellCtx(id);
+    var pts=(c.cx)+","+(c.y)+" "+(c.x+CW)+","+(c.cy)+" "+(c.cx)+","+(c.y+CH)+" "+(c.x)+","+(c.cy);
+    frag+='<polygon data-id="'+id+'" points="'+pts+'"></polygon>'
+        +'<text x="'+c.cx+'" y="'+(c.cy+2)+'" text-anchor="middle">'+id+'</text>';
+  }
+  svg.innerHTML=frag;
+  $("#numBtn").onclick=function(){svg.classList.toggle("nonum")};
+  svg.addEventListener("click",function(ev){
+    var t=ev.target;if(t.tagName!=="polygon")return;
+    openCell(parseInt(t.getAttribute("data-id"),10));
+  });
+
+  // ---- contenu ACTUEL de la map (dump-map.py) ----
+  var mapDump=null;                 // dernier dump chargé
+  var existByCell={};               // cell -> [éléments existants]
+
+  function labelExisting(e){
+    if(e.kind==="npc") return "PNJ : "+(e.name||("template "+e.template));
+    var a=e.action||"", t=e.type||"";
+    if(a==="Teleport") return "Porte / téléport → map "+e.destMap+(e.destCell!=null?" cell "+e.destCell:"");
+    if(a==="Zaapi") return "Zaapi";
+    if(a==="Zaap") return "Zaap";
+    if(a==="Bidshop") return "Hôtel de vente";
+    if(a) return a+(t?" ("+t+")":"");
+    return "Élément "+e.id+" — aucune action configurée";
+  }
+  function isUnconfigured(e){return e.kind!=="npc" && !e.action}
+
+  function indexExisting(){
+    existByCell={};
+    if(!mapDump) return;
+    (mapDump.interactives||[]).forEach(function(e){
+      if(e.cell==null)return; (existByCell[e.cell]=existByCell[e.cell]||[]).push(e);
+    });
+    (mapDump.npcs||[]).forEach(function(n){
+      if(n.cell==null)return; n.kind="npc"; (existByCell[n.cell]=existByCell[n.cell]||[]).push(n);
+    });
+  }
+
+  function renderExisting(){
+    var box=$("#existing");
+    if(!mapDump){box.hidden=true;return;}
+    box.hidden=false;
+    var ex=mapDump.exits||{}, pos=mapDump.position||{};
+    var dirs=[["top","Haut"],["bottom","Bas"],["left","Gauche"],["right","Droite"]];
+    var h='<h3>'+(pos.zone?esc(pos.zone):'Contenu actuel')
+      +' <span class="mono" style="font-weight:400;color:var(--faint);font-size:.85rem">map '
+      +mapDump.mapId+(pos.x!=null?' ['+pos.x+','+pos.y+']':'')+'</span></h3>';
+    var cellsX=(mapDump.cells&&mapDump.cells.exitCells)||{};
+    h+='<div class="exits">'+dirs.map(function(d){
+      var v=ex[d[0]], nc=(cellsX[d[0]]||[]).length;
+      return v? '<span class="exit ok" data-go="'+v+'" title="Aller sur cette carte ('+nc+' cellule(s) de sortie)">'+d[1]+' → '+v+' ↗</span>'
+              : '<span class="exit none" title="'+nc+' cellule(s) de sortie sur la carte">'+d[1]+' : aucune sortie'+(nc?' ('+nc+' cellules !)':'')+'</span>';
+    }).join("")+'</div>';
+    var items=[];
+    (mapDump.interactives||[]).forEach(function(e){items.push(e)});
+    (mapDump.npcs||[]).forEach(function(n){n.kind="npc";items.push(n)});
+    if(items.length){
+      h+='<div class="exlist">'+items.map(function(e){
+        return '<div class="ex"><span class="c mono">'+(e.cell!=null?"cell "+e.cell:"—")+'</span>'
+          +'<span class="t">'+esc(labelExisting(e))+(isUnconfigured(e)?' <span class="warn">⚠ à configurer ?</span>':'')+'</span>'
+          +(e.cell!=null?'<button class="btn btn-ghost btn-sm" data-cell="'+e.cell+'">Corriger</button>':'')
+          +'</div>';
+      }).join("")+'</div>';
+    } else { h+='<div class="maphint">Aucun élément interactif ni PNJ sur cette map.</div>'; }
+    box.innerHTML=h;
+    box.querySelectorAll("button[data-cell]").forEach(function(b){
+      b.onclick=function(){openCell(parseInt(b.dataset.cell,10))};
+    });
+    // navigation : cliquer une sortie charge la carte voisine
+    box.querySelectorAll(".exit[data-go]").forEach(function(s){
+      s.style.cursor="pointer";
+      s.onclick=function(){set("mapid",s.dataset.go);loadMap()};
+    });
+  }
+
+  function paintGrid(){
+    var ctx=mapKey();
+    // 1. forme réelle de la carte (creux / sol / sorties / récolte)
+    var C=mapDump&&mapDump.cells;
+    if(C){
+      var walk={},exitc={},farm={};
+      (C.walkable||[]).forEach(function(i){walk[i]=1});
+      (C.farm||[]).forEach(function(i){farm[i]=1});
+      Object.keys(C.exitCells||{}).forEach(function(d){(C.exitCells[d]||[]).forEach(function(i){exitc[i]=d})});
+      svg.querySelectorAll("polygon").forEach(function(p){
+        var id=p.getAttribute("data-id");
+        p.setAttribute("class", exitc[id]?"exit-cell":(farm[id]?"farm":(walk[id]?"walk":"void")));
+      });
+    } else {
+      svg.querySelectorAll("polygon").forEach(function(p){p.setAttribute("class","")});
+    }
+    // 2. contenu déjà en jeu
+    Object.keys(existByCell).forEach(function(cell){
+      var p=svg.querySelector('polygon[data-id="'+cell+'"]');
+      if(!p)return;
+      p.setAttribute("class", existByCell[cell].some(isUnconfigured)?"exist-empty":"exist");
+    });
+    // 3. mes placements (priment sur tout)
+    data.forEach(function(e){
+      if(e.cell==null||e.mapKey!==ctx) return;
+      var p=svg.querySelector('polygon[data-id="'+e.cell+'"]');
+      if(p) p.setAttribute("class","f-"+e.cat);
+    });
+  }
+
+  // ---- panneau d'analyse -------------------------------------------------
+  var SEV={sortie_morte:"haut",retour_casse:"haut",entree_manquante:"haut",
+           porte_sans_cible:"haut",voisine_absente:"bas",element_non_configure:"bas"};
+  var LIB={sortie_morte:"Sortie morte",retour_casse:"Retour cassé",
+           entree_manquante:"Entrée manquante",voisine_absente:"Voisine absente",
+           porte_sans_cible:"Porte morte",element_non_configure:"Élément non configuré"};
+  function renderDiag(){
+    var box=$("#diagBox");
+    if(!mapDump){box.innerHTML="";return;}
+    var pr=mapDump.analysis||[];
+    if(!pr.length){
+      box.innerHTML='<div class="diag"><div class="diag-h">🔎 Analyse <span class="ok-badge" style="margin-left:auto">Aucun défaut détecté ✔</span></div></div>';
+      return;
+    }
+    box.innerHTML='<div class="diag"><div class="diag-h">🔎 Analyse de la carte'
+      +'<span class="n">'+pr.length+' défaut(s)</span></div><ul>'
+      +pr.map(function(p,i){
+        var sev=SEV[p.type]||"moyen";
+        return '<li><span class="sev '+sev+'">'+(LIB[p.type]||p.type)+'</span>'
+          +'<span>'+esc(p.detail)+'</span>'
+          +'<button class="btn btn-ghost btn-sm fix" data-i="'+i+'">Corriger</button></li>';
+      }).join("")+'</ul></div>';
+    box.querySelectorAll("button[data-i]").forEach(function(b){
+      b.onclick=function(){fixFromDiag(pr[parseInt(b.dataset.i,10)])};
+    });
+  }
+  // pré-remplit une entrée de relevé à partir d'un défaut détecté
+  function fixFromDiag(p){
+    var DIRLAB={top:"Haut (nord)",bottom:"Bas (sud)",left:"Gauche (ouest)",right:"Droite (est)"};
+    var e={id:"d"+Date.now(),mapKey:mapKey(),zone:val("zone"),x:val("x"),y:val("y"),mapid:val("mapid"),
+           cell:(p.cell!=null?p.cell:null),action:"corriger",desc:p.detail,probleme:LIB[p.type]||p.type};
+    if(p.type==="entree_manquante"||p.type==="sortie_morte"||p.type==="retour_casse"){
+      e.cat="map"; e.detail1=DIRLAB[p.dir]||""; e.detail2=p.target?String(p.target):"";
+      if(p.cells&&p.cells.length) e.cell=p.cells[0];
+    } else if(p.type==="porte_sans_cible"||p.type==="element_non_configure"){
+      e.cat="zaap"; e.elementId=p.elementId; e.detail2="";
+    } else { e.cat="oth"; }
+    data.unshift(e);save();render();paintGrid();
+    toast("Défaut ajouté au relevé — complète la cible si besoin");
+  }
+
+  // ---- API locale (serveur cartographe.py) ----
+  var API=(location.protocol==="http:"||location.protocol==="https:");
+  function applyDump(d){
+    mapDump=d;
+    try{localStorage.setItem(KEY+"-dump",JSON.stringify(d))}catch(e){}
+    set("mapid",d.mapId);
+    if(d.position){
+      if(d.position.x!=null)set("x",d.position.x);
+      if(d.position.y!=null)set("y",d.position.y);
+      if(d.position.zone && d.position.zone.indexOf("UNKNOWN")<0) set("zone",d.position.zone);
+    }
+    indexExisting();renderExisting();renderDiag();paintGrid();loadZone();
+    var n=(d.interactives||[]).length+(d.npcs||[]).length;
+    var nd=(d.analysis||[]).length;
+    toast("Map "+d.mapId+" — "+n+" élément(s), "+(nd?nd+" défaut(s) détecté(s)":"aucun défaut"));
+  }
+
+  // ---- vue de zone : les cartes autour ------------------------------------
+  function loadZone(){
+    if(!API)return;
+    var x=parseInt(val("x"),10),y=parseInt(val("y"),10);
+    if(isNaN(x)||isNaN(y)){$("#zoneBox").innerHTML="";return;}
+    fetch("/api/zone?x="+x+"&y="+y+"&r=4").then(function(r){return r.json()}).then(function(j){
+      if(!j.ok){$("#zoneBox").innerHTML="";return;}
+      var r=j.r,cur=val("mapid"),h='<div class="list-head"><h2>Zone autour de ['+x+','+y+']</h2></div>'
+        +'<div class="zonegrid" style="grid-template-columns:repeat('+(2*r+1)+',1fr)">';
+      for(var yy=y-r;yy<=y+r;yy++)for(var xx=x-r;xx<=x+r;xx++){
+        var k=xx+","+yy,ids=j.cells[k]||[];
+        var cls="zc"+(ids.length?" has":" hole")+((xx===x&&yy===y)?" cur":"");
+        h+='<div class="'+cls+'" title="['+xx+','+yy+']'+(ids.length?" — "+ids.length+" carte(s)":" — aucune carte")+'"'
+          +(ids.length?' data-go="'+ids[0]+'" data-x="'+xx+'" data-y="'+yy+'"':'')+'>'
+          +(ids.length>1?ids.length:(ids.length?"·":""))+'</div>';
+      }
+      h+='</div><div class="maphint" style="text-align:left">Plein = carte existante · pointillé = <b>trou</b> (aucune carte à ces coordonnées)</div>';
+      $("#zoneBox").innerHTML=h;
+      $("#zoneBox").querySelectorAll(".zc[data-go]").forEach(function(c){
+        c.onclick=function(){set("x",c.dataset.x);set("y",c.dataset.y);set("mapid",c.dataset.go);loadMap()};
+      });
+    }).catch(function(){});
+  }
+  function pasteFallback(){
+    var raw=window.prompt("Serveur local absent.\nLance Cartographe.bat, ou colle ici le JSON de :\n  python3 scripts/dump-map.py <mapId>","");
+    if(!raw)return;
+    try{var d=JSON.parse(raw);if(d.mapId==null)throw 0;applyDump(d);}catch(e){toast("JSON invalide")}
+  }
+  // Le champ accepte DEUX écritures : un id de carte (212861957) ou des
+  // coordonnées (« 2,-15 », « 2 -15 », « [2,-15] »). Des coordonnées désignent
+  // souvent PLUSIEURS cartes (l'extérieur et ses intérieurs), d'où le choix.
+  function lireCoords(txt){
+    var m=String(txt).match(/^\s*\[?\s*(-?\d+)\s*[,;\s]\s*(-?\d+)\s*\]?\s*$/);
+    return m? {x:parseInt(m[1],10), y:parseInt(m[2],10)} : null;
+  }
+
+  function chargerId(id){
+    if(!API){pasteFallback();return;}
+    $("#loadBtn").textContent="Chargement…";
+    fetch("/api/map/"+encodeURIComponent(id)).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(res){
+        $("#loadBtn").textContent="Charger la map";
+        if(!res.ok){toast(res.j.error||"Erreur de chargement");return;}
+        applyDump(res.j);
+      }).catch(function(){$("#loadBtn").textContent="Charger la map";pasteFallback()});
+  }
+
+  function chargerCoords(x,y,btn){
+    if(!API){toast("Lance Cartographe.bat pour la recherche");return;}
+    btn=btn||$("#loadBtn");
+    var libelle=btn.textContent;
+    btn.textContent="Recherche…";
+    set("x",x); set("y",y);
+    fetch("/api/find?x="+encodeURIComponent(x)+"&y="+encodeURIComponent(y)).then(function(r){return r.json()})
+      .then(function(j){
+        btn.textContent=libelle;
+        var m=j.maps||[];
+        if(!m.length){toast("Aucune carte en ["+x+","+y+"]");return;}
+        if(m.length===1){set("mapid",m[0].mapId);chargerId(m[0].mapId);return;}
+        var pick=window.prompt(m.length+" cartes en ["+x+","+y+"] :\n\n"
+          +m.map(function(e,i){return (i+1)+") "+e.mapId+(e.name?"  —  "+e.name:"")}).join("\n")
+          +"\n\nNuméro à charger :","1");
+        var i=parseInt(pick,10);
+        if(i>=1&&i<=m.length){set("mapid",m[i-1].mapId);chargerId(m[i-1].mapId);}
+      }).catch(function(){btn.textContent=libelle;toast("Serveur local injoignable")});
+  }
+
+  function loadMap(){
+    var saisie=val("mapid");
+    var c=lireCoords(saisie);
+    if(c){chargerCoords(c.x,c.y);return;}
+    if(saisie){chargerId(saisie);return;}
+    var x=val("x"), y=val("y");           // champ vide : on lit les cases X / Y
+    if(x!==""&&y!==""){chargerCoords(x,y);return;}
+    toast("Entre un ID de carte, ou des coordonnées (ex. 2,-15)");
+  }
+  $("#loadBtn").onclick=loadMap;
+  ["mapid","x","y"].forEach(function(id){
+    $("#"+id).addEventListener("keydown",function(e){
+      if(e.key!=="Enter") return;
+      e.preventDefault();
+      if(id!=="mapid") set("mapid","");   // depuis X/Y, on cherche par coordonnées
+      loadMap();
+    });
+  });
+
+  $("#findBtn").onclick=function(){
+    var x=val("x"), y=val("y");
+    if(x===""||y===""){toast("Renseigne X et Y");return;}
+    chargerCoords(x,y,$("#findBtn"));
+  };
+
+  // ---- rapports texte -------------------------------------------------------
+  // Le JSON brut est illisible pour un humain. Ces deux fonctions produisent un
+  // texte structuré, groupé par zone, qu'on colle tel quel dans une discussion
+  // pour que le correctif puisse être décidé sans reposer de questions.
+  var NL = String.fromCharCode(10);
+
+  function horodatage(){
+    var d=new Date(), p=function(n){return (n<10?"0":"")+n};
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+
+  function rapportAudit(j,titre){
+    var L=[], pad=function(t,n){t=String(t);while(t.length<n)t+=" ";return t};
+    L.push("=== CARTOGRAPHE ALTERYA — AUDIT ===");
+    L.push(titre+(j.deep?"  (approfondi)":"  (rapide)"));
+    L.push(horodatage());
+    L.push(j.scanned+" carte(s) scannée(s) · "+j.brokenMaps+" à corriger · "+j.problems+" problème(s)");
+    L.push("");
+
+    var detaillees=(j.maps||[]).length;
+
+    // 1) RÉPARTITION par type — c'est ce qui dit quoi corriger en priorité
+    var parType={};
+    (j.maps||[]).forEach(function(m){m.problems.forEach(function(p){
+      parType[p.type]=(parType[p.type]||0)+1;})});
+    L.push("--- RÉPARTITION ---");
+    Object.keys(parType).sort(function(x,y){return parType[y]-parType[x]}).forEach(function(t){
+      L.push("  "+pad((LIB[t]||t),22)+pad(parType[t],7)+(EXPLIC[t]||""));
+    });
+    L.push("");
+
+    // 2) ZONES les plus touchées — une cause est souvent une zone entière
+    var parZone={};
+    (j.maps||[]).forEach(function(m){
+      var z=m.zone||"(zone inconnue)";
+      parZone[z]=(parZone[z]||0)+m.problems.length;
+    });
+    var zones=Object.keys(parZone).sort(function(x,y){return parZone[y]-parZone[x]});
+    L.push("--- ZONES LES PLUS TOUCHÉES ("+zones.length+" zones) ---");
+    zones.slice(0,20).forEach(function(z){L.push("  "+pad(parZone[z],6)+z)});
+    if(zones.length>20) L.push("  … et "+(zones.length-20)+" autre(s) zone(s)");
+    L.push("");
+
+    // 3) ÉCHANTILLON concret — de quoi juger sur pièces sans tout déverser
+    L.push("--- EXEMPLES CONCRETS (20 premiers) ---");
+    var n=0;
+    (j.maps||[]).some(function(m){
+      return m.problems.some(function(p){
+        L.push("  "+(m.zone||"?")+"  map "+m.mapId+(m.x!=null?" ["+m.x+","+m.y+"]":""));
+        L.push("     "+p.detail);
+        return ++n>=20;
+      });
+    });
+    L.push("");
+
+    if(j.brokenMaps>detaillees)
+      L.push("(détail calculé sur les "+detaillees+" cartes les plus atteintes, sur "+j.brokenMaps+" au total)");
+    var t2=j.parType||{};
+    if(t2.voisine_absente)
+      L.push("(non listé : "+t2.voisine_absente+" sortie(s) vers une carte jamais importée — bruit de structure)");
+    if(t2.porte_sans_cible)
+      L.push("(non listé : "+t2.porte_sans_cible+" porte(s) de maison — système non implémenté, leurs intérieurs n'existent nulle part)");
+    L.push("");
+    L.push("Pour le détail d'une zone : « Auditer cette zone » sur une carte de cette zone.");
+    return L.join(NL);
+  }
+
+  var EXPLIC={
+    sortie_morte:"Des cellules de sortie existent, mais la carte d'arrivée n'existe pas en base : le joueur marche jusqu'au bord et reste bloqué.",
+    retour_casse:"A mène à B, mais B ne revient pas vers A.",
+    porte_sans_cible:"Une porte mène vers une carte qui n'existe pas.",
+    entree_manquante:"Des cellules de sortie existent, mais aucune voisine n'est déclarée.",
+    element_non_configure:"Un élément est posé sur la carte sans aucune action configurée."
+  };
+
+  function rapportReleve(){
+    var L=[];
+    L.push("=== CARTOGRAPHE ALTERYA — RELEVÉ ===");
+    L.push(horodatage());
+    L.push(data.length+" entrée(s)");
+    L.push("");
+    var parMap={};
+    data.forEach(function(e){
+      var cle=(e.zone||"")+"|"+(e.mapid||"")+"|"+(e.x||"")+","+(e.y||"");
+      (parMap[cle]=parMap[cle]||[]).push(e);
+    });
+    Object.keys(parMap).forEach(function(cle){
+      var g=parMap[cle], e0=g[0];
+      L.push((e0.zone?e0.zone+"  ":"")+"map "+(e0.mapid||"?")
+        +(e0.x!==""&&e0.x!=null?" ["+e0.x+","+e0.y+"]":""));
+      g.forEach(function(e){
+        var tete="  • "+(e.cell!=null?"cellule "+e.cell:"note de zone")
+          +" — "+(CATS[e.cat]||e.cat)
+          +" à "+(e.action||"ajouter");
+        L.push(tete);
+        var det=[];
+        if(e.detail1) det.push(e.detail1);
+        if(e.detail2) det.push("cible : "+e.detail2);
+        if(e.elementId) det.push("élément "+e.elementId);
+        if(e.probleme) det.push(e.probleme);
+        if(det.length) L.push("      "+det.join(" · "));
+        if(e.desc) L.push("      « "+e.desc+" »");
+      });
+      L.push("");
+    });
+    L.push("--- pour appliquer : bouton « Voir le SQL » / « Appliquer sur la VM » ---");
+    return L.join(NL);
+  }
+
+  function copier(txt,quoi){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast(quoi+" copié ✔")},
+        function(){window.prompt(quoi+" — copie manuelle :",txt)});
+    } else { window.prompt(quoi+" — copie manuelle :",txt); }
+  }
+
+  // ---- audit ---------------------------------------------------------------
+  // ---- audit : résultats en GROUPES cochables --------------------------------
+  // Un audit serveur remonte des milliers de problèmes. Les déverser d'un bloc
+  // ne sert personne : on les groupe par type puis par zone, on laisse cocher,
+  // et on ne rédige que la sélection — en détail complet, puisqu'elle est bornée.
+  var groupes=[];          // [{cle, type, zone, items:[{m,p}]}]
+
+  function construireGroupes(j){
+    var idx={};
+    (j.maps||[]).forEach(function(m){
+      m.problems.forEach(function(p){
+        var zone=m.zone||"(zone inconnue)";
+        var cle=p.type+"||"+zone;
+        if(!idx[cle]) idx[cle]={cle:cle,type:p.type,zone:zone,items:[]};
+        idx[cle].items.push({m:m,p:p});
+      });
+    });
+    groupes=Object.keys(idx).map(function(k){return idx[k]});
+    groupes.sort(function(a,b){
+      if(a.type!==b.type) return a.type<b.type?-1:1;
+      return b.items.length-a.items.length;
+    });
+  }
+
+  function rendreGroupes(){
+    var parType={};
+    groupes.forEach(function(g){(parType[g.type]=parType[g.type]||[]).push(g)});
+    var h="";
+    Object.keys(parType).forEach(function(t){
+      var gs=parType[t], tot=gs.reduce(function(n,g){return n+g.items.length},0);
+      h+='<div class="grp"><div class="grp-t"><span class="sev '+(SEV[t]||"moyen")+'">'
+        +(LIB[t]||t)+'</span><span class="n">'+tot+' problème(s) · '+gs.length+' zone(s)</span></div>';
+      gs.forEach(function(g){
+        h+='<label class="grp-z"><input type="checkbox" data-cle="'+esc(g.cle)+'">'
+          +'<span class="z">'+esc(g.zone)+'</span>'
+          +'<span class="c">'+g.items.length+'</span></label>';
+      });
+      h+='</div>';
+    });
+    h+='<div class="selbar">'
+      +'<button class="btn btn-ghost btn-sm" id="selAll">Tout cocher</button>'
+      +'<button class="btn btn-ghost btn-sm" id="selNone">Rien</button>'
+      +'<button class="btn btn-ghost btn-sm" id="selTop">Les 5 plus gros</button>'
+      +'<button class="btn btn-primary btn-sm" id="copySel">📋 Copier la sélection</button>'
+      +'<span class="info" id="selInfo">aucun groupe coché</span></div>';
+    return h;
+  }
+
+  function majSelection(){
+    var n=0,g=0;
+    document.querySelectorAll("#diagBox input[data-cle]:checked").forEach(function(c){
+      var gr=groupes.filter(function(x){return x.cle===c.dataset.cle})[0];
+      if(gr){g++;n+=gr.items.length}
+    });
+    var el=$("#selInfo");
+    if(el) el.textContent = g? (g+" groupe(s) · "+n+" problème(s) sélectionné(s)") : "aucun groupe coché";
+  }
+
+  function cablerSelection(){
+    document.querySelectorAll("#diagBox input[data-cle]").forEach(function(c){
+      c.addEventListener("change",majSelection);
+    });
+    var cocher=function(f){
+      document.querySelectorAll("#diagBox input[data-cle]").forEach(function(c,i){c.checked=f(c,i)});
+      majSelection();
+    };
+    if($("#selAll"))  $("#selAll").onclick=function(){cocher(function(){return true})};
+    if($("#selNone")) $("#selNone").onclick=function(){cocher(function(){return false})};
+    if($("#selTop"))  $("#selTop").onclick=function(){
+      var top=groupes.slice().sort(function(a,b){return b.items.length-a.items.length}).slice(0,5)
+                     .map(function(g){return g.cle});
+      cocher(function(c){return top.indexOf(c.dataset.cle)>=0});
+    };
+    if($("#copySel")) $("#copySel").onclick=function(){
+      var sel=[];
+      document.querySelectorAll("#diagBox input[data-cle]:checked").forEach(function(c){
+        var gr=groupes.filter(function(x){return x.cle===c.dataset.cle})[0];
+        if(gr) sel.push(gr);
+      });
+      if(!sel.length){toast("Coche au moins un groupe");return;}
+      copier(rapportSelection(sel),"Sélection");
+    };
+    majSelection();
+  }
+
+  function rapportSelection(sel){
+    var L=[], tot=sel.reduce(function(n,g){return n+g.items.length},0);
+    L.push("=== CARTOGRAPHE ALTERYA — SÉLECTION ===");
+    L.push((dernierAudit?dernierAudit.titre:"audit")+"  ·  "+horodatage());
+    L.push(sel.length+" groupe(s) · "+tot+" problème(s)");
+    L.push("");
+    var parType={};
+    sel.forEach(function(g){(parType[g.type]=parType[g.type]||[]).push(g)});
+    Object.keys(parType).forEach(function(t){
+      L.push("--- "+(LIB[t]||t).toUpperCase()+" ---");
+      if(EXPLIC[t]) L.push(EXPLIC[t]);
+      parType[t].forEach(function(g){
+        L.push("");
+        L.push("  "+g.zone+"  ("+g.items.length+")");
+        g.items.forEach(function(it){
+          L.push("    map "+it.m.mapId+(it.m.x!=null?" ["+it.m.x+","+it.m.y+"]":"")+" — "+it.p.detail);
+        });
+      });
+      L.push("");
+    });
+    return L.join(NL);
+  }
+
+  var dernierAudit=null;
+  function renderAudit(j,titre){
+    dernierAudit={j:j,titre:titre};
+    var t=j.parType||{};
+    construireGroupes(j);
+    var h='<div class="diag"><div class="diag-h">🔎 '+titre+' — '+j.brokenMaps+' carte(s) à corriger'
+      +'<span class="n">'+j.scanned+' scannées · '+j.problems+' problème(s)'+(j.deep?' · approfondi':'')+'</span>'
+      +'<button class="btn btn-ghost btn-sm" id="copyAuditBtn" style="margin-left:10px">📋 Synthèse</button>'
+      +'</div>'
+      + rendreGroupes()
+      + '<div class="grp-t" style="border-top:1px solid var(--line)">Aperçu<span class="n">les plus atteintes</span></div><ul>'
+      +(j.maps||[]).slice(0,60).map(function(m){
+        var p=m.problems[0]||{};
+        return '<li><span class="sev '+(SEV[p.type]||"moyen")+'">'+(LIB[p.type]||p.type)+'</span>'
+          +'<span><b>'+(m.zone?esc(m.zone):('map '+m.mapId))+'</b>'
+          +(m.x!=null?' <span class="mono">['+m.x+','+m.y+']</span>':'')
+          +(m.zone?' <span class="mono" style="color:var(--faint)">'+m.mapId+'</span>':'')
+          +' — '+esc(p.detail)
+          +(m.problems.length>1?' <i>(+'+(m.problems.length-1)+' autre(s))</i>':'')+'</span>'
+          +'<button class="btn btn-ghost btn-sm fix" data-go="'+m.mapId+'" data-x="'+(m.x==null?"":m.x)+'" data-y="'+(m.y==null?"":m.y)+'">Ouvrir</button></li>';
+      }).join("")+'</ul>'
+      +((t.voisine_absente||t.porte_sans_cible)?'<div class="maphint" style="text-align:left;padding:8px 12px">Non listé (bruit de structure) : '
+        +(t.voisine_absente?t.voisine_absente+' sortie(s) vers une carte jamais importée':"")
+        +((t.voisine_absente&&t.porte_sans_cible)?" · ":"")
+        +(t.porte_sans_cible?t.porte_sans_cible+" porte(s) de maison (système non implémenté)":"")
+        +'.</div>':"")
+      +'</div>';
+    $("#diagBox").innerHTML=h;
+    $("#diagBox").querySelectorAll("button[data-go]").forEach(function(b){
+      b.onclick=function(){if(b.dataset.x!=="")set("x",b.dataset.x);if(b.dataset.y!=="")set("y",b.dataset.y);
+        set("mapid",b.dataset.go);loadMap();window.scrollTo({top:0,behavior:"smooth"})};
+    });
+    var cb=$("#copyAuditBtn");
+    if(cb) cb.onclick=function(){copier(rapportAudit(dernierAudit.j,dernierAudit.titre),"Synthèse")};
+    cablerSelection();
+  }
+  function runAudit(qs,btn,libelle,titre){
+    if(!API){toast("Lance Cartographe.bat pour l'audit");return;}
+    btn.textContent="Analyse…";
+    fetch("/api/audit"+qs+(qs?"&":"?")+"limit=3000").then(function(r){return r.json()}).then(function(j){
+      btn.textContent=libelle;
+      if(j.error){toast(j.error);return;}
+      renderAudit(j,titre);
+      toast(j.brokenMaps+" carte(s) à corriger");
+    }).catch(function(){btn.textContent=libelle;toast("Audit impossible")});
+  }
+
+  // audit APPROFONDI de la sous-zone courante : c'est lui qui voit les entrées
+  // manquantes (il décode la forme de chaque carte), praticable parce qu'il ne
+  // porte que sur une sous-zone.
+  $("#auditZoneBtn").onclick=function(){
+    if(!mapDump||mapDump.position.subarea==null){toast("Charge d'abord une carte");return;}
+    runAudit("?subarea="+mapDump.position.subarea+"&deep=1",$("#auditZoneBtn"),
+             "🔎 Auditer cette zone", "Zone « "+(mapDump.position.zone||mapDump.position.subarea)+" »");
+  };
+
+  $("#auditBtn").onclick=function(){
+    var deep=confirm("Audit APPROFONDI ?  OK = complet, analyse la forme de chaque carte (~2 min).  Annuler = rapide, quelques secondes.");
+    runAudit(deep?"?deep=1":"",$("#auditBtn"),"🔎 Audit serveur","Audit serveur");
+  };
+
+  // ---- SQL / application ---------------------------------------------------
+  function payload(){return {serveur:"Altérya",exporte_le:new Date().toISOString(),entrees:data}}
+  $("#sqlBtn").onclick=function(){
+    if(!data.length){toast("Relevé vide");return;}
+    if(!API){toast("Lance Cartographe.bat");return;}
+    $("#sqlBtn").textContent="…";
+    fetch("/api/sql",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())})
+      .then(function(r){return r.json()}).then(function(j){
+        $("#sqlBtn").textContent="Voir le SQL";
+        if(j.error){toast(j.error);return;}
+        var txt=(j.orders||[]).map(function(o){return "-- "+o.why+"\n"+o.sql}).join("\n")
+          +((j.skipped||[]).length?"\n\n-- IGNORÉ :\n"+j.skipped.map(function(s){return "--   "+s.quoi+" — "+s.pourquoi}).join("\n"):"");
+        window.prompt((j.orders||[]).length+" ordre(s) SQL — rien n'est écrit :",txt||"(aucun ordre)");
+      }).catch(function(){$("#sqlBtn").textContent="Voir le SQL";toast("Erreur")});
+  };
+  $("#applyBtn").onclick=function(){
+    if(!data.length){toast("Relevé vide");return;}
+    if(!API){toast("Lance Cartographe.bat");return;}
+    if(!confirm("Appliquer "+data.length+" entrée(s) sur la VM de PRODUCTION ?\n\n"
+      +"• une sauvegarde de la base est faite avant\n"
+      +"• les changements ne se voient en jeu qu'après un redémarrage du World\n"
+      +"  (./scripts/reload-now.sh — quand TU le décides)")) return;
+    $("#applyBtn").textContent="Application…";
+    fetch("/api/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload())})
+      .then(function(r){return r.json()}).then(function(j){
+        $("#applyBtn").textContent="Appliquer sur la VM";
+        window.prompt(j.ok?"✔ Appliqué en base. Redémarrage du World nécessaire :":"✖ Échec :", j.output||j.error||"");
+        if(j.ok)toast("Appliqué — reste à recharger le World");
+      }).catch(function(){$("#applyBtn").textContent="Appliquer sur la VM";toast("Erreur")});
+  };
+
+  if(API){
+    fetch("/api/ping").then(function(r){return r.json()}).then(function(j){
+      $("#vmState").textContent=j.ok?"● serveur connecté":"● VM injoignable";
+      $("#vmState").style.color=j.ok?"var(--map)":"var(--mob)";
+    }).catch(function(){});
+  } else {
+    $("#vmState").textContent="● mode hors-ligne (lance Cartographe.bat)";
+  }
+  function mapKey(){return (val("mapid")||"")+"|"+(val("zone")||"")+"|"+val("x")+","+val("y")}
+  ["zone","x","y","mapid"].forEach(function(i){$("#"+i).addEventListener("input",paintGrid)});
+
+  // ---- cell placement dialog ----
+  var cellDlg=$("#cellDlg");
+  document.querySelectorAll("#cellSeg button").forEach(function(b){
+    b.onclick=function(){cellCat=b.dataset.c;
+      document.querySelectorAll("#cellSeg button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+      renderCellDynamic();};
+  });
+  function renderCellDynamic(){
+    var box=$("#cellDynamic"), h="";
+    if(cellCat==="map"){
+      h='<span class="fieldlab">Direction / cible</span>'
+       +'<select id="cd_dir" class="mono"><option value="">Direction —</option>'
+       +'<option>Haut (nord)</option><option>Bas (sud)</option><option>Gauche (ouest)</option><option>Droite (est)</option>'
+       +'<option>Zaap</option><option>Intérieur / téléport</option></select>'
+       +'<input id="cd_extra" class="mono" style="margin-top:8px" placeholder="cible attendue (map / X,Y)">';
+    } else if(cellCat==="zaap"){
+      h='<input id="cd_extra" class="mono" placeholder="Destination du zaap (ville / zone)">';
+    } else if(cellCat==="res"){
+      h='<span class="fieldlab">Métier / ressource</span>'
+       +'<select id="cd_dir" class="mono"><option value="">Métier —</option>'
+       +'<option>Bûcheron (arbre)</option><option>Paysan (céréale)</option><option>Alchimiste (plante)</option>'
+       +'<option>Mineur (minerai)</option><option>Pêcheur (poisson)</option><option>Autre</option></select>'
+       +'<input id="cd_extra" class="mono" style="margin-top:8px" placeholder="ressource précise (ex. Frêne, Blé)">';
+    } else if(cellCat==="pnj"){
+      h='<input id="cd_extra" class="mono" placeholder="Nom du PNJ à ajouter">';
+    } else if(cellCat==="mob"){
+      h='<input id="cd_extra" class="mono" placeholder="Monstre(s) / groupe à ajouter">';
+    } else {
+      h='<input id="cd_extra" class="mono" placeholder="Précision (option)">';
+    }
+    box.innerHTML=h;
+  }
+  function openCell(cellId){
+    curCell=cellId; editId=null;
+    var existing=data.find(function(e){return e.cell===cellId && e.mapKey===mapKey()});
+    $("#cellTitle").textContent="Cellule "+cellId;
+
+    // ce qui est DÉJÀ en jeu sur cette cellule
+    var here=existByCell[cellId]||[];
+    var info=$("#cellExisting");
+    if(here.length){
+      info.hidden=false;
+      info.innerHTML='<span class="fieldlab">Déjà présent sur cette cellule</span>'
+        +here.map(function(e){return '<div class="ex"><span class="t">'+esc(labelExisting(e))
+          +(isUnconfigured(e)?' <span class="warn">⚠ non configuré</span>':'')+'</span></div>'}).join("");
+    } else { info.hidden=true; info.innerHTML=""; }
+    if(existing){
+      editId=existing.id; cellCat=existing.cat;
+      $("#cellDelete").style.visibility="visible"; $("#cellSave").textContent="Enregistrer";
+    } else {
+      cellCat="map"; $("#cellDelete").style.visibility="hidden"; $("#cellSave").textContent="Placer";
+    }
+    document.querySelectorAll("#cellSeg button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.c===cellCat)});
+    renderCellDynamic();
+    if(existing){
+      if($("#cd_dir")) set("cd_dir",existing.detail1);
+      if($("#cd_extra")) set("cd_extra",existing.detail2);
+      set("cellDesc",existing.desc); set("cellAction",existing.action||"ajouter");
+    } else { set("cellDesc",""); set("cellAction", here.length?"corriger":"ajouter"); }
+    cellDlg.showModal();
+  }
+  $("#cellClose").onclick=$("#cellCancel").onclick=function(){cellDlg.close()};
+  $("#cellSave").onclick=function(){
+    var here=existByCell[curCell]||[];
+    var e={id:editId||("c"+Date.now()),cat:cellCat,cell:curCell,mapKey:mapKey(),
+      zone:val("zone"),x:val("x"),y:val("y"),mapid:val("mapid"),
+      action:$("#cellAction")?$("#cellAction").value:"ajouter",
+      detail1:$("#cd_dir")?$("#cd_dir").value:"",detail2:$("#cd_extra")?$("#cd_extra").value.trim():"",
+      desc:val("cellDesc")};
+    if(here.length) e.existant=here.map(labelExisting);
+    var i=data.findIndex(function(d){return d.id===e.id});
+    if(i>=0)data[i]=e;else data.unshift(e);
+    save();render();paintGrid();cellDlg.close();toast(i>=0?"Cellule mise à jour":"Élément placé sur la cellule "+curCell);
+  };
+  $("#cellDelete").onclick=function(){
+    if(editId){data=data.filter(function(d){return d.id!==editId});save();render();paintGrid();}
+    cellDlg.close();toast("Cellule retirée");
+  };
+
+  // ---- zone note dialog ----
+  var noteDlg=$("#noteDlg");
+  document.querySelectorAll("#noteSeg button").forEach(function(b){
+    b.onclick=function(){noteCat=b.dataset.c;document.querySelectorAll("#noteSeg button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})};
+  });
+  $("#noteBtn").onclick=function(){noteCat="map";document.querySelectorAll("#noteSeg button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.c==="map")});set("noteProb","");set("noteDesc","");noteDlg.showModal()};
+  $("#noteClose").onclick=$("#noteCancel").onclick=function(){noteDlg.close()};
+  $("#noteSave").onclick=function(){
+    var e={id:"n"+Date.now(),cat:noteCat,cell:null,mapKey:mapKey(),
+      zone:val("zone"),x:val("x"),y:val("y"),mapid:val("mapid"),
+      probleme:val("noteProb"),desc:val("noteDesc")};
+    if(!e.zone && !e.x && !e.mapid){toast("Renseigne d’abord la zone / coordonnées en haut");return;}
+    data.unshift(e);save();render();noteDlg.close();toast("Note de zone ajoutée");
+  };
+
+  // ---- list ----
+  function render(){
+    var box=$("#entries");
+    $("#count").textContent=data.length+" entrée"+(data.length>1?"s":"");
+    if(!data.length){box.innerHTML='<div class="empty"><div class="big">Relevé vide</div>Clique une cellule sur la carte, ou « + Note de zone ».</div>';return;}
+    box.innerHTML="";
+    data.forEach(function(e){
+      var coord=(e.x||e.y)?("["+esc(e.x)+","+esc(e.y)+"]"):"";
+      var sub=[];
+      if(e.detail1)sub.push(esc(e.detail1));
+      if(e.detail2)sub.push(esc(e.detail2));
+      if(e.mapid)sub.push("map "+esc(e.mapid));
+      if(e.probleme && e.cell==null)sub.push(esc(e.probleme));
+      if(e.existant && e.existant.length)sub.push("existant : "+esc(e.existant.join(" / ")));
+      var el=document.createElement("div");el.className="entry "+e.cat;
+      el.innerHTML='<div class="stripe"></div><div class="body">'
+        +'<div class="meta"><span class="chip '+e.cat+'">'+(e.action&&e.action!=="ajouter"?e.action.toUpperCase()+" · ":"")+CATS[e.cat]+'</span>'
+        +(e.cell!=null?'<span class="cellno mono">cell '+e.cell+'</span>':'')
+        +(coord?'<span class="coords mono">'+coord+'</span>':'')
+        +(e.zone?'<span class="zone">'+esc(e.zone)+'</span>':'')+'</div>'
+        +(e.desc?'<p class="desc">'+esc(e.desc)+'</p>':'')
+        +(sub.length?'<div class="sub mono">'+sub.join("  ·  ")+'</div>':'')
+        +'</div><div class="acts">'
+        +(e.cell!=null?'<button class="iconbtn" title="Voir sur la carte">◎</button>':'')
+        +'<button class="iconbtn" title="Supprimer">🗑</button></div>';
+      var acts=el.querySelectorAll(".iconbtn");
+      if(e.cell!=null){
+        acts[0].onclick=function(){ if(e.zone)set("zone",e.zone); set("x",e.x);set("y",e.y);set("mapid",e.mapid); paintGrid(); openCell(e.cell); };
+        acts[1].onclick=function(){data=data.filter(function(d){return d.id!==e.id});save();render();paintGrid();toast("Supprimé")};
+      } else {
+        acts[0].onclick=function(){data=data.filter(function(d){return d.id!==e.id});save();render();toast("Supprimé")};
+      }
+      box.appendChild(el);
+    });
+  }
+
+  // Rapport LISIBLE par défaut ; le JSON reste dispo pour apply-fix.py.
+  $("#copyBtn").onclick=function(){
+    if(!data.length){toast("Relevé vide");return;}
+    copier(rapportReleve(),"Relevé");
+  };
+  $("#copyJsonBtn").onclick=function(){
+    if(!data.length){toast("Relevé vide");return;}
+    copier(JSON.stringify(payload(),null,2),"JSON");
+  };
+  $("#clearBtn").onclick=function(){if(!data.length)return;
+    if(confirm("Vider tout le relevé ? ("+data.length+" entrée"+(data.length>1?"s":"")+")")){data=[];save();render();paintGrid();toast("Vidé")}};
+
+  // import
+  $("#importBtn").onclick=function(){
+    var raw=window.prompt("Colle un JSON exporté pour reprendre / fusionner :","");
+    if(!raw)return;
+    try{var p=JSON.parse(raw),arr=Array.isArray(p)?p:(p.entrees||[]);if(!Array.isArray(arr))throw 0;
+      var added=0;arr.forEach(function(e){if(e&&e.cat){e.id=e.id||("i"+Date.now()+(added++));data.push(e);}});
+      save();render();paintGrid();toast(added+" entrée(s) importée(s)");
+    }catch(err){toast("JSON invalide")}
+  };
+
+  // reprendre le dernier dump chargé
+  try{var sd=localStorage.getItem(KEY+"-dump");
+    if(sd){mapDump=JSON.parse(sd);indexExisting();renderExisting();renderDiag();}}catch(e){}
+
+  render();paintGrid();
+})();
+</script>

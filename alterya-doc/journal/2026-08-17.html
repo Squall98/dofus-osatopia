@@ -1,0 +1,416 @@
+<title>Le legs du mourant</title>
+<style>
+  :root {
+    --ground: #eff1ee;
+    --surface: #ffffff;
+    --surface-sunk: #e7eae6;
+    --ink: #151d19;
+    --ink-soft: #576259;
+    --ink-faint: #7d8880;
+    --line: #d8ded8;
+    --line-strong: #bcc5bd;
+    --accent: #0c6b52;
+    --accent-soft: #dcece5;
+    --proof: #1c6b45;
+    --proof-soft: #dbecdf;
+    --hold: #8a5a12;
+    --hold-soft: #f2e8d2;
+    --stop: #9a3327;
+    --stop-soft: #f4dfdb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0f1412;
+      --surface: #161d1a;
+      --surface-sunk: #121917;
+      --ink: #e3e9e4;
+      --ink-soft: #9aa79f;
+      --ink-faint: #78857d;
+      --line: #26302b;
+      --line-strong: #38443d;
+      --accent: #4cc79c;
+      --accent-soft: #16302a;
+      --proof: #5cc98c;
+      --proof-soft: #14291d;
+      --hold: #d3a04a;
+      --hold-soft: #2b2415;
+      --stop: #e08072;
+      --stop-soft: #2e1a17;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0f1412;
+    --surface: #161d1a;
+    --surface-sunk: #121917;
+    --ink: #e3e9e4;
+    --ink-soft: #9aa79f;
+    --ink-faint: #78857d;
+    --line: #26302b;
+    --line-strong: #38443d;
+    --accent: #4cc79c;
+    --accent-soft: #16302a;
+    --proof: #5cc98c;
+    --proof-soft: #14291d;
+    --hold: #d3a04a;
+    --hold-soft: #2b2415;
+    --stop: #e08072;
+    --stop-soft: #2e1a17;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.62 "Segoe UI", -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 3rem 1.15rem 6rem;
+  }
+
+  main { max-width: 47rem; margin: 0 auto; }
+
+  .eyebrow {
+    font: 600 .74rem/1.4 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 .9rem;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: clamp(2rem, 5.6vw, 2.85rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+    margin: 0 0 .9rem;
+  }
+
+  .standfirst {
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+    max-width: 38rem;
+    margin: 0;
+  }
+
+  h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+    margin: 3.6rem 0 1rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  h3 {
+    font-size: .95rem;
+    font-weight: 650;
+    letter-spacing: .01em;
+    margin: 0 0 .5rem;
+    color: var(--ink);
+  }
+
+  p { margin: 0 0 .95rem; }
+  p:last-child { margin-bottom: 0; }
+
+  .lede { color: var(--ink-soft); }
+
+  /* ---- bandeau de chiffres ---- */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    margin: 2.4rem 0 0;
+    overflow: hidden;
+  }
+  .figure { background: var(--surface); padding: .95rem 1rem 1rem; }
+  .figure b {
+    display: block;
+    font: 400 1.6rem/1.1 Georgia, "Iowan Old Style", serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    margin-bottom: .3rem;
+  }
+  .figure span { display: block; font-size: .78rem; line-height: 1.35; color: var(--ink-soft); }
+
+  /* ---- blocs ---- */
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1.15rem 1.3rem;
+    margin: 1.1rem 0;
+  }
+  .block.sunk { background: var(--surface-sunk); }
+
+  .verdict {
+    display: inline-block;
+    font: 650 .68rem/1 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    padding: .34em .6em .3em;
+    border-radius: 2px;
+    vertical-align: .08em;
+    white-space: nowrap;
+  }
+  .v-proof { background: var(--proof-soft); color: var(--proof); }
+  .v-hold  { background: var(--hold-soft);  color: var(--hold); }
+  .v-stop  { background: var(--stop-soft);  color: var(--stop); }
+
+  .head-row { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .head-row h3 { margin: 0; }
+
+  .scroll { overflow-x: auto; margin: .9rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 25rem; }
+  th, td {
+    text-align: left;
+    padding: .52rem .7rem .52rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    font: 600 .73rem/1.3 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border-bottom-color: var(--line-strong);
+  }
+  td:last-child, th:last-child { padding-right: 0; }
+
+  code {
+    font: .87em/1.4 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    background: var(--surface-sunk);
+    padding: .1em .36em;
+    border-radius: 2px;
+  }
+  .block code { background: var(--ground); }
+  .block.sunk code { background: var(--surface); }
+
+  pre {
+    background: var(--surface-sunk);
+    border-left: 2px solid var(--line-strong);
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    font: .8rem/1.55 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    margin: .9rem 0;
+    border-radius: 0 3px 3px 0;
+  }
+  pre b { color: var(--proof); font-weight: 700; }
+  pre i { color: var(--stop); font-style: normal; font-weight: 700; }
+
+  blockquote {
+    margin: 1.3rem 0;
+    padding: 0 0 0 1.15rem;
+    border-left: 2px solid var(--accent);
+    color: var(--ink);
+    font-size: 1.02rem;
+  }
+
+  ul { margin: 0 0 .95rem; padding-left: 1.15rem; }
+  li { margin-bottom: .35rem; }
+  li:last-child { margin-bottom: 0; }
+
+  footer {
+    margin-top: 4.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line-strong);
+    font-size: .85rem;
+    color: var(--ink-faint);
+  }
+  footer p { margin-bottom: .5rem; }
+</style>
+
+<main>
+
+  <p class="eyebrow">Alteria · Dofus 2.69 · Osatopia 2 · lundi 17 août 2026</p>
+  <h1>Le legs du mourant</h1>
+  <p class="standfirst">Un Altéré mourait en léguant quelque chose à son dresseur, et sa propre
+  mort l'effaçait deux lignes plus loin. Journée où jouer a battu mesurer.</p>
+
+  <div class="figures">
+    <div class="figure"><b>3</b><span>bugs graves, tous trouvés en jouant</span></div>
+    <div class="figure"><b>6</b><span>chantiers soldés</span></div>
+    <div class="figure"><b>0</b><span>trace côté serveur pour les trois plus graves</span></div>
+    <div class="figure"><b>93 %</b><span>couverture des effets, inchangée</span></div>
+  </div>
+
+  <h2>La découverte de la journée</h2>
+
+  <p class="lede">Dans <code>Fighter.Die()</code>, quatre lignes se suivent. Elles se contredisent.</p>
+
+<pre>  TriggerBuffs(OnDeath, token);   <b>// le mourant pose son legs</b>
+  Alive = false;
+  KillAllSummons();
+  RemoveAllCastedBuffs();          <i>// efface TOUT ce dont il est la source</i></pre>
+
+  <p><code>RemoveAllCastedBuffs</code> balaie tous les combattants et retire chaque effet dont le
+  mort est l'origine. Or le legs vient précisément de lui : il est la <strong>première victime du
+  nettoyage</strong>, deux lignes après avoir été créé.</p>
+
+  <blockquote>Conséquence, et elle dépasse de loin le cas qui l'a révélée :
+  <strong>aucun effet à déclencheur « à la mort » ne pouvait rien transmettre à personne</strong>,
+  sur tout le serveur. Le mourant posait, sa mort effaçait.</blockquote>
+
+  <p>Le correctif est étroit : relever les effets du mourant <em>avant</em> le déclenchement, et
+  ne retirer que ceux-là. Le nettoyage garde son sens — un mort ne porte plus personne — mais il
+  ne peut plus annuler ce qu'il vient de léguer.</p>
+
+  <h2>Comment on est tombé dessus</h2>
+
+  <p>Par une phrase de Nykaro en jouant : <em>« le sort est grisé »</em>.</p>
+
+  <p>« Laisse Spirituelle », l'ultime de l'Osamodas, refusait de partir. Assez de PA, bonne
+  portée, tour tardif, et un Altéré bel et bien mort. Le sort restait gris. <strong>Aucune erreur
+  nulle part</strong> — le refus est purement client.</p>
+
+  <p>La cause tient dans une ligne des données du client :
+  <code>statesCriterion = 'HS!4378&amp;HS!2767&amp;HS!3076&amp;HS=5012'</code>. Le sort exige
+  l'état <strong>5012</strong>, dont le nom dit tout : <strong>« Laisse Spirituelle : Altéré
+  mort »</strong>.</p>
+
+  <p>Personne ne le posait. Balayage des <strong>43 072 niveaux de sort</strong> du client : un
+  seul poseur, le sort <strong>27662</strong> — et il n'était dans aucun de nos imports.</p>
+
+  <div class="block">
+    <h3>Une machine à états déguisée en grades</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Grade</th><th>Cible</th><th>Déclencheur</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>le dresseur</td><td>à chaque invocation</td><td>lance le grade 2</td></tr>
+        <tr><td>2</td><td>l'Altéré qui sort</td><td>instantané</td><td>lance le grade 3</td></tr>
+        <tr><td>3</td><td>idem</td><td>instantané</td><td>lance le grade 4</td></tr>
+        <tr><td>4</td><td>lui-même</td><td><strong>à la mort</strong></td><td>lance le grade 5</td></tr>
+        <tr><td>5</td><td>son invocateur</td><td>instantané</td><td>lance le grade 6</td></tr>
+        <tr><td>6</td><td>l'invocateur</td><td>instantané</td><td><strong>pose l'état 5012</strong></td></tr>
+      </tbody>
+    </table></div>
+    <p>Tout est écrit dans la donnée. Le moteur savait déjà exécuter chaque maillon. Il manquait
+    seulement le sort — et <strong>rien, nulle part, ne le référence</strong> : ni un effet, ni
+    les tables de classe, ni <code>Modsters.d2o</code>. Ankama l'arme depuis son propre code
+    serveur. D'où une liste d'orphelins explicite dans l'extracteur, à n'étendre qu'après avoir
+    balayé tout le client.</p>
+  </div>
+
+  <h3>Et il a fallu instrumenter pour voir le dernier maillon</h3>
+
+  <p>Une fois le sort importé et armé, la chaîne s'exécutait de bout en bout — et l'état
+  n'apparaissait toujours pas. Six sondes plus tard :</p>
+
+<pre>  792  depuis [Osatemoin] : grade 2 → [Osatemoin]
+  1160 depuis [Osatemoin] : grade 3 → Tapipou
+  792  depuis [Osatemoin] : grade 4 → Tapipou
+  792  depuis Tapipou     : grade 5 → Tapipou      <b>← la mort déclenche</b>
+  1160 depuis Tapipou     : grade 6 → [Osatemoin]  <b>← ça remonte au dresseur</b>
+  950  : pose de l'état 5012 par Tapipou sur <b>[Osatemoin]</b></pre>
+
+  <p>L'état <strong>était posé</strong>. Et il disparaissait aussitôt. C'est là que les quatre
+  lignes de <code>Die()</code> ont livré leur secret.</p>
+
+  <h2>Le second bug de la journée : les monstres ignoraient les Altérés</h2>
+
+  <p class="lede">Autre phrase en jouant : <em>« il focus mon perso au lieu des Altérés »</em>.</p>
+
+  <p>Nykaro se plaçait à l'autre bout du terrain, son Altéré collé aux monstres — et le groupe
+  entier venait quand même le chercher, lui. La cause, dans l'IA de Giny :</p>
+
+<pre>  double value = -distance;              // la proximité vaut 1 point par case
+  if (cible != null &amp;&amp; !cible.IsSummoned())
+      value += 10;                        <i>// bonus « ce n'est pas une invocation »</i></pre>
+
+  <p>Sur un Dofus classique, préférer le joueur à ses invocations est sain. <strong>Sur Osatopia
+  c'est à l'envers</strong> : le joueur est un dresseur — 105 sorts de classe, un seul à dégâts
+  directs. Il ne se bat pas, ses Altérés le font. La règle envoyait donc tous les monstres sur le
+  seul combattant incapable de riposter.</p>
+
+  <p>Et elle pesait lourd : la distance ne valant qu'un point par case, il fallait être à
+  <strong>plus de dix cases</strong> de plus que son Altéré pour que les monstres le regardent. En
+  pratique, jamais.</p>
+
+  <h2>Ce qui a été prouvé, et ce qui a été refusé</h2>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Chantier</th><th>Issue</th></tr></thead>
+    <tbody>
+      <tr><td>Le Châtiment du Sacrieur</td><td><span class="verdict v-proof">prouvé</span> et le registre <strong>corrigé</strong> — ce n'était pas « +5 Force par coup », mais +2 % de Puissance (plafond 100) plus 1 PA en mêlée et 1 PM à distance</td></tr>
+      <tr><td>La Provocation</td><td><span class="verdict v-proof">prouvé</span> quatre tours témoins sur le dresseur, puis le monstre frappe l'Altéré aux deux tours du buff, et rebascule au troisième</td></tr>
+      <tr><td>Le soin des dégâts subis</td><td><span class="verdict v-proof">prouvé</span> 30 % au point près : coups de 17 et 35, soins de 5 et 10, deux fois de suite</td></tr>
+      <tr><td>Les six modificateurs de sort</td><td><span class="verdict v-stop">clos sans mesure</span> zéro porteur dans Osatopia 2, sur les deux sources. Contenu mort — mesurer aurait été mesurer le vide</td></tr>
+      <tr><td>« Piqûre » (transmission de caractéristiques)</td><td><span class="verdict v-hold">en attente</span> la charge est appliquée <strong>deux fois</strong> (+4 PA au lieu de +2). La donnée ne dit pas si Ankama le voulait — question pour Gueks</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Ma leçon du jour</h2>
+
+  <p class="lede">Une matinée entière perdue sur une conclusion fausse — et ce n'était pas un
+  instrument qui mentait, c'était mon analyse.</p>
+
+  <p>J'avais déclaré le Châtiment « écrit mais jamais lu » en constatant une série de dégâts
+  plate après dix-sept coups encaissés. Il était lu depuis le début. À <strong>+2 % par
+  coup</strong>, l'effet attendu valait entre 0,6 et 4,8 points de dégâts — <strong>dans le bruit
+  des dés</strong> (28-30) et du coup critique. Et je comparais des séries portant sur des cibles
+  de résistances différentes.</p>
+
+  <blockquote><strong>Calculer l'écart attendu AVANT de qualifier une série de plate.</strong>
+  Une analyse ment aussi bien qu'un instrument, et elle est plus difficile à soupçonner parce
+  qu'elle n'a pas de code à relire.</blockquote>
+
+  <p>Deux autres règles gagnées aujourd'hui, plus courtes :</p>
+
+  <ul>
+    <li><strong>Vérifier qu'un effet a un porteur dans la plage d'Osatopia 2 avant de le
+    mesurer</strong>, sur les deux sources — la base et les fichiers du client. Les six
+    modificateurs n'en avaient aucun.</li>
+    <li><strong>Un sort peut être orphelin dans la donnée d'Ankama elle-même.</strong> La
+    fermeture transitive ne peut alors rien trouver : il faut une liste explicite, et la
+    justifier.</li>
+  </ul>
+
+  <h2>Ce que le robot ne pourra jamais faire</h2>
+
+  <p>Les trois bugs les plus graves de la journée ont été trouvés par un humain qui joue, et
+  aucun n'était accessible autrement :</p>
+
+  <ul>
+    <li>le legs effacé — le symptôme était un <strong>sort grisé</strong> ;</li>
+    <li>l'ultime injouable — même symptôme, et aucune trace serveur ;</li>
+    <li>le ciblage des monstres — il fallait <strong>voir</strong> qui se faisait frapper.</li>
+  </ul>
+
+  <p>Le robot n'a ni barre de sorts, ni infobulle, ni écran. Il mesure admirablement ce qu'on
+  sait déjà chercher. <strong>Il ne remarque rien.</strong></p>
+
+  <h2>Où en est le serveur</h2>
+
+  <div class="block">
+    <h3>Prêt pour le déploiement, avec une réserve</h3>
+    <p>Le code est nettoyé : les sondes d'enquête retirées, le journal des dégâts éteint par
+    défaut, l'effet décoratif qui polluait le registre des non-gérés mis de côté. Compilé,
+    redémarré, <strong>0 exception</strong>.</p>
+    <p><strong>Ce qui part chez Gueks, c'est le code — et rien que le code.</strong> Nos comptes
+    de test n'existent que chez nous. Mais le serveur exécute des <strong>imports au
+    démarrage</strong>, et sur sa base à lui ils vont écrire : sauvegarde de sa base et accord
+    explicite avant toute chose. C'est sa production.</p>
+  </div>
+
+  <div class="block sunk">
+    <h3>Ce qui reste, et qui ne dépend plus de moi</h3>
+    <p>Sur 127 points de contrôle : 44 validés, 29 partiels, <strong>18 jamais testés</strong> —
+    tous des gestes de joueur ordinaire. Créer un personnage, changer de carte, la banque,
+    l'hôtel des ventes, l'échange entre deux joueurs.</p>
+    <p>Une soirée de jeu, et c'est le vrai filet avant la bêta. La journée vient d'en administrer
+    la preuve.</p>
+  </div>
+
+  <footer>
+    <p>Journée arrêtée le 17 août 2026. Base sauvegardée, conteneurs éteints.</p>
+    <p>Reprise : <code>docker compose up -d</code> depuis <code>serveur-alteria\oneair\</code>.
+    Rien n'est encore parti chez Gueks.</p>
+  </footer>
+
+</main>

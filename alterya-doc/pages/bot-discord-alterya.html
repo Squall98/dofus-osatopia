@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Altérya Bot — audit</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--txt:#1d1b26;--mut:#6b6880;--line:#e3e0ee;--acc:#7c4ddb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--code:#efedf6}
+@media (prefers-color-scheme:dark){:root{--bg:#14121b;--card:#1e1b28;--txt:#ece9f5;--mut:#9d98b3;--line:#302c3e;--acc:#a78bfa;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--code:#2a2638}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0 0 4px;font-size:28px}h2{margin:34px 0 10px;font-size:20px;border-bottom:2px solid var(--acc);padding-bottom:4px}
+h3{margin:0 0 6px;font-size:16px}
+.sub{color:var(--mut)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+nav a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 12px;color:var(--acc);text-decoration:none;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.bad{border-left:4px solid var(--bad)}.warn{border-left:4px solid var(--warn)}.ok{border-left:4px solid var(--ok)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;font-weight:600}
+.t-all{background:#dcfce7;color:#166534}.t-staff{background:#dbeafe;color:#1e40af}.t-admin{background:#fee2e2;color:#991b1b}
+.table-wrap{overflow-x:auto}
+ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body><main>
+<h1>🤖 Altérya Bot</h1>
+<div class="sub">Audit complet du bot Discord maison · relevé sur la VM le 17 septembre 2026</div>
+<nav><a href="#bugs">Bugs</a><a href="#install">Installation</a><a href="#config">Configuration</a><a href="#niveaux">Niveaux</a><a href="#cmd">Commandes</a><a href="#auto">Automatismes</a><a href="#struct">Structure du Discord</a><a href="#risques">Points d'attention</a></nav>
+
+<h2 id="bugs">🐞 Bugs trouvés</h2>
+<div class="grid">
+<div class="card bad"><h3>/clear plante à chaque fois</h3>
+Erreur dans le journal : <code>'NoneType' object is not callable</code> (17/09 13:03).<br>
+<code>cogs/moderation.py:164</code> : sans membre ciblé, le filtre vaut <code>None</code>. Le bot appelle quand même ce filtre, d'où l'erreur. <code>/clear</code> est donc cassé, sauf si on précise un membre.<br>
+<b>Correctif (1 ligne)</b> : utiliser <code>lambda m: True</code> à la place de <code>None</code>.</div>
+<div class="card warn"><h3>Bouton « J'accepte le règlement » : échecs fréquents</h3>
+8 échecs du 6 au 17 septembre, tous <code>404 Unknown interaction</code>.<br>
+<code>cogs/verify.py:61</code> : le bot donne le rôle et poste la bienvenue <i>avant</i> de répondre. Si ça prend plus de 3 secondes, Discord annule l'interaction. <b>Le rôle est bien donné</b>, mais le joueur voit « Échec de l'interaction ».<br>
+<b>Correctif</b> : répondre tout de suite (<code>defer</code>), puis envoyer le message de confirmation.</div>
+</div>
+
+<h2 id="install">📦 Installation</h2>
+<div class="card">
+<ul>
+<li>Conteneur Docker <code>alteria-bot</code> sur la VM <code>IP-DU-SERVEUR</code>, dossier <code>/opt/alteria-bot</code>, redémarrage automatique.</li>
+<li>Python 3.12 · <code>discord.py 2.4.0</code>, <code>aiosqlite</code>, <code>python-dotenv</code>, <code>yt-dlp</code> (musique, désactivée).</li>
+<li>Données : <code>/opt/alteria-bot/data</code> → base SQLite <code>alteria.db</code> (niveaux, avertissements, tickets, giveaways, suggestions, réglages, rappels) et <code>bot.log</code>.</li>
+<li>Démarrage : 14 modules chargés sans erreur, <b>37 commandes slash</b> synchronisées sur la guilde (dernier démarrage le 11/09).</li>
+<li>Journaux Docker limités à 3 × 10 Mo. <code>bot.log</code> n'a pas de rotation : il grossit indéfiniment (117 Ko aujourd'hui).</li>
+<li>Intents privilégiés : <i>membres</i> et <i>contenu des messages</i> (à garder cochés dans le portail développeur).</li>
+<li>Toute erreur de commande donne au joueur « Une erreur est survenue. L'équipe a été prévenue. ». En réalité, l'erreur est seulement écrite dans le journal : personne n'est prévenu.</li>
+</ul></div>
+
+<h2 id="config">⚙️ Configuration (<code>.env</code>, hors secrets)</h2>
+<div class="table-wrap"><table>
+<tr><th>Clé</th><th>Valeur</th><th>Effet</th></tr>
+<tr><td>GUILD_ID</td><td>1536365293088153683</td><td>Serveur Discord ciblé (commandes synchronisées tout de suite)</td></tr>
+<tr><td>PREFIX</td><td>!</td><td>Préfixe texte (aucune commande texte n'existe en pratique)</td></tr>
+<tr><td>STATUS_TEXT</td><td>Alteria • /help</td><td>Statut « Joue à »</td></tr>
+<tr><td>GAME_HOST / ports</td><td>IP-DU-SERVEUR · 15555 / 15556</td><td>Test de connexion aux serveurs d'authentification et de jeu</td></tr>
+<tr><td>GAME_STATUS_API</td><td>alterya.online/api/public/status</td><td>Nombre de joueurs en jeu</td></tr>
+<tr><td>GAME_CHECK_MINUTES</td><td>5</td><td>Fréquence du contrôle de statut</td></tr>
+<tr><td>SERVER_PHASE</td><td>dev</td><td>Bandeau « 🚧 En développement / bêta fermée » dans #statut-serveur</td></tr>
+<tr><td>ENABLE_MUSIC</td><td>false</td><td>Module musique non chargé</td></tr>
+<tr><td>VERIFY_ON_JOIN</td><td>true (défaut)</td><td>Le rôle Membre n'est donné qu'après clic sur le règlement</td></tr>
+<tr><td>DISCORD_TOKEN</td><td><i>secret, non lu</i></td><td>Identité du bot</td></tr>
+</table></div>
+<p class="sub">Le reste (rôles, salons, couleurs, textes, niveaux, automod) est codé en dur dans <code>config.py</code>. Pour le changer, il faut modifier le fichier puis reconstruire le conteneur.</p>
+
+<h2 id="niveaux">🎉 Système de niveaux (« Niveau supérieur ! »)</h2>
+<div class="grid">
+<div class="card"><h3>Gagner de l'XP</h3><ul>
+<li><b>15 à 25 XP</b> par message (tirage au hasard), au plus <b>une fois par minute</b>.</li>
+<li>Uniquement dans <code>💬｜chat</code>, <code>📸｜screens</code> et <code>💰｜commerce</code>.</li>
+<li>Les messages de moins de 3 caractères et ceux des bots ne comptent pas.</li>
+<li>Chaque message est compté pour <code>/rank</code>, même pendant le délai d'une minute.</li></ul></div>
+<div class="card"><h3>Paliers</h3>
+XP totale requise : <code>5·N² + 50·N + 100</code> (N = niveau actuel)<br>
+Niv 1 : 100 · niv 2 : 155 · niv 3 : 220 · niv 4 : 295 · <b>niv 5 : 380</b> · niv 10 : 1 055 · <b>niv 25 : 4 180</b><br>
+≈ 20 messages espacés d'une minute pour le niveau 5, ≈ 210 pour le niveau 25.</div>
+<div class="card"><h3>Annonce et récompenses</h3><ul>
+<li>Annonce postée dans <code>💬｜chat</code>, avec une mention du joueur, <b>supprimée au bout de 30 s</b>.</li>
+<li>Niveau 5 → rôle <b>Aventurier</b> · niveau 25 → rôle <b>Légende</b>.</li>
+<li><code>/rank</code>, <code>/leaderboard</code>, <code>/givexp</code> (staff).</li></ul></div>
+</div>
+
+<h2 id="cmd">⌨️ Commandes</h2>
+<p><span class="tag t-all">tous</span> <span class="tag t-staff">staff</span> = Fondateur, Modérateur, Développeur ou administrateur · <span class="tag t-admin">admin</span> = administrateur ou propriétaire</p>
+<div class="table-wrap"><table>
+<tr><th>Commande</th><th>Accès</th><th>Ce qu'elle fait</th></tr>
+<tr><td>/help · /ping</td><td><span class="tag t-all">tous</span></td><td>Liste des commandes · latence</td></tr>
+<tr><td>/rank · /leaderboard</td><td><span class="tag t-all">tous</span></td><td>Niveau, rang, messages · classement</td></tr>
+<tr><td>/poll</td><td><span class="tag t-all">tous</span></td><td>Sondage à réactions</td></tr>
+<tr><td>/userinfo · /serverinfo · /avatar</td><td><span class="tag t-all">tous</span></td><td>Fiches d'information</td></tr>
+<tr><td>/remind</td><td><span class="tag t-all">tous</span></td><td>Rappel différé (vérifié toutes les 30 s)</td></tr>
+<tr><td>/suggestion</td><td><span class="tag t-all">tous</span></td><td>Poste une idée dans 💡｜suggestions, avec vote par boutons</td></tr>
+<tr><td>/statut</td><td><span class="tag t-all">tous</span></td><td>Contrôle immédiat du serveur de jeu</td></tr>
+<tr><td>/vocal</td><td><span class="tag t-all">tous</span></td><td>Renommer ou limiter son salon vocal temporaire</td></tr>
+<tr><td>/ban · /unban · /kick</td><td><span class="tag t-staff">staff</span></td><td>Sanctions, message privé au membre et journal dans 📋｜logs-modération</td></tr>
+<tr><td>/mute · /unmute</td><td><span class="tag t-staff">staff</span></td><td>Exclusion temporaire Discord (durée <code>10m</code>, <code>2h30m</code>, <code>7j</code>)</td></tr>
+<tr><td>/warn · /warnings · /delwarn</td><td><span class="tag t-staff">staff</span></td><td>Avertissements enregistrés en base</td></tr>
+<tr><td><b>/clear</b></td><td><span class="tag t-staff">staff</span></td><td>Supprime 1 à 200 messages (option : d'un seul membre) — <b style="color:var(--bad)">cassé sans membre</b></td></tr>
+<tr><td>/slowmode · /lock · /unlock</td><td><span class="tag t-staff">staff</span></td><td>Mode lent, verrouillage du salon</td></tr>
+<tr><td>/role</td><td><span class="tag t-staff">staff</span></td><td>Ajoute ou retire un rôle</td></tr>
+<tr><td>/say · /embed</td><td><span class="tag t-staff">staff</span></td><td>Faire parler le bot</td></tr>
+<tr><td>/automod addword · delword · list</td><td><span class="tag t-staff">staff</span></td><td>Filtre de mots interdits</td></tr>
+<tr><td>/giveaway · /reroll</td><td><span class="tag t-staff">staff</span></td><td>Tirages au sort (fin vérifiée toutes les 20 s)</td></tr>
+<tr><td>/givexp</td><td><span class="tag t-staff">staff</span></td><td>Donner ou retirer de l'XP</td></tr>
+<tr><td>/suggstatus</td><td><span class="tag t-staff">staff</span></td><td>Statut d'une suggestion, avec réponse du staff</td></tr>
+<tr><td>/add</td><td><span class="tag t-staff">staff</span></td><td>Ajoute un membre au ticket</td></tr>
+<tr><td>/verifpanel · /rolepanel · /ticketpanel</td><td><span class="tag t-admin">admin</span></td><td>Reposte le panneau de vérification, de rôles ou de tickets</td></tr>
+<tr><td>/setup all · roles · channels · panels · beta · presentation</td><td><span class="tag t-admin">admin</span></td><td>Construit le serveur à partir de <code>config.py</code></td></tr>
+<tr><td>/setup roles-prune</td><td><span class="tag t-admin">admin</span></td><td>Supprime les rôles absents de la config (avec confirmation)</td></tr>
+<tr><td><b>/setup wipe</b></td><td><span class="tag t-admin">admin</span></td><td>⚠️ <b>Supprime TOUS les salons</b> (un clic de confirmation)</td></tr>
+</table></div>
+
+<h2 id="auto">🔁 Automatismes</h2>
+<div class="grid">
+<div class="card"><h3>Arrivée</h3>Le règlement et la présentation sont les seuls salons visibles. Le bouton « J'accepte » donne <b>✅ Membre</b>, puis le bot poste la bienvenue dans 👋｜arrivées. Le staff est prévenu si le compte a moins de 7 jours.</div>
+<div class="card"><h3>Automod</h3>Le staff n'est pas concerné.<ul>
+<li>Invitation Discord → message supprimé</li>
+<li>Plus de 6 mentions → supprimé et 10 min d'exclusion</li>
+<li>Mot interdit → supprimé</li>
+<li>6 messages en 5 s → supprimé et 5 min d'exclusion</li></ul>Le membre est prévenu en privé, et l'action est journalisée.</div>
+<div class="card"><h3>Tickets</h3>Menu : Bug in-game · Compte · Signalement · Boutique/don · Autre. Crée un salon privé dans 🛠️ SUPPORT avec les boutons Réclamer et Fermer. À la fermeture, la transcription part dans 🗄️｜tickets-archives.</div>
+<div class="card"><h3>Statut du serveur</h3>Toutes les 5 min : test des ports 15555 et 15556, plus l'API du site. Un seul message est mis à jour dans 💻｜statut-serveur. Une alerte est postée à chaque passage en ligne ↔ hors ligne.</div>
+<div class="card"><h3>Vocal temporaire</h3>Rejoindre « ➕ Crée ton Voc » crée « 🔊 Pseudo » (8 places, le créateur le gère). Le salon est supprimé quand il est vide. Les salons créés avant un redémarrage du bot restent en place.</div>
+<div class="card"><h3>Journaux</h3>📊｜logs-serveur : messages supprimés ou modifiés, rôles et pseudos changés, salons créés ou supprimés, bannissements, départs.</div>
+<div class="card"><h3>Rôles libres</h3>Boutons dans 🎭｜roles : 📢 Annonces, 🔄 Maj & Patchs.</div>
+</div>
+
+<h2 id="struct">🏗️ Structure du Discord gérée par <code>/setup</code></h2>
+<div class="grid">
+<div class="card"><h3>Rôles</h3>👑 Fondateur · 🛡️ Modérateur · 💻 Développeur · 💎 Donateur · ✅ Membre · Aventurier · Légende · 📢 Annonces · 🔄 Maj & Patchs · Bêta-tester</div>
+<div class="card"><h3>Catégories</h3>🏠 ACCUEIL · 🎮 ALTERIA · 💬 COMMUNAUTÉ · 🛠️ SUPPORT · 🔊 VOCAL · 🔒 STAFF · 🧪 BÊTA-TEST (créée seulement par <code>/setup beta</code>)</div>
+</div>
+
+<h2 id="risques">⚠️ Points d'attention</h2>
+<div class="card warn"><ul>
+<li><code>/setup wipe</code> efface tous les salons en un clic : la commande est réservée aux admins, mais elle ne peut pas être annulée.</li>
+<li>Les salons sont retrouvés par leur nom. Si on renomme un salon à la main (hors emoji et séparateur), la fonction qui l'utilise s'arrête sans rien afficher.</li>
+<li>Le message « L'équipe a été prévenue » est faux : aucune alerte n'est envoyée.</li>
+<li>Les rôles « Donateur » et le ticket « Boutique / don » existent, mais aucune logique de boutique ne les utilise.</li>
+<li>Le dossier contient plusieurs sauvegardes (<code>*.bak*</code>) et deux fichiers vides (<code>etat.py</code>, <code>listroles.py</code>).</li>
+</ul></div>
+</main></body></html>

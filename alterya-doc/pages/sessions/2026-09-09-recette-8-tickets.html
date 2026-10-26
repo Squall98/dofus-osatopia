@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — 8 tickets du 8 septembre</title>
+<style>
+  :root{
+    --fond:#12141a; --carte:#1a1d26; --carte2:#212533; --bord:#2e3446;
+    --texte:#e8eaf0; --doux:#98a0b5; --accent:#7dd3a0; --accent2:#6ba3f5;
+    --alerte:#f5a86b; --rouge:#f57b7b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--texte);
+       font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;padding:24px 16px 80px}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .sous{color:var(--doux);margin:0 0 28px;font-size:14px}
+  h2{font-size:19px;margin:36px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--bord)}
+  .t{background:var(--carte);border:1px solid var(--bord);border-radius:10px;
+     padding:16px 18px;margin:0 0 14px}
+  .t.ko{border-left:3px solid var(--alerte)}
+  .t.ok{border-left:3px solid var(--accent)}
+  .th{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .th b{font-size:16px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--carte2);
+       color:var(--doux);border:1px solid var(--bord);white-space:nowrap}
+  .tag.v{color:var(--accent);border-color:#2e5a42}
+  .tag.o{color:var(--alerte);border-color:#5a452e}
+  .quoi{color:var(--doux);font-size:14px;margin:2px 0 12px}
+  ul{margin:8px 0 0;padding-left:0;list-style:none}
+  li{margin:7px 0;display:flex;gap:10px;align-items:flex-start}
+  li input{margin-top:4px;flex:0 0 auto;width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+  li label{cursor:pointer;flex:1}
+  li input:checked + label{color:var(--doux);text-decoration:line-through}
+  code{background:#0d0f14;color:var(--accent2);padding:1px 6px;border-radius:4px;
+       font:13px/1.5 Consolas,monospace;white-space:nowrap}
+  .att{background:#241d16;border:1px solid #5a452e;border-radius:8px;padding:11px 14px;
+       margin:12px 0 0;font-size:13.5px;color:#e6d3bd}
+  .q{background:var(--carte2);border-radius:8px;padding:12px 14px;margin:10px 0}
+  .q b{color:var(--accent2);display:block;margin-bottom:4px;font-size:14px}
+  .q p{margin:0;font-size:14px;color:var(--doux)}
+  .note{color:var(--doux);font-size:13px;margin-top:10px;font-style:italic}
+  .avant{background:#0d0f14;border:1px solid var(--bord);border-radius:8px;padding:14px;margin:14px 0}
+  .avant b{color:var(--alerte)}
+
+  /* zone de retour par ticket */
+  .rep{margin-top:14px;border-top:1px dashed var(--bord);padding-top:12px}
+  .rep .lbl{font-size:12px;color:var(--doux);text-transform:uppercase;
+            letter-spacing:.06em;margin-bottom:6px;display:block}
+  .rep textarea{width:100%;min-height:64px;background:#0d0f14;color:var(--texte);
+      border:1px solid var(--bord);border-radius:8px;padding:10px 12px;resize:vertical;
+      font:14px/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
+  .rep textarea:focus{outline:none;border-color:var(--accent2)}
+  .rep textarea::placeholder{color:#5c6478}
+  .rep.plein textarea{border-color:var(--accent2)}
+  .etat{font-size:12px;color:var(--accent2);margin-top:5px;min-height:16px}
+
+  /* barre de bas de page */
+  .barre{position:fixed;left:0;right:0;bottom:0;background:rgba(18,20,26,.96);
+     border-top:1px solid var(--bord);padding:11px 16px;display:flex;gap:12px;
+     align-items:center;justify-content:center;flex-wrap:wrap;backdrop-filter:blur(8px);z-index:20}
+  .barre button{background:var(--accent);color:#0d0f14;border:0;border-radius:8px;
+     padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .barre button:hover{filter:brightness(1.1)}
+  .barre button.sec{background:var(--carte2);color:var(--texte);border:1px solid var(--bord);font-weight:500}
+  .barre .cpt{color:var(--doux);font-size:13px}
+  #copie{position:fixed;left:-9999px;top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Recette — les 8 tickets du 8 septembre</h1>
+<p class="sous">9 septembre 2026 · corrigé et compilé sur la <b>réplique locale</b> uniquement · rien n'est parti en production</p>
+
+<div class="avant">
+<b>Avant de commencer</b> — le World local a été recompilé et rechargé, zéro exception au démarrage.
+Ferme complètement le client <code>D:\OneAir-Local</code> et rouvre-le (un retour au menu ne suffit pas,
+il garde la connexion en cache).
+</div>
+
+<h2>✅ Corrigé — à vérifier en jeu (6 tickets)</h2>
+
+<div class="t ok">
+<div class="th"><b>Xelorium — les montres ne marchaient pas</b>
+<span class="tag">1546877896478691368</span><span class="tag v">corrigé</span></div>
+<p class="quoi">Les deux montres n'avaient aucun gestionnaire côté serveur (effets 1177 / 1178), d'où
+« No method found to handle item usage ». Les trois époques étaient totalement cloisonnées : les donjons du
+Xelorium étaient inatteignables. 38 paires d'époques validées au démarrage.</p>
+<ul>
+<li><input type="checkbox" id="x1"><label for="x1"><code>.item 15910 1</code> et <code>.item 15909 1</code> pour avoir les deux montres</label></li>
+<li><input type="checkbox" id="x2"><label for="x2"><code>.gotomap 145100034</code> (Chemins d'hier), double-clic sur la <b>Montre en avance</b> → tu dois arriver sur les Chemins d'aujourd'hui</label></li>
+<li><input type="checkbox" id="x3"><label for="x3">La montre doit <b>rester dans l'inventaire</b> (elle est réutilisable à l'infini) — si elle disparaît, dis-le moi tout de suite</label></li>
+<li><input type="checkbox" id="x4"><label for="x4">Rejoue la Montre en avance → Lendemains incertains, puis la <b>Montre en retard</b> deux fois → retour au point de départ</label></li>
+<li><input type="checkbox" id="x5"><label for="x5">Plus aucun « No method found to handle item usage » en rouge</label></li>
+<li><input type="checkbox" id="x6"><label for="x6">Va jusqu'à une entrée de donjon du Xelorium et dis-moi si elle est atteignable</label></li>
+</ul>
+<div class="att">9 cartes sur 28 n'ont pas de jumelle validée par la donnée. Elles ont été <b>refusées volontairement</b>
+plutôt que devinées : si tu tombes sur une carte où la montre dit « pas de passage ici », note l'endroit, je regarderai.</div>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Tertre Hell Mina — messages de debug et invocations</b>
+<span class="tag">1547008303274397737</span><span class="tag v">corrigé</span></div>
+<p class="quoi">Les lignes <code>[Altérya] Invocation … refusée</code> étaient un diagnostic moteur envoyé par erreur
+dans le chat de tous les combattants : elles partent maintenant dans le journal serveur. Et la vraie cause du spam :
+« Appel du Malterego » porte 9 effets d'invocation, un par monstre, et le serveur les déclenchait <b>tous les neuf</b>
+parce que le critère « le lanceur doit être tel monstre » n'était jamais évalué.</p>
+<ul>
+<li><input type="checkbox" id="t0"><label for="t0"><code>.fight</code> — te passe niveau 200, t'équipe et te pose sur la carte de test. C'est le point de départ le plus simple.</label></li>
+<li><input type="checkbox" id="t1b"><label for="t1b"><code>.monsters 6872</code> — pose un <b>Malépik</b> sur ta case. Recule d'une case, clique-le, engage, puis <b>Prêt</b>.</label></li>
+<li><input type="checkbox" id="t1"><label for="t1">Laisse-le jouer un tour : <b>plus aucune ligne <code>[Altérya]</code></b> dans le chat</label></li>
+<li><input type="checkbox" id="t2"><label for="t2">Il invoque <b>un seul</b> Malterego — le sien — et non deux d'espèces étrangères (avant : un Malterego de Malzerb et un de Maltrio)</label></li>
+<li><input type="checkbox" id="t3"><label for="t3">Si tu veux confirmer en vrai donjon : <code>.gotomap 221250562</code> (entrée du Tertre du long sommeil)</label></li>
+</ul>
+<div class="att"><b>Une décision t'attend</b> (voir plus bas) : les PV des invocations. Ce point-là n'est pas corrigé,
+j'attends ton feu vert car il touche tous les donjons.</div>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Crocabulia — les coquilles appliquaient tous les buffs</b>
+<span class="tag">1546869214982180944</span><span class="tag v">corrigé en partie</span></div>
+<p class="quoi">Même famille de bug que le Tertre. Le masque « lanceur = Coquille Soigneuse ET cible ≠ Crocabulia »
+était lu comme un <b>OU</b> : la condition sur le lanceur ne servait plus à rien. D'où une seule coquille qui applique
+les quatre buffs, et le boss soigné sans coquille soigneuse sur le terrain.</p>
+<ul>
+<li><input type="checkbox" id="c0"><label for="c0"><code>.fight</code> si tu ne l'as pas déjà fait, puis <code>.monsters 5817</code> — pose une <b>Coquille Véloce seule</b>. Recule, engage, <b>Prêt</b>, et laisse passer son tour.</label></li>
+<li><input type="checkbox" id="c1"><label for="c1">Au début de son tour : <b>une seule ligne « 2 PM »</b>. Avant, elle s'appliquait aussi le soin, les +10 % dommages et les 480 boucliers des trois autres coquilles.</label></li>
+<li><input type="checkbox" id="c2"><label for="c2"><code>.monsters 854</code> — le <b>Crocabulia</b>, qui invoque lui-même ses coquilles. Il ne doit <b>plus</b> regagner de PV tant qu'aucune Coquille Soigneuse n'est sur le terrain (avant : +1573 PV sans elle).</label></li>
+<li><input type="checkbox" id="c2b"><label for="c2b">En vrai donjon si tu veux : <code>.gotomap 198967296</code> (entrée de l'Antre de Crocabulia)</label></li>
+<li><input type="checkbox" id="c3"><label for="c3">Contrôle de non-régression — ces sorts doivent toujours marcher : Lotus du Wukang / du Wukin (Pandala), invocations de Chafers, Kartaj</label></li>
+<li><input type="checkbox" id="c4"><label for="c4">Une invocation de classe (Osamodas) et un altéré partent toujours normalement</label></li>
+</ul>
+<div class="att">Le point (c) de ton ticket — <b>4 dragacés au lieu de 2, pas de monstres grisés</b> — n'est pas corrigé :
+il manque une donnée et une décision. Voir la liste plus bas.</div>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Royalmouth — enfermé dans la salle de sortie</b>
+<span class="tag">1546964951258763404</span><span class="tag v">corrigé en partie</span></div>
+<p class="quoi">La carte « Serre du Royalmouth - Sortie » (-82,-48) n'avait aucun PNJ, aucun élément interactif : un cul-de-sac.
+Truffo y a été posé (spawn 30605, cellule 286) avec sa réplique de sortie vers l'entrée du donjon.</p>
+<ul>
+<li><input type="checkbox" id="r1"><label for="r1"><code>.gotomap 55054336</code> — Truffo doit être là et cliquable</label></li>
+<li><input type="checkbox" id="r2"><label for="r2">Le clic propose de sortir, et te ramène bien devant l'entrée du donjon</label></li>
+<li><input type="checkbox" id="r3"><label for="r3">S'il est mal placé, <code>.mvnpc</code> suffit à le repositionner (ça persiste sans reboot)</label></li>
+<li><input type="checkbox" id="r4"><label for="r4">Refais le donjon en entier pour confirmer que la sortie marche après le boss</label></li>
+</ul>
+<div class="att">La <b>relique non validée</b> n'est pas corrigée : le code local la donne à 100 % au vainqueur.
+Ce qui casse la chaîne est en production, pas chez nous. J'ai besoin de tes réponses (liste plus bas).</div>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Nikos Monote — la traversée vers l'île du Minotoror</b>
+<span class="tag">1546958451174019183</span><span class="tag o">corrigé, mais ça ne suffira pas</span></div>
+<p class="quoi">Le PNJ avait un dialogue sans aucune réponse en base, d'où le « (Fermer ce dialogue) ». Les répliques
+officielles du client ont été posées des deux côtés : 300 kamas à l'aller, 599 au retour, gratuit si tu pleurniches.</p>
+<ul>
+<li><input type="checkbox" id="m1"><label for="m1"><code>.gotomap 167381514</code> (Baie de Cania -36,-10), clic sur Nikos → « Continuer la discussion. » doit apparaître</label></li>
+<li><input type="checkbox" id="m2"><label for="m2">Enchaîne jusqu'à « Donner 300 kamas et monter sur le bateau. » → arrivée sur l'île, 300 kamas débités</label></li>
+<li><input type="checkbox" id="m3"><label for="m3">Sur l'île, Nikos doit te ramener (599 kamas, ou gratuit après avoir pleurniché)</label></li>
+<li><input type="checkbox" id="m4"><label for="m4">Teste avec un perso <b>sans les 300 kamas</b> : la fenêtre doit se fermer proprement, pas geler</label></li>
+</ul>
+<div class="att"><b>Le ticket ne peut pas être fermé avec ça.</b> Il y a deux autres verrous derrière, vérifiés en base :
+le Lorkos (le guide du labyrinthe, sur l'île) est muet exactement pareil, et surtout <b>le labyrinthe du Minotoror
+n'a aucune entrée</b> — 150 de ses 166 dalles de sortie se téléportent sur elles-mêmes. Ça, c'est un chantier,
+pas un correctif. Dis-moi si je l'attaque.</div>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Canyon sauvage -16,11 — les sorties du passage</b>
+<span class="tag">1546969035479064666</span><span class="tag v">corrigé</span></div>
+<p class="quoi">Les trois étoiles du passage caché renvoyaient toutes à la carte d'entrée, alors que le client
+n'en destine qu'une seule à ce retour. 9 sorties ont été rendues à leur vraie destination (le compteur est passé
+de 1078 à 1087 au démarrage).</p>
+<ul>
+<li><input type="checkbox" id="k1"><label for="k1"><code>.gotomap 139275</code>, clique le trou pour entrer dans le passage</label></li>
+<li><input type="checkbox" id="k2"><label for="k2">Les deux étoiles ne doivent <b>plus</b> te ramener à la carte d'avant</label></li>
+<li><input type="checkbox" id="k3"><label for="k3"><code>.gotomap 37225984</code> puis <code>.gotomap 37229059</code> : ces cartes étaient injoignables, leurs étoiles doivent marcher</label></li>
+<li><input type="checkbox" id="k4"><label for="k4">Contre-épreuve : l'étoile qui marchait déjà (celle qui ramène dehors) doit toujours marcher</label></li>
+</ul>
+<div class="att"><b>Honnêteté sur ce ticket</b> : le Repaire de Skeunk n'était pas coupé par ce bug — il reste
+joignable par l'est du canyon puis la Vallée de la Morh'Kitu. Si tu ne pouvais pas y aller, c'est probablement que
+tu suivais l'autopilotage, qui, lui, passait par le canyon. À confirmer avec mcnito.</div>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Enutrosor — bloqué au portail avec la potion</b>
+<span class="tag">1547011441960296458</span><span class="tag o">correctif posé, symptôme non confirmé</span></div>
+<p class="quoi">La télépotion dépose sur le Creuset des Fortunés, dont les quatre bords pointent vers des cartes
+qui n'existent pas. Sa seule sortie à pied est une transition en diagonale que rien ne déclarait côté serveur.
+Le portail de la Tour, lui, dépose sur une carte correctement câblée — d'où « à partir de la tour c'est bon ».</p>
+<ul>
+<li><input type="checkbox" id="e1"><label for="e1"><code>.gotomap 131596288</code> et marche vers le bord <b>gauche / bas-gauche</b> de l'île</label></li>
+<li><input type="checkbox" id="e2"><label for="e2">Tu dois basculer sur la carte où dépose le portail de la Tour, et de là le reste d'Enutrosor est ouvert</label></li>
+<li><input type="checkbox" id="e3"><label for="e3">Contre-épreuve : le portail doré doit toujours te renvoyer à la Tour des Voyageurs</label></li>
+<li><input type="checkbox" id="e4"><label for="e4">Refais le vrai parcours : bois la télépotion et essaie d'aller quelque part</label></li>
+</ul>
+<div class="att">Je n'ai pas pu lire la vidéo du ticket. Si le blocage n'était pas là mais ailleurs, ce correctif est
+juste mais ne répond pas au ticket — d'où la question plus bas.</div>
+</div>
+
+<h2>⏸ En attente — mis à jour avec tes réponses</h2>
+
+<div class="t ok">
+<div class="th"><b>Royalmouth — la relique</b>
+<span class="tag">1546964951258763404</span><span class="tag v">classé sans suite</span></div>
+<p class="quoi">Tu l'as reçue, Gueks aussi. Le code local la donne à 100 % au vainqueur : rien à corriger.
+Le problème de mcnito n'est pas reproductible. Il reste la <b>sortie du donjon</b>, elle, bien réelle et corrigée —
+c'est elle qui justifie de répondre au post.</p>
+<div class="att">Le ticket ne peut pas être clôturé tant que le correctif de la sortie n'est <b>pas en production</b> :
+il n'est que sur la réplique locale. Règle du projet — on ne clôture pas un correctif seulement compilé.</div>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Vagues dans les donjons</b>
+<span class="tag">1546980914104377354</span><span class="tag">en pause</span></div>
+<p class="quoi">Tu vérifies avant — rien ne bouge de mon côté. Pour mémoire quand tu y reviendras : la mécanique
+de vagues n'existe pas du tout dans le moteur (le message réseau existe mais n'est jamais envoyé, aucune donnée ne
+porte l'info, ni en base ni dans les d2o du client). C'est un chantier, et 11 salles dimensionnelles sont
+concernées, pas seulement Ekarlatte et Phossile.</p>
+</div>
+
+<div class="t ok">
+<div class="th"><b>PV des invocations de monstres</b><span class="tag v">présentation prête</span></div>
+<p class="quoi">Page séparée pour Gueks : <code>alterya-doc/pages/pv-invocations-monstres.html</code>. Elle donne le
+code fautif, le tableau des coefficients par niveau, les trois options et ma recommandation. Un point que j'ai
+précisé depuis : le coefficient ne touche pas que les PV, il multiplie aussi <b>force, agilité et intelligence</b> —
+donc les dégâts. Rien n'est appliqué, j'attends votre arbitrage.</p>
+</div>
+
+<div class="t ok">
+<div class="th"><b>Groupes de donjon et modulaire</b><span class="tag">ma décision : on ne touche pas</span></div>
+<p class="quoi">Tu m'as laissé trancher « au plus simple », alors je tranche : <b>je ne touche à rien</b>, et voilà
+pourquoi. La composition officielle des salles n'existe nulle part — ni dans les d2o du client, ni en base, ni sur
+les sites publics. Nos salles sont donc remplies par un tirage dans le pool de la sous-zone (4 monstres en salle 1,
+5 en salle 2, jusqu'à 8). Et le modulaire ne déclare que deux paliers, 4 et 8 joueurs.</p>
+<p class="quoi">Toute valeur que j'écrirais — « 2 dragacés en salle 1 », « N monstres pour N joueurs » — serait
+un chiffre inventé par moi, appliqué d'un coup aux <b>124 donjons</b>, et qui les rendrait tous plus faciles en
+solo. Le plus simple <i>et</i> le plus sûr, c'est de ne rien changer plutôt que d'inventer une règle.</p>
+<div class="att">Ce qui débloquerait vraiment : un relévé au sniffeur sur un serveur de référence, sur <b>un seul
+donjon</b> — ça suffirait à fixer la table modulaire pour tous. Le jour où tu en as un, je m'en occupe. Le point
+reste ouvert dans le ticket Crocabulia.</div>
+</div>
+
+<div class="t ko">
+<div class="th"><b>Enutrosor — « c'est quel post ? »</b>
+<span class="tag">1547011441960296458</span></div>
+<p class="quoi">C'est le post <b>« bug enutrosor, une fois au portail avec la potion, impossible d'aller nulle
+part »</b> de mcnito-Marlon, avec une vidéo jointe que je ne peux pas lire. Tu m'as dit que le correctif marche
+(« good »), donc ça n'est plus bloquant — mais si tu regardes la vidéo un jour, la question est : est-ce qu'il
+marche jusqu'au bord gauche de l'île et reçoit un refus, ou est-ce qu'il clique seulement le portail doré ?
+Ça dirait si j'ai corrigé son problème ou un autre.</p>
+</div>
+
+<h2>Ce qui n'a pas bougé</h2>
+<p class="note">Rien n'est parti en production : tout est sur la réplique locale, et aucun post Discord n'a
+été répondu ni clôturé. Quatre tickets sont validés par toi en jeu (Royalmouth, Nikos, Canyon, Enutrosor), il
+reste à vérifier le Xelorium, le Tertre et le Crocabulia — les commandes sont maintenant dans leurs blocs.
+Une fois ça fait, on prépare le lot de déploiement et c'est toi qui dis « recharge ».</p>
+
+<div class="barre">
+  <span class="cpt" id="cpt"></span>
+  <button id="btnCopie">Copier mon retour pour Claude</button>
+  <button class="sec" id="btnRaz">Tout effacer</button>
+</div>
+<textarea id="copie" readonly aria-hidden="true"></textarea>
+
+<script>
+(function(){
+  var PFX = 'recette-8t-';
+  function lire(k){ try{ return localStorage.getItem(PFX+k); }catch(e){ return null; } }
+  function ecrire(k,v){ try{ localStorage.setItem(PFX+k,v); }catch(e){} }
+
+  // --- cases a cocher, memorisees ---
+  var cases = [].slice.call(document.querySelectorAll('input[type=checkbox]'));
+  cases.forEach(function(b){
+    if(lire(b.id)==='1') b.checked = true;
+    b.addEventListener('change', function(){ ecrire(b.id, b.checked?'1':'0'); majCompteur(); });
+  });
+
+  // --- une zone de retour sous chaque ticket ---
+  var blocs = [].slice.call(document.querySelectorAll('.t'));
+  blocs.forEach(function(bloc, i){
+    var titreEl = bloc.querySelector('.th b');
+    var titre = titreEl ? titreEl.textContent.trim() : ('Bloc ' + (i+1));
+    var tagEl = bloc.querySelector('.th .tag');
+    var ticket = (tagEl && /^\d{15,}$/.test(tagEl.textContent.trim())) ? tagEl.textContent.trim() : '';
+    var estQuestion = bloc.classList.contains('ko');
+
+    var zone = document.createElement('div');
+    zone.className = 'rep';
+
+    var lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = estQuestion ? 'Ta réponse' : 'Ce que tu as constaté';
+
+    var ta = document.createElement('textarea');
+    ta.id = 'rep' + i;
+    ta.placeholder = estQuestion
+      ? 'Réponds aux questions ci-dessus. Copie-colle les résultats de commande si tu en as.'
+      : 'Ça marche ? Un truc cloche ? Décris ce que tu vois : le message exact, la carte, ce que tu faisais.';
+    ta.setAttribute('data-titre', titre);
+    ta.setAttribute('data-ticket', ticket);
+    ta.setAttribute('data-question', estQuestion ? '1' : '0');
+
+    var v = lire(ta.id);
+    if(v){ ta.value = v; zone.classList.add('plein'); }
+
+    var etat = document.createElement('div');
+    etat.className = 'etat';
+
+    var minuteur = null;
+    ta.addEventListener('input', function(){
+      zone.classList.toggle('plein', ta.value.trim() !== '');
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function(){
+        ecrire(ta.id, ta.value);
+        etat.textContent = 'enregistré';
+        setTimeout(function(){ etat.textContent=''; }, 1400);
+        majCompteur();
+      }, 400);
+    });
+
+    zone.appendChild(lbl); zone.appendChild(ta); zone.appendChild(etat);
+    bloc.appendChild(zone);
+
+    // hauteur adaptee au contenu deja saisi
+    if(ta.value){ ta.style.height='auto'; ta.style.height=(ta.scrollHeight+4)+'px'; }
+  });
+
+  var zonesTexte = [].slice.call(document.querySelectorAll('.rep textarea'));
+
+  function majCompteur(){
+    var faits = cases.filter(function(b){ return b.checked; }).length;
+    var notes = zonesTexte.filter(function(t){ return t.value.trim()!==''; }).length;
+    document.getElementById('cpt').textContent =
+      faits + '/' + cases.length + ' vérifié' + (faits>1?'s':'') +
+      ' · ' + notes + ' remarque' + (notes>1?'s':'');
+  }
+  majCompteur();
+
+  // --- rassembler tout dans un texte a me coller ---
+  function construireRetour(){
+    var l = [];
+    l.push('# Retour de recette — 8 tickets du 8 septembre');
+    l.push('');
+
+    blocs.forEach(function(bloc, i){
+      var ta = document.getElementById('rep'+i);
+      if(!ta) return;
+      var titre = ta.getAttribute('data-titre');
+      var ticket = ta.getAttribute('data-ticket');
+      var question = ta.getAttribute('data-question')==='1';
+      var note = ta.value.trim();
+
+      var boites = [].slice.call(bloc.querySelectorAll('input[type=checkbox]'));
+      var nonFaits = boites.filter(function(b){ return !b.checked; })
+        .map(function(b){
+          var lab = bloc.querySelector('label[for="'+b.id+'"]');
+          return lab ? lab.textContent.trim().replace(/\s+/g,' ') : '';
+        }).filter(Boolean);
+
+      // on n'ecrit que ce qui apporte quelque chose
+      if(question && !note) return;                                    // question sans reponse
+      if(!note && boites.length && nonFaits.length===0){
+        l.push('## ' + titre + (ticket ? ' ('+ticket+')' : ''));
+        l.push('Tout vérifié, rien à signaler.');
+        l.push('');
+        return;
+      }
+      if(!note && nonFaits.length===boites.length) return;             // pas encore testé
+
+      l.push('## ' + titre + (ticket ? ' ('+ticket+')' : ''));
+      if(note){ l.push(question ? 'Réponse : ' + note : 'Constaté : ' + note); }
+      if(nonFaits.length && boites.length){
+        l.push('Pas encore vérifié :');
+        nonFaits.forEach(function(t){ l.push('  - ' + t); });
+      }
+      l.push('');
+    });
+
+    if(l.length<=2) l.push('(rien de saisi pour le moment)');
+    return l.join('\n');
+  }
+
+  document.getElementById('btnCopie').addEventListener('click', function(){
+    var txt = construireRetour();
+    var b = this, avant = b.textContent;
+    var zt = document.getElementById('copie');
+    zt.value = txt; zt.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        b.textContent = 'Copié — colle-le dans Claude'; setTimeout(function(){ b.textContent=avant; },2200);
+      }, function(){
+        b.textContent = ok ? 'Copié — colle-le dans Claude' : 'Copie refusée, sélectionne à la main';
+        setTimeout(function(){ b.textContent=avant; },2600);
+      });
+    } else {
+      b.textContent = ok ? 'Copié — colle-le dans Claude' : 'Copie refusée';
+      setTimeout(function(){ b.textContent=avant; },2200);
+    }
+  });
+
+  document.getElementById('btnRaz').addEventListener('click', function(){
+    if(!confirm('Effacer toutes les cases cochées et toutes tes remarques ?')) return;
+    cases.forEach(function(b){ b.checked=false; ecrire(b.id,'0'); });
+    zonesTexte.forEach(function(t){
+      t.value=''; ecrire(t.id,'');
+      t.parentNode.classList.remove('plein'); t.style.height='';
+    });
+    majCompteur();
+  });
+})();
+</script>
+</div>
+</body>
+</html>

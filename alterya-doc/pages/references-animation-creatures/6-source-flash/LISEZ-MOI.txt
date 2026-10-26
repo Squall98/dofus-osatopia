@@ -1,0 +1,15 @@
+LE FICHIER SOURCE DU WABBIT, TEL QU'IL EST DANS LE JEU
+=======================================================
+
+wabbit-243.swf est le sprite officiel, sorti tel quel des fichiers du jeu (Dofus tourne en Flash).
+Tu n'en as PAS besoin pour travailler : c'est juste pour voir comment c'est construit, si ça t'intéresse.
+
+Pour l'ouvrir : JPEXS Free Flash Decompiler (gratuit, https://github.com/jindrapetrik/jpexs-decompiler)
+ou Adobe Animate (Fichier > Importer).
+
+Dedans, chaque animation est un symbole nommé  AnimStatique_<dir>, AnimMarche_<dir>, AnimCourse_<dir>
+avec <dir> = 0, 1, 2, 5 ou 6. Les animations sont en vectoriel, 25 images par seconde, 8 images par cycle.
+La forme n° 2 est l'ombre au sol.
+
+Si tu bosses dans Animate et que tu préfères livrer un .fla ou un .swf construit sur ce modèle
+(mêmes noms de symboles), dis-le nous : on peut probablement l'utiliser directement.

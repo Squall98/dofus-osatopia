@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bugs — Alteria</title>
+<style>
+  :root{
+    --ground:#F1F5F4;--surface:#FFFFFF;--surface-2:#E8EFED;--line:#D3DEDB;
+    --ink:#0D1B23;--ink-soft:#55696F;--ink-faint:#8397A0;
+    --vert:#007953;--vert-fond:#E1F1EB;--or:#8A6210;--or-fond:#F7EEDA;
+    --rouge:#B32A34;--rouge-fond:#FBE9EA;--violet:#6C29C0;--violet-fond:#F0E7FB;
+    --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+    --texte:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0A1520;--surface:#11212E;--surface-2:#172C3B;--line:#24404F;
+    --ink:#E7EFF2;--ink-soft:#93A9B3;--ink-faint:#6A8390;
+    --vert:#00BB7F;--vert-fond:#0C2C25;--or:#E7B24A;--or-fond:#2C2416;
+    --rouge:#FB5560;--rouge-fond:#2E1519;--violet:#AC4BFF;--violet-fond:#21163A;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--texte);font-size:15px;line-height:1.5}
+  .page{max-width:78rem;margin:0 auto;padding:1.6rem 1rem 4rem;display:flex;flex-direction:column;gap:1.2rem}
+  .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 .5rem}
+  h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 .5rem;letter-spacing:-.02em}
+  p{margin:0 0 .7rem;max-width:70ch}
+  code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);padding:.08em .35em;border-radius:4px}
+
+  .stats{display:flex;gap:.5rem;flex-wrap:wrap}
+  .pastille{font-family:var(--mono);font-size:.78rem;padding:.4rem .75rem;border-radius:999px;
+            border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:.15s}
+  .pastille:hover{border-color:var(--vert)}
+  .pastille.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+  .pastille b{font-weight:700}
+
+  .outils{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;
+          position:sticky;top:0;z-index:20;background:var(--ground);padding:.7rem 0;border-bottom:1px solid var(--line)}
+  input[type=search],select,input[type=text],textarea{
+    font-family:var(--texte);font-size:.88rem;background:var(--surface);color:var(--ink);
+    border:1px solid var(--line);border-radius:7px;padding:.45rem .7rem;outline:none}
+  input[type=search]{flex:1;min-width:11rem}
+  input:focus,select:focus,textarea:focus{border-color:var(--vert)}
+  .btn{font-size:.82rem;font-weight:600;padding:.45rem .8rem;border-radius:7px;border:1px solid var(--line);
+       background:var(--surface);color:var(--ink);cursor:pointer}
+  .btn:hover{border-color:var(--vert)}
+  .btn.primaire{background:var(--vert);color:#fff;border-color:var(--vert)}
+
+  .bug{background:var(--surface);border:1px solid var(--line);border-radius:11px;margin-bottom:.6rem;overflow:hidden}
+  .bug.ouvert{border-left:4px solid var(--rouge)}
+  .bug.corrige{border-left:4px solid var(--vert)}
+  .bug.ferme{border-left:4px solid var(--ink-faint)}
+  .bug > .tete{display:flex;gap:.8rem;align-items:flex-start;padding:.85rem 1rem;cursor:pointer;flex-wrap:wrap}
+  .bug .ident{font-family:var(--mono);font-size:.76rem;font-weight:600;color:var(--ink-faint);flex:none;padding-top:.15rem;min-width:4.6rem}
+  .bug .titre{flex:1;min-width:15rem;font-weight:600}
+  .bug .etiquettes{display:flex;gap:.35rem;flex-wrap:wrap;flex:none}
+  .et{font-family:var(--mono);font-size:.67rem;letter-spacing:.04em;text-transform:uppercase;
+      padding:.16rem .45rem;border-radius:5px;background:var(--surface-2);color:var(--ink-soft);white-space:nowrap}
+  .et.bloquant,.et.plantage{background:var(--rouge-fond);color:var(--rouge)}
+  .et.majeur{background:var(--or-fond);color:var(--or)}
+  .et.etat-ouvert{background:var(--rouge-fond);color:var(--rouge)}
+  .et.etat-corrige{background:var(--vert-fond);color:var(--vert)}
+  .et.neuf{background:var(--violet-fond);color:var(--violet)}
+  .bug .detail{display:none;padding:0 1rem 1rem;border-top:1px solid var(--line);margin-top:0}
+  .bug.ouvre .detail{display:block;padding-top:.9rem}
+  .bug .note{color:var(--ink-soft);font-size:.9rem;margin:0 0 .8rem;white-space:pre-wrap}
+  .bug .champs{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+  .bug textarea{width:100%;min-height:3rem;resize:vertical;font-size:.88rem}
+  .vide{text-align:center;color:var(--ink-faint);padding:2.5rem;font-family:var(--mono);font-size:.85rem}
+
+  dialog{border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);
+         padding:1.5rem;max-width:34rem;width:92%}
+  dialog::backdrop{background:rgba(0,0,0,.5)}
+  dialog label{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;
+               text-transform:uppercase;color:var(--ink-faint);margin:.9rem 0 .3rem}
+  dialog input,dialog select,dialog textarea{width:100%}
+  #sortie{width:100%;min-height:11rem;font-family:var(--mono);font-size:.75rem;background:var(--surface-2);display:none}
+  #sortie.on{display:block}
+  .dit{font-family:var(--mono);font-size:.8rem;color:var(--vert)}
+  footer{border-top:1px solid var(--line);padding-top:1rem;color:var(--ink-faint);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="eyebrow">Serveur Alteria · registre local</p>
+    <h1>Bugs</h1>
+    <p style="color:var(--ink-soft)">
+      Tout ce qui est connu, au même endroit. Clique une ligne pour l'ouvrir, change son état,
+      ajoute ce que tu observes. Tout est gardé sur ce PC.
+    </p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="outils">
+    <input type="search" id="q" placeholder="Chercher dans les titres et les notes…">
+    <select id="f-dom"><option value="">Tous les domaines</option></select>
+    <select id="f-sev"><option value="">Toutes sévérités</option></select>
+    <button class="btn primaire" id="b-neuf">+ Nouveau bug</button>
+    <button class="btn" id="b-export">Exporter</button>
+    <button class="btn" id="b-sauver">Sauvegarde</button>
+    <button class="btn" id="b-charger">Reprendre</button>
+    <input type="file" id="fichier" accept=".json" hidden>
+    <span class="dit" id="dit"></span>
+  </div>
+
+  <div id="liste"></div>
+  <textarea id="sortie" readonly spellcheck="false"></textarea>
+
+  <footer>
+    <p>
+      Registre local — <code>alterya-doc\suivi\bugtracker.html</code>. Les 44 premières fiches viennent
+      de <code>BUGS.md</code> ; les suivantes ont été relevées le 17 août. Un bug n'est « corrigé »
+      que lorsque l'effet a été vu en jeu, pas quand le serveur a répondu.
+    </p>
+  </footer>
+</div>
+
+<dialog id="dlg">
+  <h2 style="margin:0;font-size:1.15rem">Nouveau bug</h2>
+  <label>Titre</label><input type="text" id="n-titre" placeholder="Ce que le joueur voit">
+  <label>Domaine</label><input type="text" id="n-dom" placeholder="Npcs, Combat, Items, Quêtes…">
+  <label>Sévérité</label>
+  <select id="n-sev"><option>mineur</option><option selected>majeur</option><option>bloquant</option><option>plantage</option></select>
+  <label>Ce que tu as observé</label><textarea id="n-note" style="min-height:5rem"></textarea>
+  <div style="display:flex;gap:.6rem;margin-top:1.2rem;justify-content:flex-end">
+    <button class="btn" id="n-annuler">Annuler</button>
+    <button class="btn primaire" id="n-ok">Ajouter</button>
+  </div>
+</dialog>
+
+<script>
+var BASE = [
+ {
+  "id": "ALT-044",
+  "titre": "Les monstres ignoraient les Altérés et fonçaient sur le dresseur — corrigé",
+  "domaine": "combat / IA",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — En combat, les monstres ennemis ignoraient ton Altéré invoqué et fonçaient directement sur toi (le dresseur). Corrigé : ils ciblent normalement."
+ },
+ {
+  "id": "ALT-040",
+  "titre": "La Provocation (effet 1072) — PROUVÉE EN JEU le 17 août",
+  "domaine": "combat / IA",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — L'effet « Provocation » (forcer un ennemi à t'attaquer toi) ne marchait pas. Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-041",
+  "titre": "« Les dégâts subis soignent » (effet 1164) — PROUVÉ EN JEU le 17 août",
+  "domaine": "combat / effets",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — L'effet « les dégâts subis te soignent » ne soignait rien. Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-042",
+  "titre": "Les six modificateurs de sort — branchés, et volontairement NON mesurés",
+  "domaine": "combat / effets",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Six modificateurs de sort n'étaient pas branchés. Branchés (volontairement pas re-mesurés)."
+ },
+ {
+  "id": "ALT-043",
+  "titre": "L'ultime de l'Osamodas était injouable — CORRIGÉ ET PROUVÉ EN JEU le 17 août",
+  "domaine": "combat / sorts de classe",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — L'ultime (gros sort niveau 60) de l'Osamodas était injouable. Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-001",
+  "titre": "Enregistrer son point de réapparition depuis le havre-sac fait planter le serveur",
+  "domaine": "HavenBag",
+  "severite": "plantage",
+  "statut": "CORRIGÉ ET PROUVÉ EN JEU (13 août)",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Sauver son point de réapparition depuis le zaap du havre-sac faisait PLANTER le serveur. Corrigé (le cast est rendu tolérant)."
+ },
+ {
+  "id": "ALT-003",
+  "titre": "Les messages du protocole sans gestionnaire",
+  "domaine": "Protocol",
+  "severite": "mineur",
+  "statut": "fermée",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — Des messages du protocole n'avaient personne pour les traiter. Classé : soit traités, soit sans impact."
+ },
+ {
+  "id": "ALT-004",
+  "titre": "Onze PNJ ne répondent pas",
+  "domaine": "Npcs",
+  "severite": "",
+  "statut": "fermé — plus d'actualité",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — Onze PNJ ne répondaient pas au clic. Classé : plus d'actualité."
+ },
+ {
+  "id": "ALT-005",
+  "titre": "Trois objets utilisés sans effet — les trois marchent aujourd'hui",
+  "domaine": "Items",
+  "severite": "mineur",
+  "statut": "fermée — plus d'actualité",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — Trois objets s'utilisaient sans effet. Les trois marchent aujourd'hui."
+ },
+ {
+  "id": "ALT-006",
+  "titre": "Deux décors actionnés en erreur — un marche, l'autre est hors périmètre",
+  "domaine": "Interactive",
+  "severite": "mineur",
+  "statut": "fermée",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — Deux décors cliquables renvoyaient une erreur. Un marche, l'autre est hors périmètre."
+ },
+ {
+  "id": "ALT-007",
+  "titre": "Trois nettoyages supprimaient des PNJ légitimes au démarrage",
+  "domaine": "Npcs",
+  "severite": "majeur",
+  "statut": "corrigé, vérifié après deux redémarrages",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Au démarrage du serveur, trois nettoyages supprimaient des PNJ légitimes. Corrigé."
+ },
+ {
+  "id": "ALT-008",
+  "titre": "183 déserialiseurs du protocole remplissaient un tableau jamais alloué",
+  "domaine": "Protocol",
+  "severite": "majeur",
+  "statut": "corrigé, vérifié en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — 183 lecteurs de protocole écrivaient dans un tableau jamais créé (risque de crash). Corrigé."
+ },
+ {
+  "id": "ALT-009",
+  "titre": "Les PNJ importés étaient visibles mais muets",
+  "domaine": "Npcs",
+  "severite": "majeur",
+  "statut": "corrigé, vérifié en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Les PNJ importés s'affichaient mais restaient muets au clic. Corrigé."
+ },
+ {
+  "id": "ALT-011",
+  "titre": "Les quêtes n'ont presque aucun objectif : 99 contre 15 379",
+  "domaine": "Quêtes",
+  "severite": "bloquant",
+  "statut": "corrigé le 17 août, mesuré",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Les quêtes n'avaient presque aucun objectif chargé (99 sur 15 379 attendus). Corrigé le 17 août.\n\nCorrigé le 17 août : les 15 378 objectifs manquants ont été importés sur le serveur de Gueks. Mesuré avant/après : 9 étapes sur 2 195 résolvaient leur objectif, contre 2 195 sur 2 195 après. Les identifiants ont été conservés tels quels — les renuméroter aurait rendu l'import inerte, l'erreur commise le 12 août."
+ },
+ {
+  "id": "ALT-012",
+  "titre": "L'objet qui démarre une quête ne démarrait rien (effet 34)",
+  "domaine": "Quêtes",
+  "severite": "majeur",
+  "statut": "fermé",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — L'objet censé démarrer une quête ne démarrait rien. Corrigé."
+ },
+ {
+  "id": "ALT-013",
+  "titre": "Quatre commandes du robot n'existent pas sur ce serveur",
+  "domaine": "Outillage",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Quatre commandes du robot de test n'existaient pas sur ce serveur. Corrigé (côté outil)."
+ },
+ {
+  "id": "ALT-014",
+  "titre": "Le gardien ne propose pas « Reprendre » — ANNULÉE : le serveur avait raison",
+  "domaine": "Donjons",
+  "severite": "",
+  "statut": "fermée — défaut de test",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — Le gardien de donjon ne proposait pas « Reprendre ». Annulée : le serveur gère la reprise autrement."
+ },
+ {
+  "id": "ALT-023",
+  "titre": "Vendre à un PNJ ne faisait rien — le message n'avait aucun gestionnaire",
+  "domaine": "Échanges",
+  "severite": "majeur",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Vendre un objet à un PNJ ne faisait rien (le message n'avait aucun gestionnaire). Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-021",
+  "titre": "L'Osamodas était incomplet faute d'un gestionnaire — le buff existait déjà",
+  "domaine": "Sorts de classe",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — L'Osamodas était incomplet : un de ses buffs existait mais n'avait pas de code. Corrigé."
+ },
+ {
+  "id": "ALT-024",
+  "titre": "Trente-trois effets de sort n'agissaient pas, alors que leur mécanisme était écrit",
+  "domaine": "Combat",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Trente-trois effets de sort ne s'appliquaient pas alors que leur mécanique existait déjà. Corrigé."
+ },
+ {
+  "id": "ALT-025",
+  "titre": "Quatre instruments de mesure ont accusé le serveur de leurs propres défauts",
+  "domaine": "Outillage",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Quatre instruments de mesure accusaient le serveur de leurs propres défauts. Corrigé (côté outil)."
+ },
+ {
+  "id": "ALT-039",
+  "titre": "Les conditions d'état de lancer d'Osatopia 2 — mesurées, outillées, PAS activées",
+  "domaine": "Osatopia / import + combat",
+  "severite": "majeur",
+  "statut": "mesuré, mode ombre en place, non activé",
+  "etat": "ouvert",
+  "source": "registre",
+  "note": "🔎 En clair — À TRAITER — Les sorts d'Osatopia 2 exigent que le lanceur porte un « état » précis, sinon le client grise le sort. C'est mesuré et surveillé (mode ombre) mais pas activé. Pas bloquant : les altérés lancent bien leurs sorts en pratique.\n⏱️ Estimation : 🕐 Moyen — activer/finir le mode deja en place (~1 h), non bloquant"
+ },
+ {
+  "id": "ALT-038",
+  "titre": "L'authentification locale renvoyait les clients sur la PRODUCTION de Gueks — corrigé",
+  "domaine": "infrastructure / configuration",
+  "severite": "bloquant",
+  "statut": "corrigé, vérifié",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — En test local, l'authentification renvoyait les clients sur la VRAIE prod de Gueks. Corrigé."
+ },
+ {
+  "id": "ALT-037",
+  "titre": "M5 ne mesure plus rien — parce qu'il mesure la mauvaise chose",
+  "domaine": "outillage / mesure",
+  "severite": "majeur",
+  "statut": "diagnostic CONFIRMÉ en jeu — instrument à refonder",
+  "etat": "ouvert",
+  "source": "registre",
+  "note": "🔎 En clair — À TRAITER — Ce n'est pas un bug du JEU mais de notre OUTIL de mesure M5 : il ne mesure plus rien d'utile (il compte la mauvaise chose). À refonder si on veut s'en resservir, sinon à ignorer.\n⏱️ Estimation : 🕐 Moyen si on refond l'outil de mesure, sinon a ignorer"
+ },
+ {
+  "id": "ALT-036",
+  "titre": "Un Kroma s'invoque en forme NORMALE — DIAGNOSTIQUÉ, fix prêt, en attente de Gueks",
+  "domaine": "Osatopia / Altérés",
+  "severite": "majeur",
+  "statut": "en-attente-gueks",
+  "etat": "ouvert",
+  "source": "registre",
+  "note": "🔎 En clair — REPRODUIT le 19/08 (Flambourou Kroma → orange normal au lieu de gris/cyan). DIAGNOSTIC 100 % clair, FIX PRÊT, mais BLOQUÉ sur la signature du manifeste (côté Gueks).\n\nCAUSE — c'est le CLIENT, pas le serveur. Côté serveur tout est bon : la palette Kroma a la teinte de chaque espèce (Flambourou 7406 = 0x4D86E2) et ApplyKromaTint l'envoie. Mais le SWF déployé aux joueurs (le rebuild de Gueks du 17/08, md5 902732821) N'A PLUS le patch de teinte oneAirApplyGlobalTint (classe TiphonSprite) — le rebuild est reparti d'un SWF sans nos patchs SWF et l'a perdu. La teinte Kroma est INERTE sans ce patch client (144/150 bones d'altérés n'ont aucune zone colorable → c'est le patch qui applique un ColorTransform global).\n\nFIX PRÊT : patch regreffé sur LE SWF de Gueks (pas écrasé) via `patch-swf.py --only TiphonSprite`, tous les patchs re-vérifiés OK (teinte + connexion + launcher). SWF prêt dans scratch/kroma-fix/DofusInvoker-kroma-pret.swf (sha 44412f5b…).\n\nBLOCAGE : le launcher exige un manifeste SIGNÉ (sigAlg rsa2048-sha256-pkcs1-canon-v1). Cette signature n'est PAS dans le dépôt rapatrié le 12/08 — Gueks l'a ajoutée depuis, clé + outil chez lui. J'ai essayé de régénérer le manifeste → « mise à jour refusée (sécurité) » → j'ai RESTAURÉ l'ancien SWF+manifeste signé (service jamais cassé). Voir alterya-doc/gueks/SIGNATURE-MANIFESTE-ET-KROMA.md.\n\nRESTE À FAIRE : Gueks publie le SWF corrigé (idéalement en intégrant patch-swf.py à son build) + nous transmet la clé/outil de signature pour être autonomes. Piste secondaire à vérifier une fois le patch en jeu : l'AURA + taille +15 % (server-side) devraient s'afficher même sans le patch teinte — à confirmer qu'elles apparaissent bien.\n⏱️ Estimation : ⚡ Le fix est fait — reste le déploiement client signé (côté Gueks)."
+ },
+ {
+  "id": "ALT-035",
+  "titre": "Le Châtiment du Sacrieur (effet 788) — PROUVÉ EN JEU le 17 août",
+  "domaine": "combat / effets",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Le Châtiment du Sacrieur (effet 788) ne s'appliquait pas. Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-034",
+  "titre": "Effets sans lecteur — REDIMENSIONNÉ : le vrai reste altéré = 2 effets niche, pas 9",
+  "domaine": "combat / effets",
+  "severite": "mineur",
+  "statut": "redimensionné",
+  "etat": "ouvert",
+  "source": "registre",
+  "note": "🔎 En clair — REDIMENSIONNÉ le 19/08. La fiche annonçait « ~9 effets faisables », mais en filtrant sur les sorts D'ALTÉRÉS (plage O2 26000-28999), il ne reste que 2 effets manquants réellement portés par des altérés — et tous deux niche.\n\nLES « 9 » ÉTAIENT DU VANILLA : la couverture d'effets est à 93 % globalement, mais les manquants les plus fréquents (183/184 « Protection hivernale de Djaul », 267 « Ponction Morbide », 9 « Buverie »…) sont des sorts VANILLA de Giny, pas des altérés → hors périmètre Osatopia. Vérifié via l'API d'audit + filtre 26000-28999.\n\nLE VRAI RESTE (2 effets, faible valeur) : 2876 Effect_ValidateChallenge (système de DÉFIS de combat — gros chantier pour peu, laissé), et 2883 Effect_SetTurnWaitingTime (ordre du tour, 1 seul sort d'altéré « Pévépé » — niche). La couverture des altérés eux-mêmes est donc en pratique complète.\n⏱️ Estimation : ➖ Quasi-clos — 2 effets niche restants, non prioritaires."
+ },
+ {
+  "id": "ALT-033",
+  "titre": "Deux sorts du Sram mouraient en plein lancer, faute de leur sous-sort — corrigé et prouvé en jeu",
+  "domaine": "Osatopia / import + combat",
+  "severite": "bloquant",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Deux sorts du Sram plantaient en plein lancer (un sous-sort manquait en base). Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-032",
+  "titre": "L'import perdait SIX contraintes de lancer sur tous les sorts d'Osatopia 2 — corrigé et prouvé en jeu",
+  "domaine": "Osatopia / import",
+  "severite": "majeur",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — L'import perdait 6 contraintes de lancer sur TOUS les sorts d'Osatopia 2. Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-031",
+  "titre": "La mécanique d'un effet est écrite dans la description du SORT, pas dans celle de l'effet",
+  "domaine": "Méthode",
+  "severite": "majeur",
+  "statut": "acquis — à appliquer à tout le reste",
+  "etat": "ouvert",
+  "source": "registre",
+  "note": "🔎 En clair — PAS UN BUG — une LEÇON : la mécanique d'un effet se lit dans la description du SORT, pas de l'effet. À garder en tête pour tout nouvel effet. Rien à corriger.\n⏱️ Estimation : ➖ Rien a coder — c'est une lecon, pas un bug"
+ },
+ {
+  "id": "ALT-030",
+  "titre": "Tous les sorts importés ont perdu leur plafond d'empilement — corrigé et prouvé en jeu",
+  "domaine": "Osatopia / import",
+  "severite": "majeur",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Tous les sorts importés avaient perdu leur plafond d'empilement de buffs (une pile pouvait monter à l'infini). Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-029",
+  "titre": "Les Tempotons : une seule source sur dix est branchée",
+  "domaine": "Osatopia / progression",
+  "severite": "majeur",
+  "statut": "ouvert — faisable, critère par critère",
+  "etat": "ouvert",
+  "source": "registre",
+  "note": "🔎 En clair — À TRAITER — Les Tempotons (la monnaie de la frise) ne tombent que par UNE source sur dix prévues (le Mobédex). Les 9 autres (succès donjons, niveaux, monstres…) ne sont pas branchées. À câbler une par une si on veut plus de sources — attention, mal fait = Tempotons gratuits.\n⏱️ Estimation : 🐢 Long — a cabler critere par critere, risque de Tempotons gratuits si mal fait"
+ },
+ {
+  "id": "ALT-028",
+  "titre": "« Le butin donne toujours des kamas » — un contrôle qui mesurait sa chance",
+  "domaine": "Vérification",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Un contrôle disait à tort « le butin donne toujours des kamas » (il mesurait mal sa propre chance). Corrigé (côté outil)."
+ },
+ {
+  "id": "ALT-027",
+  "titre": "Aucun joueur ne peut infliger de dégâts — C'EST LA MÉCANIQUE DU JEU",
+  "domaine": "Combat",
+  "severite": "bloquant",
+  "statut": "fermée — comportement voulu",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — PAS UN BUG — Aucun joueur ne peut infliger de dégâts DIRECTS : c'est LA mécanique d'Osatopia (seul l'Altéré invoqué tape, le joueur est une mule à bonus). Classé."
+ },
+ {
+  "id": "ALT-026",
+  "titre": "Le robot prenait les refus des monstres pour les siens — et passait ses combats à marcher",
+  "domaine": "Outillage",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Le robot prenait les refus des MONSTRES pour les siens et sautait des tests. Corrigé (côté outil)."
+ },
+ {
+  "id": "ALT-022",
+  "titre": "Féca et Roublard : du game design — les deux mécaniques sont documentées",
+  "domaine": "Sorts de classe",
+  "severite": "mineur",
+  "statut": "ouvert — faisable, chiffré",
+  "etat": "ouvert",
+  "source": "registre",
+  "note": "🔎 En clair — À TRAITER (game design) — Féca et Roublard : leurs deux mécaniques de classe (glyphes / pièges) sont documentées mais pas finies. Décision de design à trancher, pas un plantage.\n⏱️ Estimation : 🐢 Long — game design a trancher AVEC Gueks, puis implementation"
+ },
+ {
+  "id": "ALT-020",
+  "titre": "L'équipe de six Altérés ne sert à rien : IsInDeck n'a aucun appelant — corrigé et prouvé en jeu",
+  "domaine": "Osatopia / équipe",
+  "severite": "majeur",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — L'équipe de 6 Altérés ne servait à rien (aucun code ne la vérifiait, on pouvait invoquer n'importe quel altéré possédé). Corrigé : seuls les Altérés équipés s'invoquent."
+ },
+ {
+  "id": "ALT-019",
+  "titre": ".alteregive donne un Altéré inutilisable — corrigé et prouvé en jeu",
+  "domaine": "Osatopia / outils admin",
+  "severite": "mineur",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — La commande admin .alteregive donnait un Altéré inutilisable. Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-018",
+  "titre": "Deux pièges de session dans le robot, dont un faux « personnage créé »",
+  "domaine": "Outillage",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Deux pièges de session dans le robot (dont un faux « personnage créé »). Corrigé (côté outil)."
+ },
+ {
+  "id": "ALT-017",
+  "titre": "Le test de capture a laissé le monde à 100 % de capture — en annonçant l'avoir rendu",
+  "domaine": "Outillage",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Un test de capture avait laissé le taux de capture du monde entier à 100 %. Corrigé."
+ },
+ {
+  "id": "ALT-016",
+  "titre": "Posséder un Altéré décernait le succès de CAPTURE — et ses Tempotons",
+  "domaine": "Osatopia / Mobédex",
+  "severite": "majeur",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Posséder un Altéré décernait à tort le succès de CAPTURE (et versait ses Tempotons). Corrigé et prouvé en jeu."
+ },
+ {
+  "id": "ALT-015",
+  "titre": "M10 « Équipement » était un faux vert, et il masquait M11",
+  "domaine": "Outillage",
+  "severite": "majeur",
+  "statut": "fermé",
+  "etat": "ferme",
+  "source": "registre",
+  "note": "🔎 En clair — Un instrument de mesure (M10 « équipement ») affichait un faux vert et masquait un vrai souci (M11). Classé (côté outil)."
+ },
+ {
+  "id": "ALT-010",
+  "titre": "Deux consommables spéciaux sans handler — les deux sont branchés",
+  "domaine": "Items",
+  "severite": "mineur",
+  "statut": "corrigé, prouvé en jeu",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — Deux consommables spéciaux n'avaient pas de gestionnaire. Les deux branchés et prouvés en jeu."
+ },
+ {
+  "id": "ALT-002",
+  "titre": "L'invocation d'un monstre plantait en combat",
+  "domaine": "Fights",
+  "severite": "plantage",
+  "statut": "déjà corrigé par Gueks",
+  "etat": "corrige",
+  "source": "registre",
+  "note": "🔎 En clair — L'invocation d'un monstre plantait en combat. Déjà corrigé par Gueks avant qu'on reprenne."
+ },
+ {
+  "id": "BUG-045",
+  "titre": "14 PNJ en trop dans les salles du hub, dont deux qui cassent la boutique et le recyclage",
+  "domaine": "Npcs / base",
+  "severite": "majeur",
+  "statut": "corrigé le 18 août, vérifié après redémarrage",
+  "etat": "corrige",
+  "source": "17 août",
+  "note": "🔎 En clair — 14 PNJ en trop dans les salles du hub (notre import du 17/08 en avait posé en double), dont deux qui cassaient la boutique en Osatons et le recyclage. Corrigé le 18 août, vérifié après redémarrage.\n\nNotre import du 17 août a posé 14 PNJ dans les 5 salles du hub. Deux sont des doublons fonctionnels : un second Nhinfirmier Joël (11475) sans le recyclage, un second Agent Jeannot (11477) sans la boutique en Osatons — plus un troisième Oraurme (9121) muet. Le joueur [Ibuno] l'a rencontré le 17/08 à 17h43. Cause : l'appariement anti-doublon comparait (template, carte, cellule) ; un même PNJ sur une AUTRE cellule passait au travers. Correctif : retirer les 14 poses d'id > 3052 sur les cartes 218103808/218104832/218104834/218105856/218103810. — CORRIGÉ le 18/08 : les 15 poses supprimées (script de restauration généré avant, dans alterya-doc/transfert/restaurer-15-poses.sql). Vérifié après redémarrage : 0 ressuscitée, la boutique en Osatons et le recyclage répondent de nouveau. Le module RemoveMisplaced a nettoyé 14 poses égarées de plus au passage."
+ },
+ {
+  "id": "BUG-046",
+  "titre": "Jean Balle propose « Parler » mais n'a pas de dialogue",
+  "domaine": "Npcs",
+  "severite": "mineur",
+  "statut": "limite assumée — le serveur fait le bon choix",
+  "etat": "ferme",
+  "source": "17 août",
+  "note": "🔎 En clair — Le PNJ Jean Balle propose « Parler » mais n'a aucun dialogue derrière. Limite assumée : le serveur ne peut pas inventer un dialogue qui n'existe pas dans les données.\n\nPose 74 (Astrub, 191105026) : elle porte BUYSELL mais pas TALK. Le client propose « Parler » parce que le template 1573 le déclare dans ses d2o. Message « No (TALK) action linked to this npc ». Antérieur à notre lot (id de pose ≤ 3052). Un autre Jean Balle (9459) a bien son TALK. — MESURÉ le 18/08 : l'autre Jean Balle (pose 9459) a bien un TALK, mais ZÉRO réplique. Copier son dialogue recréerait une fenêtre gelée, le défaut même qu'on venait de supprimer avec les 15 poses du hub. Le serveur refuse donc à raison. Reste une amélioration possible : rendre le message moins technique que « No (TALK) action linked to this npc »."
+ },
+ {
+  "id": "BUG-047",
+  "titre": "47 PNJ muets réparables par un jumeau du même template",
+  "domaine": "Npcs",
+  "severite": "mineur",
+  "statut": "sans objet — mesuré",
+  "etat": "ferme",
+  "source": "17 août",
+  "note": "🔎 En clair — On pensait réparer 47 PNJ muets en copiant le dialogue d'un « jumeau » du même modèle. Mesuré : sans objet, ces dialogues n'existent nulle part.\n\nSur 146 poses sans aucune action : 39 sont l'hôtesse du havre-sac (VOULU, clic intercepté par le code), ~53 sont des miliciens de décor, 42 sont réparables en copiant le dialogue d'une pose du même template qui parle ailleurs. Plus 5 poses qui ont une action mais pas de TALK, dont Jean Balle. — MESURÉ le 18/08 : hors l'hôtesse du havre-sac (39 poses volontairement muettes, clic intercepté par le code), AUCUNE pose muette n'a de jumeau qui parle avec ses répliques. Mon estimation de 42 réparables était fausse : elle comptait les 39 hôtesses. Leur copier le dialogue du Joël du Centre aurait remplacé la boutique de thèmes par le recyclage de certificats, sur les 39 havre-sacs."
+ },
+ {
+  "id": "BUG-048",
+  "titre": "Deux banquiers en double à la banque d'Astrub",
+  "domaine": "Npcs",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "17 août",
+  "note": "🔎 En clair — Deux banquiers a la banque d Astrub, et surtout deux PNJ Osatopia (Al Etsop + Essiac) qui s empilaient visuellement a droite.\n⏱️ Estimation : etait Rapide.\n\nCORRIGE (18/08, en jeu par Nykaro) : nettoyage a la main avec les commandes admin (.npclist / .rmnpc / .mvnpccell), 2 banquiers conserves, empilement supprime, banquier repositionne. Au passage, ajout de l outil .mvnpccell <spawn> <cellule> (poser un PNJ sur une cellule precise, meme non marchable) et .npcdir <spawn> <0-7> (orientation)."
+ },
+ {
+  "id": "BUG-049",
+  "titre": "Les montures : MountDataErrorMessage sans gestionnaire — corrigé (no-op)",
+  "domaine": "Protocol",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "17 août",
+  "note": "🔎 En clair — CORRIGÉ le 19/08. Le système de montures (dragodindes) est hors périmètre Osatopia, mais le client émettait MountDataErrorMessage sans gestionnaire (11 occurrences entre le 12 et le 16/08, le manquant le PLUS fréquent) → il polluait unhandled_log. Handler no-op posé : la limite est assumée proprement, plus de bruit dans le journal.\n\nCORRECTIF (déployé chez Gueks, 0 exception) : HandleMountDataErrorMessage no-op dans OneAirNoopHandlers.cs. Le système de montures reste non implémenté (hors périmètre, conforme au cahier des charges)."
+ },
+ {
+  "id": "BUG-050",
+  "titre": "L'annuaire des artisans sans gestionnaire — corrigé (no-op)",
+  "domaine": "Protocol",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "17 août",
+  "note": "🔎 En clair — CORRIGÉ le 19/08. Le message JobCrafterDirectoryDefineSettingsMessage (le crafter DÉFINIT ses réglages de disponibilité) n'avait pas de gestionnaire → il finissait en unhandled_log. C'est un envoi client→serveur SANS réponse attendue (l'UI se met à jour localement, vérifié) : un handler no-op suffit — plus de ligne unhandled_log, aucun panneau ne reste en attente.\n\nCORRECTIF (déployé chez Gueks, 0 exception) : HandleJobCrafterDirectoryDefineSettingsMessage no-op dans OneAirNoopHandlers.cs. L'annuaire des artisans lui-même (recherche de crafter) reste une feature non implémentée — ce n'est pas ce message, c'est la RECHERCHE, à faire le jour où on veut le système."
+ },
+ {
+  "id": "BUG-051",
+  "titre": "Deux effets de dommages sub-élémentaires sans lecteur",
+  "domaine": "combat / effets",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "17 août",
+  "note": "🔎 En clair — Deux malus de dégâts élémentaires portés par des sorts de MONSTRE ne s'appliquaient pas. DÉJÀ corrigé et déployé (les 5 malus élémentaires sont branchés).\n\nEffect_SubAirDamageBonus (sort 27250) et Effect_SubWaterDamageBonus (sort 27251), relevés le 17/08 sur un lancer de monstre. — DÉJÀ CORRIGÉ (constaté le 18/08 à la réconciliation) : les 5 malus de dommages élémentaires (Sub{Earth,Fire,Water,Air,Neutral}DamageBonus) sont branchés dans StatsDebuff.cs (miroir exact des bonus servis par StatsBuff, mappés par EffectRelator) — commentaire OneAir en place. Vérifié IDENTIQUE entre le local et la prod de Gueks : le fix est bien déployé. Le bugtracker était simplement en retard sur le code."
+ },
+ {
+  "id": "BUG-052",
+  "titre": "Les familiers ne suivent personne — CLASSÉ (limite cosmétique, donnée absente)",
+  "domaine": "Items",
+  "severite": "mineur",
+  "statut": "classé",
+  "etat": "ferme",
+  "source": "17 août",
+  "note": "🔎 En clair — CLASSÉ le 19/08 comme limite cosmétique assumée. Les familiers ne suivent PAS le joueur à l'écran (effet 148 Effect_Followed, 347 objets de type 32, aucun lecteur). Ce n'est pas un bug de code mais une DONNÉE ABSENTE : la correspondance « identifiant de suiveur → squelette d'animation » n'existe nulle part (pas de Pets.d2o en 2.69, rien dans le dump gultar) — et elle n'est pas « researchable » (c'est de la donnée interne Ankama, pas une info publique). L'inventer produirait un familier au mauvais visuel. Purement cosmétique, non bloquant. À rouvrir SI le bones surface un jour (items.Look = {bones|||scale} suffirait alors)."
+ },
+ {
+  "id": "BUG-053",
+  "titre": "Le passif du Forgelance n'agit qu'à moitié — CONTENU résolu, reste une décision Gueks (livraison)",
+  "domaine": "Sorts de classe",
+  "severite": "majeur",
+  "statut": "ouvert",
+  "etat": "ouvert",
+  "source": "17 août",
+  "note": "🔎 En clair — AMBIGUÏTÉ RÉSOLUE le 19/08 (i18n 2.69 + Perplexity), PRÊT À IMPLÉMENTER — reste 1 choix de radius. Le passif Forgelance (sort 27599 « Valkyr ») a un effet 2989 sans lecteur (« répartir X % des dommages »).\n\nMÉCANIQUE OFFICIELLE (description i18n du sort 27599, la source qui fait foi) : « Lorsqu'un Altéré d'un Forgelance occasionne des dommages à un ennemi durant son tour, une partie de ses dommages occasionnés sont renvoyés aux ennemis en zone. » L'effet 2989 (#1=30, #2=0) = « Répartit 30 % des dommages occasionnés. » Donc : c'est un SPLASH OFFENSIF — 30 % des dégâts qu'un altéré inflige sont AUSSI infligés aux autres ennemis en zone. PAS l'Étreinte de Valkyr officielle (qui est une RÉDUCTION de dégâts — vérifié via Perplexity, c'est un passif Osatopia custom, pas le sort d'Ankama).\n\nFAISABILITÉ : tractable. Le combat émet déjà CasterInflictDamage{Neutre/Terre/Eau/Air/Feu} sur la SOURCE (Fighter.cs:2619). On implémente 2989 comme un buff sur l'altéré (posé par le sous-sort 27600, exécuté à l'invocation via la CI de Valkyr) qui, à ce déclencheur, inflige 30 % aux ennemis en zone (pattern ReflectDamage, côté attaquant).\n\nRADIUS RÉSOLU : l'effet 2989 sur Valkyr porte zone=C2 → un CERCLE DE RAYON 2 autour de la cible touchée. Ce n'était pas à deviner ni à chercher sur Perplexity (mécanique custom, pas dans le Dofus officiel) : le champ `zone` de l'effet fait foi. Donc 30 % renvoyés aux ennemis dans un cercle rayon 2 autour de la cible. TOUT est spécifié, zéro invention.\n\nBLOCAGE RÉEL (découvert le 19/08) : le CÂBLAGE de la donnée CONTREDIT la description. L'effet 2989 est posé sur le JOUEUR (cible 'a', durée 1 TOUR, décl immédiat) — pas sur les altérés, pas en permanent, pas sur « inflige des dégâts ». Le sous-sort CI (27600, exécuté à l'invocation) ne porte PAS 2989 (juste 1160). Donc un port FIDÈLE à la donnée ferait un splash d'1 tour sur les dégâts du JOUEUR — quasi inutile (règle 3ter : le joueur ne fait presque pas de dégâts en Osatopia). Et produire le comportement DÉCRIT (splash permanent sur les altérés) exige d'INVENTER la livraison (buff permanent posé sur chaque altéré à l'invocation) — une décision de design/équilibrage, pas un port.\n\nDÉCISION À PRENDRE PAR GUEKS (comme ALT-022) : veut-il ce passif Forgelance en jeu ? Si oui, c'est du contenu OneAir assumé — apposer, à chaque invocation d'un altéré de Forgelance, un buff permanent « sur CasterInflictDamage, splash 30 % en cercle rayon 2 autour de la cible ». Le handler d'effet est prêt à écrire (~1 h), il ne manque que le feu vert sur la livraison inventée.\n⏱️ Estimation : ➖ Décision Gueks (design), puis ~1 h de code. L'ambiguïté du CONTENU est levée ; reste un choix de LIVRAISON non spécifié par la donnée."
+ },
+ {
+  "id": "BUG-054",
+  "titre": "« Ordre d'exécution » ne fait rien au double-clic — corrigé (refus poli)",
+  "domaine": "Items",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "17 août",
+  "note": "🔎 En clair — CORRIGÉ + VALIDÉ EN JEU le 19/08. L'objet « Ordre d'exécution » (10085) est en réalité le parchemin de TRAQUE PvP (les « Ordres des Sacre » / hitlist : double-clic pour localiser sur la carte un joueur ciblé et l'abattre — vérifié via Perplexity/dofusretro, PAS la chasse aux archimonstres comme le disait la fiche). Son effet 989 Effect_Seek n'a aucun lecteur et le système de traque n'existe pas côté serveur → double-clic muet. Refus poli : affiche « La traque PvP n'est pas disponible sur Alteria. » et ne se consomme pas.\n\nCORRECTIF (déployé chez Gueks, 0 exception, testé par Nykaro) : handler GId OneAirUseOrdreExecution (ItemUsageHandler 10085) dans OneAirItemUses.cs. Le système de traque PvP lui-même reste hors périmètre."
+ },
+ {
+  "id": "BUG-055",
+  "titre": "Tout le site passe en HTTP non chiffré",
+  "domaine": "Sécurité",
+  "severite": "majeur",
+  "statut": "ouvert",
+  "etat": "ouvert",
+  "source": "17 août",
+  "note": "🔎 En clair — À TRAITER (sécurité, reporté) — Tout le site (connexion, inscription, panel admin) passe en HTTP NON chiffré sur une IP publique → interceptable. Il faudrait un nom de domaine + certificat HTTPS. Reporté : on verra la sécu après, et Gueks y touche déjà.\n⏱️ Estimation : 🕐 Moyen — ~30 min une fois un domaine choisi (reporte)\n\nLe panel admin, la connexion des joueurs et les inscriptions transitent en clair sur une IP publique. Avant l'ouverture de la bêta : un nom de domaine et un certificat Let's Encrypt. Environ une demi-heure de travail."
+ },
+ {
+  "id": "BUG-056",
+  "titre": "Le panel admin affiche les mots de passe en clair",
+  "domaine": "Sécurité",
+  "severite": "majeur",
+  "statut": "ouvert",
+  "etat": "ouvert",
+  "source": "17 août",
+  "note": "🔎 En clair — À TRAITER (sécurité, reporté) — Le panel admin (onglet Comptes) affiche les mots de passe des joueurs EN CLAIR. Si une session admin est compromise, tous les mots de passe fuient. Correctif prêt (masquer + bouton réinitialiser), déploiement en attente de coordination avec Gueks.\n⏱️ Estimation : ⚡ Rapide — fix deja pret, ~15 min de deploiement (en attente de Gueks)\n\nColonne MDP de l'onglet Comptes. Cohérent avec Giny qui les stocke ainsi, mais une session admin compromise expose les identifiants de TOUS les joueurs — et beaucoup réutilisent leur mot de passe ailleurs."
+ },
+ {
+  "id": "BUG-057",
+  "titre": "Les patchs Songes de Gueks ne sont dans aucun script",
+  "domaine": "Client / méthode",
+  "severite": "majeur",
+  "statut": "ouvert",
+  "etat": "ouvert",
+  "source": "17 août",
+  "note": "🔎 En clair — À TRAITER (méthode) — Les patchs « Songes » de Gueks (côté client SWF) ont été appliqués à la MAIN et ne sont dans AUCUN script. S'il repart un jour d'un client vierge, il les perd sans avertissement. C'est à LUI de les intégrer à son patch-swf.py.\n⏱️ Estimation : ➖ Cote Gueks — pas notre travail\n\nSon patch-swf.py n'en contient aucune trace : ils ont été appliqués à la main avec FFDec et n'existent que dans le binaire du bundle. S'il repart un jour d'un client vierge, il les perd sans le moindre avertissement. À régler avant l'ouverture."
+ },
+ {
+  "id": "BUG-058",
+  "titre": "Impossible d'avoir la version normale et la Kroma du même Altéré en même temps",
+  "domaine": "Osatopia / Altérés",
+  "severite": "mineur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "17 août",
+  "note": "🔎 En clair — En combat, on ne pouvait invoquer qu'UNE variante d'un Altéré (Kroma OU normale), jamais les deux. C'est en fait le comportement OFFICIEL d'Osatopia 2 (« un seul altéré du même type »). Corrigé : la règle est appliquée à l'équipement, validé en jeu.\n\nSignalé par Nykaro : « en combat je peux pas invoquer le même altéré, c'est soit kroma soit normal ». — DIAGNOSTIC (18/08) : ce n'était PAS un refus de certificat. La base prouve que les deux variantes coexistent (Nykaro possède ET équipe le Mutapin normal 26629 et Kroma 27436). Le serveur autorise même de les invoquer tous les deux (règle du 16/08). Le vrai blocage est PUREMENT CLIENT : normal et Kroma invoquent le MÊME monstre (Mutapin = 7542, seul le grade 4-6 change), et le client Dofus grise un sort d'invocation tant que sa créature — identifiée par le MONSTRE, pas par le sort — est déjà sur le terrain. Confirmé en jeu : après avoir invoqué le Mutapin, l'Amphibulle (autre espèce) restait cliquable → ce n'est pas le plafond d'invocations, c'est bien spécifique à l'espèce. RECHERCHE : le jeu officiel a la même limite — gamosaurus (fiche Dravage) : « vous ne pouvez équiper qu'un et un seul altéré du même type ». Donc une seule variante par espèce est le comportement OFFICIEL. — CORRECTIF : OneAirAlteredex.Equip refuse désormais d'équiper la 2ᵉ variante d'une espèce déjà présente dans l'équipe (message clair, on garde le droit de POSSÉDER les deux pour le Mobédex). Déployé chez Gueks le 18/08, 0 exception, confirmé en jeu sur Nykaro (le refus tombe avec son message). Réserve : les équipes déjà en double d'avant le correctif (Nykaro) subsistent — la règle empêche d'en créer de nouvelles mais ne nettoie pas l'existant."
+ },
+ {
+  "id": "BUG-059",
+  "titre": "Envoi vers une socket morte : NullReferenceException dans Client.Send",
+  "domaine": "Protocol",
+  "severite": "mineur",
+  "statut": "bruit de journal — déjà géré",
+  "etat": "ferme",
+  "source": "18 août",
+  "note": "🔎 En clair — Un envoi réseau vers une socket déjà morte levait une NullReferenceException. Vérifié : c'est déjà protégé (test + try/catch), c'est juste une trace bruyante dans le journal. Classé.\n\nSystem.NullReferenceException at Giny.Core.Network.Client.Send(NetworkMessage) — Client.cs ligne 47, relevée au redémarrage du 18/08 pendant une série de connexions/déconnexions rapides. MEME FAMILLE que le bug corrigé par Gueks le 16 août dans TcpClient.Dispose : là c'était la fermeture concurrente d'une socket, ici c'est un envoi sur une socket déjà partie. Son correctif rappelle qu'une exception non rattrapée sur un thread du pool TUE LE PROCESS ENTIER (auth et world morts à 8 s d'écart le 16/08). À traiter avant l'ouverture : tester la socket avant l'envoi, et ne jamais laisser Send lever. — VÉRIFIÉ le 18/08 : Send() teste déjà (Socket != null && Socket.Connected) ET enveloppe tout dans un try/catch qui journalise en avertissement puis déconnecte proprement. La ligne 47 de la trace est l'accolade fermante de la méthode, pas une ligne non protégée. Le callback asynchrone OnSended ne fait qu'un Logger.Write dans ses trois implémentations — aucune opération qui puisse lever sur un thread du pool. Ce n'est donc PAS le jumeau du bug du 16 août : c'est le comportement correct face à un client qui disparaît brutalement. Reste seulement que l'affichage d'une trace complète en jaune fait croire à un incident."
+ },
+ {
+  "id": "BUG-060",
+  "titre": "Le panneau « Sorts et Altérés » ne reflète pas notre équipe de 6 : « Retirer » ne décoche rien",
+  "domaine": "Osatopia / Altérés",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "18 août",
+  "note": "🔎 En clair — Le panneau « Sorts et Altérés » n'affichait pas les retraits d'équipe : après « Retirer » un altéré, la coche « Équipé » restait allumée. Corrigé (la coche suit maintenant l'équipe), validé en jeu.\n\nVALIDÉ EN JEU par Nykaro le 18/08 (« ça fonctionne »). CORRECTIF (déployé chez Gueks, 0 exception) : OneAirAlteredex.Equip/Unequip synchronisent désormais la BARRE DE SORTS avec le deck — Equip ajoute le sort d'invocation à SPELL_SHORTCUT_BAR (helper EnsureSummonInSpellBar, sans doublon), Unequip l'en retire (toujours, même si la ligne de deck manque déjà → rattrape les équipes désynchronisées d'avant le fix), et les deux refus d'Equip (variante en double / équipe pleine) retirent aussi le sort de la barre. Comme la coche « Équipé » = isSpellActive = sort présent dans la barre, elle suit enfin le deck. Compilé 0 erreur en local et chez Gueks. À VALIDER EN JEU : relog Nykaro → « Retirer » un altéré doit éteindre la coche ; ré-équiper doit la rallumer. Ne touche QUE les sorts d'altérés, jamais les sorts de classe. — DIAGNOSTIC : Signalé par Nykaro le 18/08 : « clic droit > Retirer sur un altéré ne marche pas » (le clic droit dans la barre du haut propose bien « Retirer », mais rien ne bouge à l'écran). DIAGNOSTIC (client décompilé, FFDec) : la coche « Équipé » du panneau vient de ForgettableModstersUi/ForgettableSpellsUi.isSpellActive(spellId) = _activeSpellIds.indexOf != -1, et _activeSpellIds = storageApi.getShortcutBarContent(SPELL_SHORTCUT_BAR) — autrement dit LA BARRE DE SORTS DU PERSONNAGE, PAS notre deck. Notre équipe de 6 (table characters_alteres_deck / OneAirAltereDeckRecord) est une mécanique OneAir que l'UI d'Ankama ignore totalement. Conséquence : apprendre un altéré met son sort d'invocation dans la barre de sorts → coché ; « Retirer » enlève l'altéré de NOTRE deck (OneAirAlteredex.Unequip → RemoveNow, cache purgé car table Load=true, base vidée — vérifié : deck de Nykaro id 24 vide, même après relog) mais laisse le sort dans la barre → toujours coché. Le drapeau `available` qu'on envoie dans ForgettableSpellListUpdateMessage (SendList, available = deck.Contains) alimente _equippedForgettableSpells, mais ce N'EST PAS ce tableau qui coche la ligne — c'est _activeSpellIds. IMPORTANT : côté combat le retrait EST effectif (CharacterFighter.PeutInvoquerCetAltere teste IsInDeck → refuse si hors deck), donc c'est un bug d'AFFICHAGE, pas de gameplay. Le clic droit « Retirer » sur un SORT DE CLASSE marche (il gère la barre), mais pour un altéré il passe par le canal ForgettableSpell (UNEQUIP) qui touche notre deck et pas la barre. FIX ENVISAGÉ : aligner les deux modèles — à l'équipement/retrait, le serveur ajoute/retire aussi le sort d'invocation de la SPELL_SHORTCUT_BAR du personnage (avec soin : barre partagée avec les sorts de classe). Alternative de fond : abandonner le deck séparé et adopter le modèle d'Ankama (équipé = sort dans la barre) — à décider avec Gueks, c'est son système. Décompilé conservé dans le scratchpad (ffdec-modster/). Lié à BUG-058 (même panneau)."
+ },
+ {
+  "id": "BUG-061",
+  "titre": "Impossible d entrer dans les banques de Bonta et Brakmar (+ coffre inaccessible)",
+  "domaine": "Npcs / Maps",
+  "severite": "majeur",
+  "statut": "corrigé",
+  "etat": "corrige",
+  "source": "18 août",
+  "note": "🔎 En clair — On ne pouvait pas entrer dans les banques de Bonta et Brâkmar, et même une fois dedans le banquier ne proposait pas d'ouvrir le coffre. Corrigé de bout en bout (entrée, coffre, sortie), validé en jeu par Nykaro le 19/08.\n\nVALIDÉ EN JEU (Bonta + Brâkmar). CORRECTIF (déployé chez Gueks, 0 exception) — trois trous du dump 2.68 :\n1) ENTRÉE/SORTIE absentes : les salles de banque (plage 217xxx / 214xxx) sont un îlot coupé de la ville (212xxx), reliable seulement par une porte-téléport, or aucune n'existait. Nouveau module OneAirBankDoors.cs (calqué sur OneAirAstrubDoors) : skill Teleport cliquable sur la vraie porte de façade (curseur « Entrer »), filet de déclencheurs au marcher, et sortie = le coffre officiel de la salle. Éléments/cellules relevés sur les maps du client 2.69.\n2) COFFRE inaccessible : le seed « OsatopiaDialogue » avait effacé la réplique « Consulter son coffre personnel » sur 12 des 14 banquiers du jeu (2 seulement marchaient encore). Nouveau module OneAirBankNpcs.cs : rebranche l'action OpenBank sur le message d'accueil de chaque banquier, replyId officiel tiré de Npcs.d2o (100→259, 6374→62360, 6394→63534). TOUS les banquiers réparés, pas seulement ces deux villes.\n3) OUTIL : nouveau client/analyser-map.py qui rend une carte SVG des cellules numérotées (marchables/bloquées + décors interactifs comme repères) — indispensable pour placer un PNJ derrière un comptoir (cellule non marchable) via .mvnpccell.\nDIAGNOSTIC : signalé par Nykaro le 18/08."
+ }
+];
+
+(function(){
+  "use strict";
+  var CLE = "alteria-bugs-v1";
+
+  // L'état vit à part de la base : on peut regénérer BASE depuis BUGS.md sans
+  // perdre ce qui a été noté ici. Les bugs ajoutés à la main vivent dans `sup`.
+  var etat = {}, sup = [], autoOK = true;
+  try {
+    var brut = JSON.parse(localStorage.getItem(CLE) || "{}");
+    etat = brut.etat || {}; sup = brut.sup || [];
+    localStorage.setItem(CLE + "-t", "1"); localStorage.removeItem(CLE + "-t");
+  } catch (e) { autoOK = false; }
+
+  function sauver() {
+    if (!autoOK) return;
+    try { localStorage.setItem(CLE, JSON.stringify({ etat: etat, sup: sup })); } catch (e) { autoOK = false; }
+  }
+  function tous() { return BASE.concat(sup); }
+  function vu(b) {
+    var e = etat[b.id] || {};
+    return { id: b.id, titre: b.titre, domaine: b.domaine, severite: b.severite,
+             source: b.source, note: b.note, etat: e.etat || b.etat, mien: e.note || "" };
+  }
+
+  var q = document.getElementById("q"),
+      fDom = document.getElementById("f-dom"), fSev = document.getElementById("f-sev"),
+      liste = document.getElementById("liste"), stats = document.getElementById("stats"),
+      sortie = document.getElementById("sortie"), dit = document.getElementById("dit");
+  var filtreEtat = "ouvert";
+  var LIB = { ouvert: "à traiter", corrige: "corrigé", ferme: "classé" };
+
+  function remplirSelects() {
+    var doms = {}, sevs = {};
+    tous().forEach(function (b) { if (b.domaine) doms[b.domaine] = 1; if (b.severite) sevs[b.severite] = 1; });
+    Object.keys(doms).sort().forEach(function (d) {
+      var o = document.createElement("option"); o.value = d; o.textContent = d; fDom.appendChild(o);
+    });
+    Object.keys(sevs).sort().forEach(function (s) {
+      var o = document.createElement("option"); o.value = s; o.textContent = s; fSev.appendChild(o);
+    });
+  }
+
+  function rendreStats() {
+    var c = { ouvert: 0, corrige: 0, ferme: 0 };
+    tous().forEach(function (b) { var e = vu(b).etat; c[e] = (c[e] || 0) + 1; });
+    var defs = [["ouvert", "à traiter"], ["corrige", "corrigés"], ["ferme", "classés"], ["", "tout"]];
+    stats.innerHTML = "";
+    defs.forEach(function (d) {
+      var n = d[0] ? (c[d[0]] || 0) : tous().length;
+      var b = document.createElement("button");
+      b.className = "pastille" + (filtreEtat === d[0] ? " on" : "");
+      b.innerHTML = "<b>" + n + "</b> " + d[1];
+      b.onclick = function () { filtreEtat = d[0]; rendre(); };
+      stats.appendChild(b);
+    });
+  }
+
+  function opt(v, l, cur) { return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + l + '</option>'; }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function dire(t) { dit.textContent = t; setTimeout(function () { dit.textContent = ""; }, 2800); }
+
+  function rendre() {
+    rendreStats();
+    var texte = q.value.trim().toLowerCase();
+    var res = tous().map(vu).filter(function (b) {
+      if (filtreEtat && b.etat !== filtreEtat) return false;
+      if (fDom.value && b.domaine !== fDom.value) return false;
+      if (fSev.value && b.severite !== fSev.value) return false;
+      if (texte) {
+        var h = (b.id + " " + b.titre + " " + (b.note || "") + " " + (b.mien || "") + " " + (b.domaine || "")).toLowerCase();
+        if (h.indexOf(texte) === -1) return false;
+      }
+      return true;
+    });
+
+    // Le plus grave d'abord — c'est l'ordre dans lequel on veut les traiter.
+    var ordre = { bloquant: 0, plantage: 0, majeur: 1, mineur: 2 };
+    function rang(s) { return ordre[s] === undefined ? 3 : ordre[s]; }
+    res.sort(function (a, b) { return rang(a.severite) - rang(b.severite) || a.id.localeCompare(b.id); });
+
+    liste.innerHTML = "";
+    if (!res.length) { liste.innerHTML = '<p class="vide">Rien ici.</p>'; return; }
+
+    res.forEach(function (b) {
+      var d = document.createElement("div");
+      d.className = "bug " + b.etat;
+      var neuf = (b.source && b.source.indexOf("17") >= 0) ? '<span class="et neuf">17 août</span>' : "";
+      d.innerHTML =
+        '<div class="tete">' +
+          '<span class="ident">' + b.id + '</span>' +
+          '<span class="titre">' + esc(b.titre) + '</span>' +
+          '<span class="etiquettes">' +
+            (b.severite ? '<span class="et ' + b.severite + '">' + b.severite + '</span>' : '') +
+            (b.domaine ? '<span class="et">' + esc(b.domaine) + '</span>' : '') +
+            '<span class="et etat-' + b.etat + '">' + LIB[b.etat] + '</span>' + neuf +
+          '</span>' +
+        '</div>' +
+        '<div class="detail">' +
+          (b.note ? '<p class="note">' + esc(b.note) + '</p>' : '') +
+          '<div class="champs"><select data-role="etat">' +
+            opt("ouvert", "à traiter", b.etat) + opt("corrige", "corrigé", b.etat) + opt("ferme", "classé", b.etat) +
+          '</select></div>' +
+          '<textarea data-role="note" placeholder="Ce que tu observes, comment le reproduire…">' + esc(b.mien) + '</textarea>' +
+        '</div>';
+
+      d.querySelector(".tete").onclick = function () { d.classList.toggle("ouvre"); };
+      d.querySelector('[data-role="etat"]').onchange = function () {
+        etat[b.id] = etat[b.id] || {}; etat[b.id].etat = this.value; sauver(); rendre();
+      };
+      var ta = d.querySelector('[data-role="note"]');
+      ta.oninput = function () { etat[b.id] = etat[b.id] || {}; etat[b.id].note = this.value; sauver(); };
+      liste.appendChild(d);
+    });
+  }
+
+  q.oninput = rendre; fDom.onchange = rendre; fSev.onchange = rendre;
+
+  var dlg = document.getElementById("dlg");
+  document.getElementById("b-neuf").onclick = function () { dlg.showModal(); };
+  document.getElementById("n-annuler").onclick = function () { dlg.close(); };
+  document.getElementById("n-ok").onclick = function () {
+    var t = document.getElementById("n-titre").value.trim();
+    if (!t) return;
+    var n = 1;
+    tous().forEach(function (b) {
+      var m = /^BUG-(\d+)$/.exec(b.id);
+      if (m) n = Math.max(n, parseInt(m[1], 10));
+    });
+    var id = "BUG-" + ("00" + (n + 1)).slice(-3);
+    sup.push({
+      id: id, titre: t,
+      domaine: document.getElementById("n-dom").value.trim(),
+      severite: document.getElementById("n-sev").value,
+      statut: "ouvert", etat: "ouvert", source: "ajouté à la main",
+      note: document.getElementById("n-note").value.trim()
+    });
+    sauver();
+    ["n-titre", "n-dom", "n-note"].forEach(function (i) { document.getElementById(i).value = ""; });
+    dlg.close(); filtreEtat = "ouvert"; rendre(); dire(id + " ajouté.");
+  };
+
+  document.getElementById("b-export").onclick = function () {
+    var c = { ouvert: 0, corrige: 0, ferme: 0 }, L = [];
+    tous().map(vu).forEach(function (b) { c[b.etat]++; });
+    L.push("BUGS ALTERIA — " + c.ouvert + " à traiter · " + c.corrige + " corrigés · " + c.ferme + " classés");
+    L.push("");
+    ["ouvert", "corrige", "ferme"].forEach(function (e) {
+      var lot = tous().map(vu).filter(function (b) { return b.etat === e; });
+      if (!lot.length) return;
+      L.push("== " + ({ ouvert: "À TRAITER", corrige: "CORRIGÉS", ferme: "CLASSÉS" }[e]) + " ==");
+      lot.sort(function (a, b) { return a.id.localeCompare(b.id); });
+      lot.forEach(function (b) {
+        L.push("  " + b.id + " [" + (b.severite || "?") + "] " + b.titre);
+        if (b.mien && b.mien.trim())
+          b.mien.trim().split("\n").forEach(function (x) { L.push("      > " + x); });
+      });
+      L.push("");
+    });
+    sortie.value = L.join("\n"); sortie.classList.add("on");
+    sortie.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    try {
+      sortie.removeAttribute("readonly"); sortie.select();
+      document.execCommand("copy"); sortie.setAttribute("readonly", "readonly");
+      dire("Copié.");
+    } catch (e) { dire("Sélectionne puis Ctrl+C."); }
+  };
+
+  // Sauvegarde sur disque : le filet quand le navigateur refuse localStorage
+  // sur un fichier local, ce qui arrive selon les réglages.
+  document.getElementById("b-sauver").onclick = function () {
+    var blob = new Blob([JSON.stringify({ etat: etat, sup: sup }, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "bugs-alteria.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    dire("Sauvegarde enregistrée.");
+  };
+  var fich = document.getElementById("fichier");
+  document.getElementById("b-charger").onclick = function () { fich.click(); };
+  fich.onchange = function () {
+    var f = fich.files && fich.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var o = JSON.parse(fr.result);
+        etat = o.etat || {}; sup = o.sup || [];
+        sauver(); rendre(); dire("Sauvegarde rechargée.");
+      } catch (e) { dire("Fichier illisible."); }
+      fich.value = "";
+    };
+    fr.readAsText(f);
+  };
+
+  remplirSelects();
+  rendre();
+  if (!autoOK) dire("⚠ Sauvegarde auto refusée — utilise le bouton Sauvegarde.");
+})();
+</script>
+</body>
+</html>

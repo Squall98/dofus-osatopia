@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identité du serveur — pistes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#0d0908; --fond2:#17100d; --carte:#1d1411; --ligne:#3a2620;
+  --texte:#f1e6de; --doux:#b9a397; --braise:#e5462a; --or:#f2a541;
+  --titre:'Cinzel Decorative','Cinzel',Georgia,serif; --serif:'Cinzel',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.6 var(--sans)}
+a{color:var(--or)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* ---------- En-tête ---------- */
+header.top{position:relative;overflow:hidden;padding:70px 0 50px;border-bottom:1px solid var(--ligne);
+  background:radial-gradient(ellipse at 50% 120%,#5a1a0c 0%,transparent 60%),var(--fond)}
+header.top h1{font-family:var(--titre);font-size:clamp(28px,5vw,52px);margin:0 0 8px;letter-spacing:1px;
+  background:linear-gradient(180deg,#ffd9a0,#e5462a 70%,#7a1c0c);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.top p{color:var(--doux);max-width:720px;margin:0}
+.braises{position:absolute;inset:0;pointer-events:none}
+.braises i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ff8a3d;
+  box-shadow:0 0 8px 2px #ff5a1f;animation:monte linear infinite;opacity:0}
+@keyframes monte{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:1}100%{transform:translateY(-420px) translateX(40px);opacity:0}}
+
+/* ---------- Onglets ---------- */
+nav.onglets{position:sticky;top:0;z-index:10;background:rgba(13,9,8,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--ligne)}
+nav.onglets .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.onglets button{flex:none;font:600 14px var(--sans);color:var(--doux);background:transparent;border:1px solid var(--ligne);
+  padding:9px 16px;border-radius:999px;cursor:pointer}
+nav.onglets button.actif{color:#fff;background:linear-gradient(90deg,#8a2410,#e5462a);border-color:transparent}
+section.page{display:none;padding:40px 0 70px}
+section.page.actif{display:block}
+h2{font-family:var(--serif);font-size:26px;margin:0 0 6px}
+h3{font-family:var(--serif);font-size:18px;margin:26px 0 10px;color:var(--or)}
+.sous{color:var(--doux);margin:0 0 26px}
+
+/* ---------- Fiche ---------- */
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.bloc{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:18px}
+.bloc h4{margin:0 0 8px;font:700 13px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--braise)}
+.bloc ul{margin:0;padding-left:18px}
+.bloc li{margin:3px 0}
+.puce{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:#2a1a15;border:1px solid var(--ligne);margin:2px 4px 2px 0}
+.ouvert{border-style:dashed}
+.ouvert h4{color:var(--doux)}
+
+/* ---------- Univers ---------- */
+.hero{position:relative;overflow:hidden;border-radius:18px;min-height:420px;display:flex;align-items:center;
+  padding:40px;border:1px solid var(--ligne)}
+.hero .contenu{position:relative;z-index:2;max-width:560px}
+.hero .emblème{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:min(40%,380px);z-index:1}
+.hero .nom{font-family:var(--titre);font-size:clamp(38px,6vw,68px);line-height:1;margin:0 0 6px;letter-spacing:2px}
+.hero .accroche{font-family:var(--serif);font-size:18px;margin:0 0 18px;opacity:.9}
+.hero .boutons{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn{font:700 14px var(--sans);padding:12px 22px;border-radius:10px;text-decoration:none;display:inline-block}
+.hero .etat{margin-top:20px;font-size:13px;opacity:.8}
+.hero .etat b{color:#6fe07a}
+@media (max-width:760px){.hero{padding:26px}.hero .emblème{opacity:.25;right:-10%;width:70%}}
+
+.noms{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+.noms button{font:700 17px var(--serif);padding:10px 18px;border-radius:10px;cursor:pointer;background:var(--carte);
+  color:var(--texte);border:1px solid var(--ligne);letter-spacing:1px}
+.noms button.actif{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1),0 0 18px -4px var(--c1)}
+.palette{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--ligne)}
+.palette div{flex:1;min-height:86px;padding:10px;font:600 12px var(--sans);display:flex;flex-direction:column;justify-content:flex-end}
+.palette small{font-weight:400;opacity:.8}
+.deux{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:860px){.deux{grid-template-columns:1fr}}
+.recit{font-size:16px}
+.recit p{margin:0 0 10px}
+.mecas li{margin:5px 0}
+.logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.logo{border-radius:14px;border:1px solid var(--ligne);padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.logo svg{width:110px;height:110px}
+.logo .lt{font-family:var(--titre);font-size:24px;letter-spacing:2px}
+.logo small{color:var(--doux)}
+.maquette-jeu{border-radius:14px;overflow:hidden;border:1px solid var(--ligne)}
+.maquette-jeu .barre{display:flex;align-items:center;gap:10px;padding:8px 14px;font:600 12px var(--sans)}
+.maquette-jeu .ecran{height:170px;position:relative}
+.maquette-jeu .bulle{position:absolute;left:16px;bottom:14px;right:16px;border-radius:10px;padding:10px 14px;font-size:13px}
+.reco{display:inline-block;font:700 11px var(--sans);letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:999px;
+  background:var(--braise);color:#fff;margin-bottom:10px}
+
+/* ---------- Comparatif ---------- */
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--ligne);vertical-align:top}
+th{font:700 12px var(--sans);letter-spacing:1.3px;text-transform:uppercase;color:var(--doux)}
+td:first-child{color:var(--doux);width:22%}
+.defile{overflow-x:auto;background:var(--carte);border:1px solid var(--ligne);border-radius:14px}
+.etapes{counter-reset:e;list-style:none;padding:0;margin:0}
+.etapes li{counter-increment:e;position:relative;padding:12px 14px 12px 54px;background:var(--carte);border:1px solid var(--ligne);border-radius:12px;margin:0 0 10px}
+.etapes li::before{content:counter(e);position:absolute;left:14px;top:11px;width:28px;height:28px;border-radius:50%;
+  background:var(--braise);color:#fff;font:700 14px var(--sans);display:grid;place-items:center}
+footer{border-top:1px solid var(--ligne);padding:22px 0;color:var(--doux);font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="braises" id="braises"></div>
+  <div class="wrap">
+    <h1>Ton serveur : pistes d'identité</h1>
+    <p>Un Osatopia durable, monocompte, tourné vers le PvP et la fin de jeu. Trois univers en rouge braise sur fond sombre, avec leurs noms, leurs couleurs, leurs logos et une maquette d'accueil. Clique sur un nom pour le voir en situation.</p>
+  </div>
+</header>
+
+<nav class="onglets"><div class="wrap">
+  <button data-p="fiche" class="actif">Ta fiche serveur</button>
+  <button data-p="eclipse">① L'Éclipse rouge</button>
+  <button data-p="braise">② Le Cœur de Braise</button>
+  <button data-p="faille">③ La Faille de Cendre</button>
+  <button data-p="compare">Comparer</button>
+  <button data-p="suite">La suite</button>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ================= FICHE ================= -->
+<section class="page actif" id="fiche">
+  <h2>Ce que tu as choisi</h2>
+  <p class="sous">Les réponses aux cinq séries de questions du 11 septembre 2026.</p>
+  <div class="grille">
+    <div class="bloc"><h4>Le concept</h4><ul>
+      <li>Un <b>Osatopia durable</b>, pas une saison qui s'arrête</li>
+      <li>Du contenu régulier, une fin de jeu longue, une économie vivante</li></ul></div>
+    <div class="bloc"><h4>Le public</h4>
+      <span class="puce">Anciens joueurs</span><span class="puce">Monocompte strict</span><span class="puce">Joueurs PvP</span></div>
+    <div class="bloc"><h4>Le PvP</h4><ul>
+      <li>Kolizéum classé, alignements Bonta/Brâkmar</li>
+      <li>Percepteurs et guerres de guildes, événements PvP</li>
+      <li><b>Les Altérés combattent aussi en PvP</b></li></ul></div>
+    <div class="bloc"><h4>La fin de jeu</h4>
+      <span class="puce">Paliers d'Altérés</span><span class="puce">Donjons difficiles</span><span class="puce">Collection</span><span class="puce">Classements</span><span class="puce">Et plus à venir</span></div>
+    <div class="bloc"><h4>Le contenu</h4><ul>
+      <li>Du contenu <b>maison</b> pour faire durer le serveur</li>
+      <li>Une réserve préparée à l'avance, sortie au fur et à mesure</li></ul></div>
+    <div class="bloc"><h4>Les événements</h4>
+      <span class="puce">Fêtes saisonnières</span><span class="puce">Boss mondiaux</span><span class="puce">Animés par le staff</span><span class="puce">Invasions d'Altérés</span></div>
+    <div class="bloc"><h4>L'identité</h4><ul>
+      <li>Ambiance : <b>un monde lumineux rongé par une force sombre</b></li>
+      <li>Couleurs : <b style="color:var(--braise)">rouge braise</b> et sombre</li></ul></div>
+    <div class="bloc"><h4>L'organisation</h4><ul>
+      <li>Seul fondateur, avec les IA ; ton frère ou ta femme pour des petites missions</li>
+      <li>Ton VPS, ton domaine, ton Discord, ton client signé</li>
+      <li>Tu restes sur Alteria jusqu'à ce que ton serveur tourne</li></ul></div>
+    <div class="bloc ouvert"><h4>Encore ouvert</h4><ul>
+      <li>Les taux (sans doute évolutifs)</li>
+      <li>Ce qui fait vivre l'économie</li>
+      <li>La boutique (tu compares d'autres serveurs)</li>
+      <li>Le nom et l'histoire : les onglets suivants</li>
+      <li>Pas de date de lancement</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= ÉCLIPSE ================= -->
+<section class="page" id="eclipse" style="--c1:#ff3b1f">
+  <span class="reco">Recommandé</span>
+  <h2>① L'Éclipse rouge</h2>
+  <p class="sous">Chaque saison est une nouvelle Éclipse : c'est l'histoire qui s'adapte le mieux à un serveur fait pour durer.</p>
+
+  <div class="hero" style="background:radial-gradient(circle at 78% 50%,#5c0f06 0%,#1a0605 45%,#070304 100%)">
+    <svg class="emblème" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><radialGradient id="ecl-halo" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="#ff3b1f" stop-opacity=".9"/><stop offset="75%" stop-color="#ff7a2a" stop-opacity=".35"/><stop offset="100%" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="98" fill="url(#ecl-halo)"/>
+      <circle cx="100" cy="100" r="58" fill="#ffb347"/>
+      <circle cx="112" cy="94" r="57" fill="#0a0303"/>
+      <g stroke="#ff5a2a" stroke-width="2" opacity=".6"><line x1="100" y1="10" x2="100" y2="30"/><line x1="100" y1="170" x2="100" y2="190"/><line x1="10" y1="100" x2="30" y2="100"/><line x1="170" y1="100" x2="190" y2="100"/></g>
+    </svg>
+    <div class="contenu">
+      <p class="nom" data-nom style="background:linear-gradient(180deg,#ffe0b0,#ff3b1f 65%,#8a1408);-webkit-background-clip:text;background-clip:text;color:transparent">Éclipsia</p>
+      <p class="accroche" style="color:#ffcfb8">Quand le soleil saigne, le monde s'altère.</p>
+      <div class="boutons">
+        <a class="btn" style="background:#ff3b1f;color:#fff;box-shadow:0 0 24px -4px #ff3b1f" href="#" onclick="return false">Jouer gratuitement</a>
+        <a class="btn" style="border:1px solid #ff3b1f;color:#ffcfb8" href="#" onclick="return false">Rejoindre le Discord</a>
+      </div>
+      <p class="etat">Serveur <b>● en ligne</b> · Éclipse n°1 en cours · Monocompte</p>
+    </div>
+  </div>
+
+  <h3>Choisis un nom</h3>
+  <div class="noms" data-groupe>
+    <button class="actif">Éclipsia</button><button>Solcendre</button><button>Rougelune</button><button>Nocthys</button>
+  </div>
+
+  <div class="deux">
+    <div>
+      <h3>L'histoire</h3>
+      <div class="recit">
+        <p>Un jour, un second soleil, rouge sang, glisse devant celui du Monde des Douze. Pendant l'Éclipse, sa lumière brûle les créatures : certaines deviennent des <b>Altérés</b>, plus forts, plus étranges, et prêts à suivre ceux qui les apprivoisent.</p>
+        <p>L'Éclipse s'en va, mais elle revient toujours. Et chaque fois, elle altère de nouvelles créatures.</p>
+      </div>
+      <h3>Ce que ça donne en jeu</h3>
+      <ul class="mecas">
+        <li><b>Saisons = Éclipses</b> : le monde reste, chaque Éclipse apporte de nouveaux Altérés et un classement</li>
+        <li><b>Boss mondial</b> : « l'Astre-Sang » apparaît au pic de l'Éclipse</li>
+        <li><b>Invasions</b> : les zones sous l'ombre de l'Éclipse se remplissent d'Altérés rares</li>
+        <li><b>Collection</b> : les Altérés de chaque Éclipse passée deviennent des pièces de collection</li>
+      </ul>
+    </div>
+    <div>
+      <h3>La palette</h3>
+      <div class="palette">
+        <div style="background:#ff3b1f;color:#fff">Rouge éclipse<small>#FF3B1F</small></div>
+        <div style="background:#ffb347;color:#2a1000">Couronne<small>#FFB347</small></div>
+        <div style="background:#5c0f06;color:#fff">Sang<small>#5C0F06</small></div>
+        <div style="background:#0a0303;color:#fff">Ombre<small>#0A0303</small></div>
+      </div>
+      <h3>En jeu</h3>
+      <div class="maquette-jeu">
+        <div class="barre" style="background:#2a0805;color:#ffcfb8">⚠ L'Éclipse commence dans 10 minutes</div>
+        <div class="ecran" style="background:linear-gradient(180deg,#6b1a0c,#1a0605)">
+          <div class="bulle" style="background:rgba(10,3,3,.8);border:1px solid #ff3b1f;color:#ffe0d0">Le ciel s'assombrit sur Astrub… Des Altérés rôdent dans la forêt.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Pistes de logo</h3>
+  <div class="logos">
+    <div class="logo" style="background:#120505">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#ffb347"/><circle cx="57" cy="46" r="33" fill="#120505"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ff3b1f" stroke-width="3"/></svg>
+      <span class="lt" data-nom style="color:#ff5a3a">Éclipsia</span><small>Le croissant : simple, lisible en icône</small>
+    </div>
+    <div class="logo" style="background:#120505">
+      <svg viewBox="0 0 100 100"><path d="M50 8 C70 30 70 70 50 92 C30 70 30 30 50 8Z" fill="#ff3b1f"/><circle cx="50" cy="50" r="14" fill="#120505"/><circle cx="53" cy="48" r="10" fill="#ffb347"/></svg>
+      <span class="lt" data-nom style="color:#ff5a3a">Éclipsia</span><small>L'œuf de Dofus éclipsé : clin d'œil à l'univers</small>
+    </div>
+    <div class="logo" style="background:#120505">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#0a0303" stroke="#ff3b1f" stroke-width="4"/><g stroke="#ffb347" stroke-width="3" stroke-linecap="round"><line x1="50" y1="6" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="94"/><line x1="6" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="94" y2="50"/><line x1="19" y1="19" x2="26" y2="26"/><line x1="74" y1="74" x2="81" y2="81"/><line x1="81" y1="19" x2="74" y2="26"/><line x1="19" y1="81" x2="26" y2="74"/></g></svg>
+      <span class="lt" data-nom style="color:#ff5a3a">Éclipsia</span><small>Le soleil noir : plus épique</small>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BRAISE ================= -->
+<section class="page" id="braise" style="--c1:#ff7a1a">
+  <h2>② Le Cœur de Braise</h2>
+  <p class="sous">Les braises sont à la fois l'histoire et une ressource : idéal pour une économie qui tient dans la durée.</p>
+
+  <div class="hero" style="background:radial-gradient(circle at 78% 60%,#6b2a08 0%,#1e0b05 45%,#0a0504 100%)">
+    <svg class="emblème" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><radialGradient id="br-c" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#fff1b0"/><stop offset="40%" stop-color="#ff9a2a"/><stop offset="100%" stop-color="#a21e08"/></radialGradient>
+      <radialGradient id="br-h" cx="50%" cy="50%" r="50%"><stop offset="40%" stop-color="#ff7a1a" stop-opacity=".45"/><stop offset="100%" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="100" cy="100" r="98" fill="url(#br-h)"/>
+      <path d="M100 160 C40 118 42 62 74 54 C88 50 98 60 100 72 C102 60 112 50 126 54 C158 62 160 118 100 160Z" fill="url(#br-c)"/>
+      <path d="M100 72 L94 100 L106 108 L98 140" fill="none" stroke="#3a0a02" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="54" cy="44" r="3" fill="#ffb347"/><circle cx="150" cy="40" r="2.5" fill="#ffb347"/><circle cx="160" cy="150" r="3" fill="#ff7a1a"/><circle cx="40" cy="150" r="2" fill="#ff7a1a"/>
+    </svg>
+    <div class="contenu">
+      <p class="nom" data-nom style="background:linear-gradient(180deg,#fff1b0,#ff7a1a 60%,#a21e08);-webkit-background-clip:text;background-clip:text;color:transparent">Braisia</p>
+      <p class="accroche" style="color:#ffd8b0">Un cœur s'est brisé. Ses braises brûlent encore.</p>
+      <div class="boutons">
+        <a class="btn" style="background:#ff7a1a;color:#1e0b05;box-shadow:0 0 24px -4px #ff7a1a" href="#" onclick="return false">Jouer gratuitement</a>
+        <a class="btn" style="border:1px solid #ff7a1a;color:#ffd8b0" href="#" onclick="return false">Rejoindre le Discord</a>
+      </div>
+      <p class="etat">Serveur <b>● en ligne</b> · Monocompte · Kolizéum saison 1</p>
+    </div>
+  </div>
+
+  <h3>Choisis un nom</h3>
+  <div class="noms" data-groupe>
+    <button class="actif">Braisia</button><button>Ignalis</button><button>Embrasia</button><button>Cendrelune</button>
+  </div>
+
+  <div class="deux">
+    <div>
+      <h3>L'histoire</h3>
+      <div class="recit">
+        <p>Un cœur incandescent tombe du ciel et se brise sur le Monde des Douze. Ses éclats, les <b>braises</b>, se dispersent partout : au fond des grottes, dans les forêts, jusque dans les donjons.</p>
+        <p>Toute créature qui en avale une s'altère. Et les aventuriers comprennent vite qu'avec ces braises, on peut aussi rendre leurs Altérés plus puissants.</p>
+      </div>
+      <h3>Ce que ça donne en jeu</h3>
+      <ul class="mecas">
+        <li><b>Les braises, une ressource rare</b> : on en a besoin pour faire évoluer les Altérés, elles valent cher à l'hôtel des ventes</li>
+        <li><b>Boss mondial</b> : « le Gardien du Cœur » veille sur un gros éclat</li>
+        <li><b>Paliers</b> : plus un Altéré a absorbé de braises, plus il monte</li>
+        <li><b>PvP</b> : les prismes et les percepteurs protègent les zones riches en braises</li>
+      </ul>
+    </div>
+    <div>
+      <h3>La palette</h3>
+      <div class="palette">
+        <div style="background:#ff7a1a;color:#1e0b05">Braise<small>#FF7A1A</small></div>
+        <div style="background:#fff1b0;color:#3a1a00">Incandescent<small>#FFF1B0</small></div>
+        <div style="background:#a21e08;color:#fff">Rouge feu<small>#A21E08</small></div>
+        <div style="background:#1e0b05;color:#fff">Charbon<small>#1E0B05</small></div>
+      </div>
+      <h3>En jeu</h3>
+      <div class="maquette-jeu">
+        <div class="barre" style="background:#2e1206;color:#ffd8b0">🔥 Braise ardente obtenue ×1</div>
+        <div class="ecran" style="background:linear-gradient(180deg,#7a3310,#1e0b05)">
+          <div class="bulle" style="background:rgba(30,11,5,.85);border:1px solid #ff7a1a;color:#ffe8d0">Ton Bouftou Altéré absorbe la braise… Il passe au palier 4 !</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Pistes de logo</h3>
+  <div class="logos">
+    <div class="logo" style="background:#140805">
+      <svg viewBox="0 0 100 100"><path d="M50 84 C18 62 20 30 36 26 C44 24 49 30 50 36 C51 30 56 24 64 26 C80 30 82 62 50 84Z" fill="#ff7a1a"/><path d="M50 36 L46 52 L54 56 L49 72" fill="none" stroke="#140805" stroke-width="3"/></svg>
+      <span class="lt" data-nom style="color:#ff9a3a">Braisia</span><small>Le cœur fêlé</small>
+    </div>
+    <div class="logo" style="background:#140805">
+      <svg viewBox="0 0 100 100"><path d="M50 10 C62 30 76 40 70 62 C66 78 56 88 50 90 C44 88 34 78 30 62 C24 40 38 30 50 10Z" fill="#a21e08"/><path d="M50 36 C57 48 62 56 58 68 C56 76 52 80 50 80 C48 80 44 76 42 68 C38 56 43 48 50 36Z" fill="#ffb347"/></svg>
+      <span class="lt" data-nom style="color:#ff9a3a">Braisia</span><small>La flamme : parfait pour une icône d'appli</small>
+    </div>
+    <div class="logo" style="background:#140805">
+      <svg viewBox="0 0 100 100"><polygon points="50,8 78,40 50,92 22,40" fill="#ff7a1a"/><polygon points="50,8 64,40 50,92" fill="#a21e08"/><polygon points="22,40 78,40 50,52" fill="#fff1b0" opacity=".7"/></svg>
+      <span class="lt" data-nom style="color:#ff9a3a">Braisia</span><small>L'éclat de braise, comme un cristal</small>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAILLE ================= -->
+<section class="page" id="faille" style="--c1:#d8261f">
+  <h2>③ La Faille de Cendre</h2>
+  <p class="sous">La corruption s'étend de mise à jour en mise à jour : chaque ajout de contenu ouvre un nouveau pan de la faille.</p>
+
+  <div class="hero" style="background:linear-gradient(115deg,#1b1d24 0%,#15120f 45%,#2a0907 100%)">
+    <svg class="emblème" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><linearGradient id="fa-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a"/><stop offset=".5" stop-color="#ff3b1f"/><stop offset="1" stop-color="#6a0c06"/></linearGradient></defs>
+      <path d="M96 8 L110 50 L92 70 L118 104 L96 128 L112 160 L100 194 L88 158 L74 132 L96 104 L72 76 L92 52 Z" fill="url(#fa-g)"/>
+      <path d="M96 8 L110 50 L92 70 L118 104 L96 128 L112 160 L100 194" fill="none" stroke="#ff3b1f" stroke-width="8" opacity=".25"/>
+      <g fill="#8a8480" opacity=".6"><circle cx="140" cy="40" r="2"/><circle cx="150" cy="80" r="1.5"/><circle cx="50" cy="60" r="2"/><circle cx="40" cy="130" r="1.5"/><circle cx="160" cy="140" r="2"/></g>
+    </svg>
+    <div class="contenu">
+      <p class="nom" data-nom style="background:linear-gradient(180deg,#e8e2dc,#d8261f 70%,#5a0a06);-webkit-background-clip:text;background-clip:text;color:transparent">Cendria</p>
+      <p class="accroche" style="color:#e0cfc8">La faille s'ouvre. La cendre avance.</p>
+      <div class="boutons">
+        <a class="btn" style="background:#d8261f;color:#fff;box-shadow:0 0 24px -4px #d8261f" href="#" onclick="return false">Jouer gratuitement</a>
+        <a class="btn" style="border:1px solid #8a8480;color:#e0cfc8" href="#" onclick="return false">Rejoindre le Discord</a>
+      </div>
+      <p class="etat">Serveur <b>● en ligne</b> · Faille : niveau 1 ouvert · Monocompte</p>
+    </div>
+  </div>
+
+  <h3>Choisis un nom</h3>
+  <div class="noms" data-groupe>
+    <button class="actif">Cendria</button><button>Vulkaïa</button><button>Ashkara</button><button>Faillardente</button>
+  </div>
+
+  <div class="deux">
+    <div>
+      <h3>L'histoire</h3>
+      <div class="recit">
+        <p>Au cœur d'une région paisible, la terre se déchire. De la faille s'échappe une <b>cendre rouge</b> qui retombe sur les plaines, les forêts et les villes. Là où elle se pose, les créatures s'altèrent et les couleurs s'éteignent.</p>
+        <p>Personne ne sait ce qui dort au fond de la faille. Chaque fois qu'elle s'élargit, on en apprend un peu plus.</p>
+      </div>
+      <h3>Ce que ça donne en jeu</h3>
+      <ul class="mecas">
+        <li><b>Paliers de faille</b> : chaque mise à jour ouvre un niveau plus profond, avec ses zones et ses Altérés</li>
+        <li><b>Boss mondial</b> : ce qui sort de la faille quand elle s'agrandit</li>
+        <li><b>Invasions</b> : la cendre gagne une zone pendant un week-end</li>
+        <li><b>PvP</b> : Bonta et Brâkmar se disputent le contrôle des bords de la faille</li>
+      </ul>
+    </div>
+    <div>
+      <h3>La palette</h3>
+      <div class="palette">
+        <div style="background:#d8261f;color:#fff">Rouge faille<small>#D8261F</small></div>
+        <div style="background:#8a8480;color:#111">Cendre<small>#8A8480</small></div>
+        <div style="background:#ffcf8a;color:#3a1a00">Magma<small>#FFCF8A</small></div>
+        <div style="background:#15120f;color:#fff">Roche<small>#15120F</small></div>
+      </div>
+      <h3>En jeu</h3>
+      <div class="maquette-jeu">
+        <div class="barre" style="background:#231a18;color:#e0cfc8">🌋 La faille s'élargit : niveau 2 ouvert</div>
+        <div class="ecran" style="background:linear-gradient(180deg,#4a4440,#2a0907)">
+          <div class="bulle" style="background:rgba(21,18,15,.85);border:1px solid #d8261f;color:#eee">Une pluie de cendre tombe sur les Champs de Cania…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Pistes de logo</h3>
+  <div class="logos">
+    <div class="logo" style="background:#15120f">
+      <svg viewBox="0 0 100 100"><path d="M48 6 L56 28 L46 40 L60 56 L48 70 L56 84 L50 96 L44 82 L38 68 L48 56 L36 40 L46 28Z" fill="#d8261f"/></svg>
+      <span class="lt" data-nom style="color:#e8574f">Cendria</span><small>La fissure seule : très graphique</small>
+    </div>
+    <div class="logo" style="background:#15120f">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#8a8480" stroke-width="4"/><path d="M46 14 L54 36 L44 50 L56 64 L50 86" fill="none" stroke="#d8261f" stroke-width="6" stroke-linejoin="round"/></svg>
+      <span class="lt" data-nom style="color:#e8574f">Cendria</span><small>Le sceau brisé</small>
+    </div>
+    <div class="logo" style="background:#15120f">
+      <svg viewBox="0 0 100 100"><path d="M50 8 C70 30 70 70 50 92 C30 70 30 30 50 8Z" fill="#3a3430"/><path d="M50 12 L56 36 L46 50 L58 66 L50 90" fill="none" stroke="#ff3b1f" stroke-width="4" stroke-linejoin="round"/></svg>
+      <span class="lt" data-nom style="color:#e8574f">Cendria</span><small>L'œuf fendu, la lave dedans</small>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPARER ================= -->
+<section class="page" id="compare">
+  <h2>Les trois côte à côte</h2>
+  <p class="sous">Aucun n'est mauvais ; la différence, c'est ce que l'histoire t'apporte pour faire durer le serveur.</p>
+  <div class="defile"><table>
+    <tr><th></th><th style="color:#ff3b1f">① Éclipse rouge</th><th style="color:#ff7a1a">② Cœur de Braise</th><th style="color:#d8261f">③ Faille de Cendre</th></tr>
+    <tr><td>En une phrase</td><td>Un soleil rouge qui revient et altère les créatures</td><td>Un cœur brisé dont les braises altèrent les créatures</td><td>Une faille qui répand une cendre corruptrice</td></tr>
+    <tr><td>Serveur durable</td><td><b>Excellent</b> : chaque saison est une Éclipse, le monde reste</td><td>Bon : la braise sert toujours</td><td>Très bon : chaque mise à jour creuse la faille</td></tr>
+    <tr><td>Économie</td><td>Moyen</td><td><b>Excellent</b> : les braises sont une ressource</td><td>Moyen</td></tr>
+    <tr><td>PvP</td><td>Classements par Éclipse</td><td>Zones riches en braises à défendre</td><td><b>Territoires</b> autour de la faille</td></tr>
+    <tr><td>Événements</td><td><b>Naturels</b> : « l'Éclipse commence »</td><td>Pluies de braises</td><td>Pluies de cendre</td></tr>
+    <tr><td>Ambiance</td><td>Épique, cosmique</td><td>Chaude, précieuse</td><td>Sombre, brute</td></tr>
+    <tr><td>Noms</td><td>Éclipsia, Solcendre, Rougelune, Nocthys</td><td>Braisia, Ignalis, Embrasia, Cendrelune</td><td>Cendria, Vulkaïa, Ashkara, Faillardente</td></tr>
+  </table></div>
+  <h3>Et si on mélange ?</h3>
+  <p>On peut combiner : l'<b>Éclipse</b> pour les saisons et l'histoire, et les <b>braises</b> qu'elle laisse derrière elle pour l'économie. Le nom viendrait de l'Éclipse ; les braises seraient la ressource.</p>
+</section>
+
+<!-- ================= SUITE ================= -->
+<section class="page" id="suite">
+  <h2>La suite</h2>
+  <p class="sous">Dès que tu as choisi un univers et deux ou trois noms :</p>
+  <ol class="etapes">
+    <li><b>Vérifier les noms</b> : que le nom de domaine est libre, qu'aucun autre serveur Dofus ne le porte, et qu'il ne ressemble ni à Alteria ni à une marque d'Ankama.</li>
+    <li><b>Une vraie page d'identité</b> : l'histoire complète, la palette finale, le ton des textes pour les joueurs.</li>
+    <li><b>Le logo et les images</b> : des prompts pour générer les images (logo, bannière Discord, fond du site, écran du launcher).</li>
+    <li><b>Les questions encore ouvertes</b> : les taux, l'économie, la boutique.</li>
+    <li><b>À régler tôt</b> : le code OneAir et la clé de signature du client viennent de Gueks. Mieux vaut que ce soit clair entre vous avant de lancer un serveur concurrent, et prévoir ta propre clé pour ton client.</li>
+  </ol>
+</section>
+
+</main>
+<footer><div class="wrap">Pistes d'identité · préparé le 11 septembre 2026 · les logos sont des esquisses pour visualiser, pas des logos finaux.</div></footer>
+
+<script>
+// Onglets
+document.querySelectorAll('nav.onglets button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav.onglets button').forEach(x=>x.classList.toggle('actif',x===b));
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('actif',s.id===b.dataset.p));
+  window.scrollTo({top:document.querySelector('nav.onglets').offsetTop,behavior:'smooth'});
+}));
+// Choix du nom : met à jour la maquette et les logos de l'univers
+document.querySelectorAll('[data-groupe]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  g.querySelectorAll('button').forEach(x=>x.classList.toggle('actif',x===b));
+  g.closest('section').querySelectorAll('[data-nom]').forEach(el=>el.textContent=b.textContent);
+})));
+// Braises qui montent dans l'en-tête
+const z=document.getElementById('braises');
+for(let i=0;i<28;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';
+  e.style.animationDuration=(5+Math.random()*7)+'s';e.style.animationDelay=(-Math.random()*10)+'s';
+  const s=2+Math.random()*3;e.style.width=e.style.height=s+'px';z.appendChild(e);}
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Test des potions de classe</title>
+<style>body{font:18px system-ui;max-width:850px;margin:45px auto;padding:0 20px;background:#f7f8fa;color:#243043}h1{font-size:30px}section{background:white;padding:22px;margin:20px 0;border-radius:12px}label{display:block;margin:14px 0}code{background:#eef1f6;padding:3px 7px}small{color:#647084}</style>
+<h1>Potions de changement de classe — recette locale</h1>
+<p>Client de référence : <b>D:\OneAir-Local</b>. Le correctif serveur est chargé en local. Les scénarios réseau sont automatisés ; cette page sert à vérifier le rendu visuel.</p>
+<section><h2>Choisir la potion</h2>
+<p><code>.item 16147 1</code> : potion classique, consommée après changement validé.</p>
+<p><code>.item 28361 1</code> : philtre, personnage de niveau 20 maximum, consommé après validation.</p>
+<p><code>.item 27122 1</code> : potion illimitée, conservée après chaque changement.</p>
+<small>Commandes réservées au personnel autorisé. Les deux premières potions ne sont pas illimitées.</small></section>
+<section><h2>Parcours</h2>
+<label><input type="checkbox"> Hors combat, utiliser la potion : un message demande de revenir à la sélection des personnages ; la quantité reste intacte.</label>
+<label><input type="checkbox"> Se déconnecter puis se reconnecter : sélectionner le personnage ouvre le choix de classe.</label>
+<label><input type="checkbox"> Choisir une autre classe, sa tête et ses couleurs, puis valider : retour en jeu dans la nouvelle classe.</label>
+<label><input type="checkbox"> Vérifier l’apparence, les sorts de la nouvelle classe, la présence des Altérés et les objets/kamas.</label>
+<label><input type="checkbox"> Vérifier −1 potion pour 16147/28361, aucune diminution pour 27122 ; recommencer avec la même illimitée.</label>
+<label><input type="checkbox"> Annulation : valider en gardant sa classe actuelle revient en jeu sans changement ni consommation.</label>
+<label><input type="checkbox"> Au niveau 21 ou plus, 28361 est refusé sans consommation.</label>
+</section><p>Une demande non validée expire après 24 h ou un redémarrage du serveur : l’objet est conservé et peut être réutilisé.</p>
+<script>document.querySelectorAll('input').forEach((x,i)=>{x.checked=localStorage.getItem('potions-classe-'+i)==='1';x.onchange=()=>localStorage.setItem('potions-classe-'+i,x.checked?'1':'0')})</script></html>

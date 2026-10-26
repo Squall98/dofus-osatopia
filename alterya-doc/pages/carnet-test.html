@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carnet de test Alteria</title>
+<style>
+  :root {
+    --ground:#F1F5F4; --surface:#FFFFFF; --surface-2:#E8EFED; --line:#D3DEDB;
+    --ink:#0D1B23; --ink-soft:#55696F; --ink-faint:#8397A0;
+    --vert:#007953; --vert-fond:#E1F1EB;
+    --or:#8A6210; --or-fond:#F7EEDA;
+    --rouge:#B32A34; --rouge-fond:#FBE9EA;
+    --violet:#6C29C0; --violet-fond:#F0E7FB;
+    --ombre:0 1px 2px rgba(13,27,35,.06), 0 8px 24px -12px rgba(13,27,35,.18);
+    --mono: ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+    --texte: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0A1520; --surface:#11212E; --surface-2:#172C3B; --line:#24404F;
+      --ink:#E7EFF2; --ink-soft:#93A9B3; --ink-faint:#6A8390;
+      --vert:#00BB7F; --vert-fond:#0C2C25; --or:#E7B24A; --or-fond:#2C2416;
+      --rouge:#FB5560; --rouge-fond:#2E1519; --violet:#AC4BFF; --violet-fond:#21163A;
+      --ombre:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--texte);
+       font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .page{max-width:58rem;margin:0 auto;padding:clamp(1.5rem,4vw,3rem) clamp(.85rem,3vw,1.6rem) 4rem;
+        display:flex;flex-direction:column;gap:clamp(1.6rem,3.5vw,2.2rem)}
+  .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+           color:var(--ink-faint);margin:0 0 .6rem}
+  h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.1;letter-spacing:-.025em;font-weight:700;margin:0 0 .7rem}
+  h2{font-size:clamp(1.1rem,2.5vw,1.35rem);line-height:1.2;letter-spacing:-.015em;font-weight:700;margin:0}
+  p{margin:0 0 .8rem;max-width:64ch} p:last-child{margin-bottom:0}
+  .chapeau{color:var(--ink-soft)}
+  code{font-family:var(--mono);font-size:.85em;background:var(--surface-2);padding:.1em .38em;border-radius:4px;
+       white-space:nowrap}
+
+  .barre-haut{position:sticky;top:0;z-index:20;background:var(--ground);padding:.7rem 0;
+              border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
+  .score{font-family:var(--mono);font-size:.8rem;display:flex;gap:.9rem;flex-wrap:wrap}
+  .s-ok{color:var(--vert)} .s-ko{color:var(--rouge)} .s-na{color:var(--ink-faint)}
+  .jauge{flex:1;min-width:5rem;height:5px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+  .jauge span{display:block;height:100%;width:0;background:var(--vert);border-radius:999px;transition:width .35s}
+
+  .btn{font-family:var(--texte);font-size:.82rem;font-weight:600;padding:.45rem .85rem;border-radius:7px;
+       border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--vert)}
+  .btn.primaire{background:var(--vert);color:#fff;border-color:var(--vert)}
+
+  .groupe{background:var(--surface);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  .groupe > header{padding:1rem 1.2rem;border-bottom:1px solid var(--line);
+                   display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+  .groupe .lettre{font-family:var(--mono);font-size:.76rem;color:var(--ink-faint)}
+  .groupe .avancee{margin-left:auto;font-family:var(--mono);font-size:.75rem;color:var(--ink-faint)}
+  .groupe .pourquoi{padding:0 1.2rem;color:var(--ink-soft);font-size:.91rem;margin:.9rem 0 0}
+  .groupe .setup{margin:.9rem 1.2rem 1rem;padding:.8rem 1rem;background:var(--surface-2);
+                 border-radius:9px;font-size:.88rem}
+  .groupe .setup b{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.13em;
+                   text-transform:uppercase;color:var(--ink-faint);margin-bottom:.45rem}
+  .groupe.critique{border-color:color-mix(in srgb,var(--violet) 38%,var(--line))}
+  .groupe.critique > header{background:var(--violet-fond)}
+  .groupe.critique h2{color:var(--violet)}
+
+  .test{border-top:1px solid var(--line);padding:1rem 1.2rem;transition:background .2s}
+  .test.ok{background:var(--vert-fond)} .test.ko{background:var(--rouge-fond)}
+  .test .ligne{display:flex;gap:.9rem;align-items:flex-start;flex-wrap:wrap}
+  .test .num{font-family:var(--mono);font-size:.78rem;font-weight:600;color:var(--ink-faint);
+             padding-top:.15rem;min-width:1.6rem;flex:none}
+  .test .corps{flex:1;min-width:14rem}
+  .test .quoi{font-weight:600;margin:0 0 .25rem}
+  .test .attendu{margin:0;color:var(--ink-soft);font-size:.91rem}
+  .test .attendu b{color:var(--ink);font-weight:600}
+  .etats{display:flex;gap:.4rem;flex:none}
+  .etats button{font-size:.77rem;font-weight:600;padding:.4rem .7rem;border-radius:7px;
+                border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);cursor:pointer}
+  .etats button[aria-pressed="true"][data-v="ok"]{background:var(--vert);border-color:var(--vert);color:#fff}
+  .etats button[aria-pressed="true"][data-v="ko"]{background:var(--rouge);border-color:var(--rouge);color:#fff}
+  .test textarea{width:100%;margin-top:.7rem;background:var(--surface);color:var(--ink);
+                 border:1px solid var(--line);border-radius:8px;padding:.6rem .75rem;
+                 font-family:var(--texte);font-size:.89rem;resize:vertical;min-height:2.3rem;outline:none}
+  .test textarea:focus{border-color:var(--vert)}
+
+  .encart{border-radius:13px;padding:clamp(1.1rem,3vw,1.6rem);border:1px solid var(--line);background:var(--surface)}
+  .encart.or{border-color:color-mix(in srgb,var(--or) 40%,var(--line));background:var(--or-fond)}
+  .encart.or h2{color:var(--or)}
+  .encart ul{margin:.7rem 0 0;padding-left:1.15rem;display:flex;flex-direction:column;gap:.45rem}
+  table{border-collapse:collapse;width:100%;margin-top:.8rem;font-size:.89rem}
+  th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line)}
+  th{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+     color:var(--ink-faint);font-weight:500}
+  tr:last-child td{border-bottom:0}
+
+  #sortie{width:100%;min-height:12rem;margin-top:.9rem;background:var(--surface-2);color:var(--ink);
+          border:1px solid var(--line);border-radius:9px;padding:.8rem;font-family:var(--mono);
+          font-size:.77rem;line-height:1.5;resize:vertical;display:none}
+  #sortie.visible{display:block}
+  .actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .dit{font-size:.84rem;color:var(--vert);font-family:var(--mono)}
+  footer{border-top:1px solid var(--line);padding-top:1.2rem;color:var(--ink-faint);font-size:.86rem}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="eyebrow">Serveur de Gueks · IP-DU-SERVEUR · 17 août 2026</p>
+    <h1>Carnet de test Alteria</h1>
+    <p class="chapeau">
+      Vingt-trois tests, rangés dans l'ordre où tu vas réellement jouer : chaque groupe
+      partage la même préparation, tu ne changes de classe qu'une fois par bloc.
+    </p>
+  </header>
+
+  <div class="barre-haut">
+    <div class="score">
+      <span class="s-ok">✓ <b id="n-ok">0</b> marchent</span>
+      <span class="s-ko">✗ <b id="n-ko">0</b> cassés</span>
+      <span class="s-na"><b id="n-na">0</b> à faire</span>
+    </div>
+    <span class="jauge"><span id="jauge"></span></span>
+    <button class="btn" id="btn-masquer" type="button">Masquer les validés</button>
+  </div>
+
+  <section class="encart or">
+    <h2>Avant de commencer</h2>
+    <ul>
+      <li>Client : <strong>http://IP-DU-SERVEUR/download/windows</strong> — 77 Mo, puis 5,1 Go au premier lancement.</li>
+      <li><strong>Dossier différent de ton client local</strong> — celui-ci pointe sur la VM de Gueks, le tien sur <code>127.0.0.1</code>.</li>
+      <li>Compte <code>Squall</code>, ton mot de passe de jeu.</li>
+      <li><strong>Monte-toi d'abord :</strong> <code>.level 200</code> puis <code>.kamas 1000000</code> — beaucoup de sorts ont un niveau minimum, et tu perdrais du temps sinon.</li>
+    </ul>
+
+    <p style="margin-top:1rem"><strong>Les commandes qui font gagner du temps</strong></p>
+    <table>
+      <thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+      <tbody>
+        <tr><td><code>.nuke</code></td><td>Tue toute l'équipe adverse d'un coup — butin et XP normaux. Pour traverser un donjon sans jouer cinq salles.</td></tr>
+        <tr><td><code>.questreset &lt;id&gt;</code></td><td>Permet de <strong>rejouer</strong> une quête. Sans elle, une quête ne se teste qu'une fois par personnage.</td></tr>
+        <tr><td><code>.spell &lt;id&gt;</code></td><td>Se donner un sort précis.</td></tr>
+        <tr><td><code>.repop</code></td><td>Fait réapparaître les monstres de la carte.</td></tr>
+        <tr><td><code>.tuerinvocations</code></td><td>Nettoie tes invocations en combat.</td></tr>
+        <tr><td><code>.gotomap &lt;id&gt;</code></td><td>Téléportation directe.</td></tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:1rem">
+      ⚠️ <strong>Il n'existe pas de commande pour changer de classe.</strong> Ça se fait dans le
+      panel : <strong>http://IP-DU-SERVEUR/admin</strong> → onglet <strong>Personnages</strong> →
+      bouton <strong>« Set classe »</strong>. C'est pour ça que le groupe C est rangé par classe.
+    </p>
+  </section>
+
+  <div id="groupes"></div>
+
+  <section class="encart">
+    <h2>M'envoyer le rapport</h2>
+    <p style="margin-top:.5rem">Génère le rapport et colle-le-moi dans la conversation — même partiel.</p>
+    <div class="actions">
+      <button class="btn primaire" id="btn-export" type="button">Générer le rapport</button>
+      <button class="btn" id="btn-copier" type="button">Copier</button>
+      <button class="btn" id="btn-vider" type="button">Tout effacer</button>
+      <span class="dit" id="dit"></span>
+    </div>
+    <textarea id="sortie" readonly spellcheck="false"></textarea>
+  </section>
+
+  <section class="encart">
+    <h2>Reprendre plus tard</h2>
+    <p style="margin-top:.5rem">
+      Tes réponses sont gardées automatiquement. <strong id="etat-auto"></strong>
+    </p>
+    <p>Et pour être vraiment tranquille — changement de navigateur, nettoyage, mode privé :</p>
+    <div class="actions">
+      <button class="btn" id="btn-sauver-fichier" type="button">Enregistrer une sauvegarde</button>
+      <button class="btn" id="btn-charger-fichier" type="button">Reprendre une sauvegarde</button>
+      <input type="file" id="fichier" accept=".json,application/json" hidden>
+      <span class="dit" id="dit2"></span>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Rien n'est validé parce que le serveur a répondu, seulement parce que l'effet a été vu.
+      C'est la règle qui a révélé la moitié des bugs de ce projet.
+    </p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var GROUPES = [
+    {
+      lettre:"A", titre:"Le monde", classe:"",
+      pourquoi:"Aucune préparation : joue ton personnage normalement. C'est le lot le plus visible — le monde est passé de 286 à 3 445 PNJ, et de 9 à 2 195 étapes de quête qui peuvent aboutir.",
+      setup:null,
+      tests:[
+        {id:"a1", quoi:"À Astrub, clique sur plusieurs PNJ au hasard",
+         attendu:"Ils <b>répondent</b> — une fenêtre de dialogue avec du texte. Avant, ils étaient muets."},
+        {id:"a2", quoi:"<code>.npclist</code> sur deux ou trois cartes",
+         attendu:"Une <b>liste longue</b>, pas deux ou trois PNJ."},
+        {id:"a3", quoi:"<code>.quest 2490</code> puis <code>.queststate 2490</code>",
+         attendu:"Une liste d'objectifs, avec <b>un seul ●</b> — le prochain à valider."},
+        {id:"a4", quoi:"Joue la quête 2490 : parle à Oraurme, choisis un starter",
+         attendu:"L'objectif <b>se coche</b> et le ● passe au suivant. <b>C'est le test le plus important de tout le carnet</b> — c'est très exactement ce qui ne marchait pas chez lui."},
+        {id:"a5", quoi:"Va à un donjon, clique le gardien d'entrée",
+         attendu:"Le dialogue propose <b>« Entrer »</b>, cliquable. <code>.nuke</code> pour traverser vite."},
+        {id:"a6", quoi:"Vends un objet à un PNJ marchand",
+         attendu:"Les <b>kamas changent de poche</b> — pas seulement la fenêtre qui s'ouvre."},
+        {id:"a7", quoi:"Double-clique un parchemin, une potion d'attitude, un sac de croquettes",
+         attendu:"Un effet, ou un <b>refus explicite</b> — jamais le silence."},
+        {id:"a8", quoi:"Havre-sac → enregistre ton point de réapparition",
+         attendu:"Aucun plantage. Avant, cette seule action tuait le serveur."}
+      ]
+    },
+    {
+      lettre:"B", titre:"Les Altérés", classe:"",
+      pourquoi:"Tout se teste avec le même personnage et les mêmes commandes. Enchaîne sans changer de setup.",
+      setup:"<code>.alteregive 7406</code> (Flambourou normal) · <code>.alteregivekroma 7406</code> (sa version Kroma) · puis ouvre les certificats et équipe-les dans « Sorts et Altérés »",
+      tests:[
+        {id:"b1", quoi:"<code>.alterespawn</code>, engage le combat, invoque ton Altéré",
+         attendu:"Les monstres <b>le prennent pour cible</b> au lieu de foncer droit sur toi."},
+        {id:"b2", quoi:"Invoque le <b>Kroma</b> en combat",
+         attendu:"Il sort <b>coloré</b>, avec l'aura et +15 % de taille."},
+        {id:"b3", quoi:"Invoque la version <b>normale</b> de la même espèce, juste après",
+         attendu:"La <b>différence de couleur</b> saute aux yeux. C'est ce que Gueks avait signalé lui-même."},
+        {id:"b4", quoi:"Refais-le avec deux autres espèces (<code>.alteregivekroma 7501</code>, <code>7446</code>…)",
+         attendu:"Chacune a <b>sa propre</b> teinte. Trois espèces font exception (Poupéluche 7466, Puputois 7552, Alligaveugle 7553) : leur Kroma diffère par le motif, pas la couleur — ne conclus pas sur celles-là."},
+        {id:"b5", quoi:"Panneau « Sorts et Altérés » : compose une équipe de 6",
+         attendu:"L'équipe est <b>prise en compte</b> en combat — avant, le serveur ne la regardait jamais."},
+        {id:"b6", quoi:"Invoque plusieurs fois, dans plusieurs combats d'affilée",
+         attendu:"Aucun combat ne plante, et l'invocation <b>apparaît</b> à chaque fois."}
+      ]
+    },
+    {
+      lettre:"C", titre:"Les sorts de classe", classe:"",
+      pourquoi:"Chaque bloc demande une classe différente, donc un passage par le panel. Fais-les dans l'ordre pour ne changer de classe que trois fois.",
+      setup:"Changement de classe : <strong>http://IP-DU-SERVEUR/admin</strong> → <strong>Personnages</strong> → <strong>« Set classe »</strong>. Après chaque changement, <code>.level 200</code> pour récupérer les sorts.",
+      tests:[
+        {id:"c1", quoi:"<b>Sram</b> (classe 4) — <code>.spell 27546</code>, engage un combat, lance le <b>Piège Scélérat</b> sur une case libre",
+         attendu:"<b>Deux preuves distinctes, et la première ne suffit pas :</b> (1) le piège <b>apparaît</b> au sol — ça ne prouve que le garde-fou anti-plantage ; (2) il <b>se déclenche</b> quand un ennemi marche dessus — ça seul prouve que le sous-sort manquant est arrivé."},
+        {id:"c2", quoi:"<b>Sram</b>, toujours — <code>.spell 27547</code> (Piège de Dérive), même essai",
+         attendu:"Même chose. C'était le second des deux sorts qui mouraient en plein lancer."},
+        {id:"c3", quoi:"<b>Osamodas</b> (classe 2) — lance son <b>ultime</b>",
+         attendu:"Le sort part et <b>produit un effet</b>. Avant, il était injouable."},
+        {id:"c4", quoi:"<b>Sacrieur</b> (classe 11) — <code>.spell 26311</code>, lance-le puis <b>encaisse des coups</b>",
+         attendu:"Tes caractéristiques <b>montent</b> au fil des dégâts subis, et <b>s'arrêtent</b> à un plafond. C'est le Châtiment, l'effet sans lecteur le plus fréquent du serveur."},
+        {id:"c5", quoi:"N'importe quelle classe — <code>.spell 27231</code> (Ondulation), lance-le sur un monstre",
+         attendu:"Il <b>change de cible</b> pour venir sur toi. C'est la Provocation."},
+        {id:"c6", quoi:"<code>.spell 26320</code> (Transposition Vitalesque), lance-le puis prends des dégâts",
+         attendu:"Les dégâts subis te <b>soignent</b> au lieu de seulement te blesser."}
+      ]
+    },
+    {
+      lettre:"D", titre:"Le travail de Gueks", classe:"critique",
+      pourquoi:"Le test de non-régression, et le plus important après A4. On a failli écraser ses Songes deux fois aujourd'hui — une fois avec le code, une fois avec le client. Si un seul de ces cinq échoue, préviens-moi tout de suite : c'est le seul cas où je remets son code d'avant sans discuter.",
+      setup:"Tout se fait au hub. <code>.oneairgoto</code> ou la Potion de Troud'ver pour y aller.",
+      tests:[
+        {id:"d1", quoi:"Va au <b>Panthéon des Compagnons</b> et clique le <b>Gardien des Songes</b> (un dragon)",
+         attendu:"Il est <b>là</b> et il <b>parle</b>."},
+        {id:"d2", quoi:"<code>.songes</code> puis <code>.songesgo</code>",
+         attendu:"La commande répond (pas « inconnue »), et le combat de la tour se lance avec des Altérés générés."},
+        {id:"d3", quoi:"Ouvre la <b>fenêtre des Songes</b> — bouton flottant en haut à droite de l'écran",
+         attendu:"Elle s'affiche et montre l'état de ta montée. <b>C'est le test du patch client :</b> cette fenêtre est dans le SWF, celui-là même qu'on a modifié."},
+        {id:"d4", quoi:"Gagne un étage, puis <code>.songesopen 1</code>",
+         attendu:"Le coffre s'ouvre et donne son butin."},
+        {id:"d5", quoi:"Va à l'<b>académie des bestiologues</b>",
+         attendu:"Ses PNJ sont en place et répondent."}
+      ]
+    }
+  ];
+
+  var CLE = "alteria-carnet-test-v2";
+  var etat = {};
+  var autoOK = true;
+  try {
+    etat = JSON.parse(localStorage.getItem(CLE) || "{}");
+    localStorage.setItem(CLE + "-essai", "1");
+    localStorage.removeItem(CLE + "-essai");
+  } catch (e) { autoOK = false; etat = {}; }
+
+  function sauver() {
+    if (!autoOK) return;
+    try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { autoOK = false; majEtatAuto(); }
+  }
+  function majEtatAuto() {
+    var el = document.getElementById("etat-auto");
+    if (!el) return;
+    el.textContent = autoOK
+      ? "Ferme l'onglet, joue, reviens : elles seront là."
+      : "⚠ Ce navigateur refuse la sauvegarde automatique sur un fichier local — utilise le bouton ci-dessous après chaque session.";
+    el.style.color = autoOK ? "" : "var(--rouge)";
+  }
+
+  var tous = [];
+  GROUPES.forEach(function (g) { g.tests.forEach(function (t) { t._g = g; tous.push(t); }); });
+
+  var hote = document.getElementById("groupes");
+  hote.style.display = "flex"; hote.style.flexDirection = "column"; hote.style.gap = "1rem";
+
+  GROUPES.forEach(function (g) {
+    var sec = document.createElement("section");
+    sec.className = "groupe " + g.classe;
+    var h = '<header><span class="lettre">' + g.lettre + '</span><h2>' + g.titre +
+            '</h2><span class="avancee" data-g="' + g.lettre + '"></span></header>' +
+            '<p class="pourquoi">' + g.pourquoi + '</p>';
+    if (g.setup) h += '<div class="setup"><b>Préparation</b>' + g.setup + '</div>';
+    sec.innerHTML = h;
+
+    g.tests.forEach(function (t, i) {
+      var d = document.createElement("div");
+      d.className = "test"; d.dataset.id = t.id;
+      d.innerHTML =
+        '<div class="ligne"><span class="num">' + g.lettre + (i + 1) + '</span>' +
+        '<div class="corps"><p class="quoi">' + t.quoi + '</p><p class="attendu">' + t.attendu + '</p></div>' +
+        '<div class="etats">' +
+          '<button type="button" data-v="ok" aria-pressed="false">Marche</button>' +
+          '<button type="button" data-v="ko" aria-pressed="false">Cassé</button>' +
+        '</div></div>' +
+        '<textarea placeholder="Ce que tu as vu — même « ça a l\'air bizarre » est utile"></textarea>';
+      sec.appendChild(d);
+    });
+    hote.appendChild(sec);
+  });
+
+  document.querySelectorAll(".test").forEach(function (d) {
+    var id = d.dataset.id, e = etat[id] || {}, ta = d.querySelector("textarea");
+    ta.value = e.note || ""; appliquer(d, e.v);
+    d.querySelectorAll(".etats button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var cur = (etat[id] || {}).v;
+        etat[id] = etat[id] || {};
+        etat[id].v = (cur === b.dataset.v) ? null : b.dataset.v;
+        sauver(); appliquer(d, etat[id].v); rendre();
+      });
+    });
+    ta.addEventListener("input", function () {
+      etat[id] = etat[id] || {}; etat[id].note = ta.value; sauver();
+      ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 260) + "px";
+    });
+    if (ta.value) { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 260) + "px"; }
+  });
+
+  function appliquer(d, v) {
+    d.classList.toggle("ok", v === "ok"); d.classList.toggle("ko", v === "ko");
+    d.querySelectorAll(".etats button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.v === v));
+    });
+  }
+
+  function rendre() {
+    var ok = 0, ko = 0;
+    tous.forEach(function (t) { var v = (etat[t.id] || {}).v; if (v === "ok") ok++; else if (v === "ko") ko++; });
+    document.getElementById("n-ok").textContent = ok;
+    document.getElementById("n-ko").textContent = ko;
+    document.getElementById("n-na").textContent = tous.length - ok - ko;
+    document.getElementById("jauge").style.width = Math.round(((ok + ko) / tous.length) * 100) + "%";
+    GROUPES.forEach(function (g) {
+      var f = g.tests.filter(function (t) { return (etat[t.id] || {}).v; }).length;
+      var c = document.querySelector('[data-g="' + g.lettre + '"]');
+      if (c) c.textContent = f + " / " + g.tests.length;
+    });
+    if (masque) appliquerMasque();
+  }
+
+  var masque = false, btnM = document.getElementById("btn-masquer");
+  btnM.addEventListener("click", function () {
+    masque = !masque; btnM.textContent = masque ? "Tout afficher" : "Masquer les validés"; appliquerMasque();
+  });
+  function appliquerMasque() {
+    document.querySelectorAll(".test").forEach(function (d) {
+      d.style.display = (masque && (etat[d.dataset.id] || {}).v === "ok") ? "none" : "";
+    });
+  }
+
+  function rapport() {
+    var l = [], ok = 0, ko = 0, na = 0;
+    tous.forEach(function (t) { var v = (etat[t.id] || {}).v; if (v === "ok") ok++; else if (v === "ko") ko++; else na++; });
+    l.push("RAPPORT DE TEST — Alteria (serveur de Gueks)");
+    l.push("Bilan : " + ok + " marchent · " + ko + " cassés · " + na + " non testés (sur " + tous.length + ")");
+    l.push("");
+    GROUPES.forEach(function (g) {
+      l.push("== " + g.lettre + " · " + g.titre + " ==");
+      g.tests.forEach(function (t, i) {
+        var e = etat[t.id] || {};
+        var m = e.v === "ok" ? "[OK]    " : e.v === "ko" ? "[CASSE] " : "[ - ]   ";
+        l.push(m + g.lettre + (i + 1) + " — " + t.quoi.replace(/<[^>]+>/g, ""));
+        if (e.note && e.note.trim())
+          e.note.trim().split("\n").forEach(function (x) { l.push("          " + x); });
+      });
+      l.push("");
+    });
+    var ko2 = tous.filter(function (t) { return (etat[t.id] || {}).v === "ko"; });
+    if (ko2.length) {
+      l.push("À REGARDER EN PRIORITÉ :");
+      ko2.forEach(function (t) {
+        var e = etat[t.id] || {};
+        l.push("  · " + t.quoi.replace(/<[^>]+>/g, "") + (e.note ? " — " + e.note.replace(/\n/g, " ") : ""));
+      });
+    }
+    return l.join("\n");
+  }
+
+  var sortie = document.getElementById("sortie");
+  function dire(el, txt) { el.textContent = txt; setTimeout(function () { el.textContent = ""; }, 3000); }
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    sortie.value = rapport(); sortie.classList.add("visible");
+    sortie.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  document.getElementById("btn-copier").addEventListener("click", function () {
+    if (!sortie.value) { sortie.value = rapport(); sortie.classList.add("visible"); }
+    sortie.removeAttribute("readonly"); sortie.select();
+    var fait = false;
+    try { document.execCommand("copy"); fait = true; } catch (e) { fait = false; }
+    try { if (navigator.clipboard) { navigator.clipboard.writeText(sortie.value); fait = true; } } catch (e) {}
+    sortie.setAttribute("readonly", "readonly");
+    dire(document.getElementById("dit"), fait ? "Copié." : "Sélectionné : Ctrl+C.");
+  });
+
+  document.getElementById("btn-vider").addEventListener("click", function () {
+    if (!confirm("Effacer toutes les réponses et tous les commentaires ?")) return;
+    etat = {}; sauver();
+    document.querySelectorAll(".test").forEach(function (d) {
+      appliquer(d, null); d.querySelector("textarea").value = "";
+    });
+    sortie.value = ""; sortie.classList.remove("visible"); rendre();
+  });
+
+  // --- sauvegarde sur disque : le filet quand le navigateur refuse localStorage
+  document.getElementById("btn-sauver-fichier").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(etat, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "carnet-test-alteria.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    dire(document.getElementById("dit2"), "Sauvegarde enregistrée.");
+  });
+
+  var input = document.getElementById("fichier");
+  document.getElementById("btn-charger-fichier").addEventListener("click", function () { input.click(); });
+  input.addEventListener("change", function () {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var lu = JSON.parse(fr.result);
+        if (typeof lu !== "object" || lu === null) throw new Error("format");
+        etat = lu; sauver();
+        document.querySelectorAll(".test").forEach(function (d) {
+          var e = etat[d.dataset.id] || {};
+          appliquer(d, e.v); d.querySelector("textarea").value = e.note || "";
+        });
+        rendre();
+        dire(document.getElementById("dit2"), "Sauvegarde rechargée.");
+      } catch (e) {
+        dire(document.getElementById("dit2"), "Fichier illisible.");
+      }
+      input.value = "";
+    };
+    fr.readAsText(f);
+  });
+
+  majEtatAuto();
+  rendre();
+})();
+</script>
+</body>
+</html>

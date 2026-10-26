@@ -1,0 +1,32 @@
+{
+  "effets_maison": [],
+  "objets": [],
+  "sorts": [
+    {
+      "id": 29178,
+      "nom": "Essai de la page",
+      "description": "Sort de test fabriqué depuis l onglet.",
+      "donneur": 27198,
+      "pa": 3,
+      "portee": [
+        1,
+        7
+      ],
+      "portee_boostable": true,
+      "critique": 15,
+      "par_tour": 2,
+      "par_cible": 0,
+      "zone": "C2",
+      "cible_obligatoire": false,
+      "effet_visuel": 0,
+      "anim_lanceur": 0,
+      "effets": [
+        {
+          "id": 2822,
+          "min": 11,
+          "max": 13
+        }
+      ]
+    }
+  ]
+}

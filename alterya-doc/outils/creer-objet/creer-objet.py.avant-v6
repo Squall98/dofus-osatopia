@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+"""Créer des objets (stuff, anneaux, familiers…) et des effets maison sur Alteria.
+
+    python creer-objet.py <fiche.json> [--client D:/OneAir-Local] [--sql] [--base] [--controle]
+
+Une fiche JSON décrit des objets et, au besoin, des effets « inventés »
+(un texte de ligne d'effet qui n'existe pas dans le jeu). L'outil fait tout :
+
+  côté CLIENT (dossier du client, D:/OneAir-Local par défaut)
+    - Items.d2o   : ajoute l'objet (copie d'un modèle existant + les champs
+                    de la fiche), sans toucher aux objets existants.
+    - Effects.d2o : ajoute les effets maison.
+    - i18n_fr.d2i : ajoute le nom, la description et les textes d'effets.
+    - icône       : si `icone_png` est donné, pose le PNG sous l'iconId dans
+                    les archives d2p via client/patch-item-icons.py --add.
+  côté SERVEUR
+    - --sql  : écrit <fiche>.sql (INSERT dans `items` et `effects`).
+    - --base : exécute ce SQL dans la réplique locale (docker giny-mysql).
+               Ensuite `.items` en jeu recharge les objets sans reboot.
+  --controle : ne modifie rien, montre ce qui serait fait.
+
+Sauvegardes datées `.bak-creer-objet-<date>` à côté de chaque fichier client
+au premier passage. Idempotent : un objet ou un effet déjà présent est sauté.
+
+Fiche JSON :
+{
+  "effets_maison": [
+    {"id": 3005, "texte": "+#1{~1~2 à }#2 cm de teub", "priorite": 7000}
+  ],
+  "objets": [
+    {"id": 32500, "modele": 2469, "nom": "Gelano", "description": "…",
+     "type": 9, "niveau": 60, "pods": 5, "prix": 6000, "icone": 9047,
+     "icone_png": "mon-icone.png", "panoplie": -1,
+     "effets": [[3005, 20], [128, 1], [111, 1]]}
+  ]
+}
+`effets` : [idEffet, valeur] ou [idEffet, min, max] (fourchette).
+`modele` : l'objet vanilla dont on recopie tout ce que la fiche ne précise pas.
+Les ids d'objet doivent rester <= 32767 (le serveur route les GID en short).
+Texte d'effet : #1 = min, #2 = max, {~1~2 à } = « à » seulement si fourchette.
+"""
+import datetime
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unicodedata
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CLIENT_LIB = os.path.normpath(os.path.join(HERE, "..", "..", "..", "serveur-alteria", "oneair", "client"))
+ONEAIR = os.path.normpath(os.path.join(CLIENT_LIB, ".."))
+sys.path.insert(0, CLIENT_LIB)
+import d2o  # noqa: E402
+import d2i  # noqa: E402
+
+I18N_ITEM_BASE = 983000000      # nom = base + 2*id, description = base + 2*id + 1
+I18N_EFFECT_BASE = 983500000    # texte d'effet = base + idEffet
+I18N_LIBRE = (984000000, 984999999)
+I18N_SET_BASE = 985000000       # nom de panoplie = base + idPanoplie  # clés neuves quand un texte change (on ne réécrit jamais un texte)
+
+
+def cle_texte(tr, texts, key, txt):
+    """Clé à utiliser pour ce texte : la clé prévue si libre ou identique, sinon une clé neuve."""
+    import random
+    if tr(key) == txt:
+        return key
+    if tr(key) is None and key not in texts:
+        texts[key] = txt
+        return key
+    while True:
+        k = random.randint(*I18N_LIBRE)
+        if tr(k) is None and k not in texts:
+            texts[k] = txt
+            return k
+ITEM_EFFECT_CLASS = 3           # EffectInstanceDice dans Items.d2o
+STAMP = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+
+
+# --- utilitaires ---------------------------------------------------------------
+
+def backup(path):
+    bak = f"{path}.bak-creer-objet-{STAMP}"
+    if not os.path.exists(bak):
+        shutil.copy2(path, bak)
+    return bak
+
+
+def write_atomic(path, blob):
+    with open(path + ".tmp", "wb") as fh:
+        fh.write(blob)
+    os.replace(path + ".tmp", path)
+
+
+def _write_value(out, type_id, value, classes):
+    if isinstance(type_id, tuple):
+        out += struct.pack(">i", len(value))
+        for item in value:
+            out = _write_value(out, type_id[1], item, classes)
+        return out
+    if type_id in (-1, -5):
+        return out + struct.pack(">i", int(value))
+    if type_id == -2:
+        return out + bytes([1 if value else 0])
+    if type_id == -3:
+        raw = value.encode("utf-8")
+        return out + struct.pack(">H", len(raw)) + raw
+    if type_id == -4:
+        return out + struct.pack(">d", float(value))
+    if type_id == -6:
+        return out + struct.pack(">I", int(value))
+    if value is None:
+        return out + struct.pack(">i", -1431655766)  # NULL_IDENTIFIER
+    cid = value["_cid"]
+    _, fields = classes[cid]
+    out += struct.pack(">i", cid)
+    for name, ftype in fields:
+        out = _write_value(out, ftype, value[name], classes)
+    return out
+
+
+def serialize(class_id, fields, values, classes):
+    out = struct.pack(">i", class_id)
+    for name, ftype in fields:
+        out = _write_value(out, ftype, values[name], classes)
+    return bytes(out)
+
+
+def read_with_cids(data, index, classes, key):
+    """Lecture qui annote chaque sous-objet de son _cid (nécessaire pour réécrire)."""
+    reader = d2o.Reader(data, index[key])
+    cid = reader.int()
+    _, fields = classes[cid]
+
+    def rv(type_id):
+        if isinstance(type_id, tuple):
+            n = reader.int()
+            return [rv(type_id[1]) for _ in range(n)]
+        if type_id in (-1, -5):
+            return reader.int()
+        if type_id == -2:
+            return reader.bool()
+        if type_id == -3:
+            return reader.utf()
+        if type_id == -4:
+            return reader.double()
+        if type_id == -6:
+            return reader.uint()
+        sub = reader.int()
+        if sub == -1431655766:
+            return None
+        _, sfields = classes[sub]
+        obj = {"_cid": sub}
+        for n, t in sfields:
+            obj[n] = rv(t)
+        return obj
+
+    values = {}
+    for name, ftype in fields:
+        values[name] = rv(ftype)
+    return cid, fields, values
+
+
+def d2o_append(path, new_objects, classes_hint=None):
+    """Ajoute des objets sérialisés en fin de zone objets et étend l'index.
+    Une clé déjà présente est REMPLACÉE : son entrée d'index pointe vers la nouvelle
+    version (l'ancienne reste dans le fichier, orpheline et inoffensive)."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    index_offset = struct.unpack(">i", data[3:7])[0]
+    r = d2o.Reader(data, index_offset)
+    old_len = r.int()
+    index_end = index_offset + 4 + old_len
+
+    new_bytes = b""
+    entries = {}
+    for key, blob in new_objects:
+        entries[key] = index_offset + len(new_bytes)
+        new_bytes += blob
+
+    old_index = bytearray(data[index_offset + 4:index_end])
+    ajoutes = dict(entries)
+    for pos in range(0, len(old_index), 8):
+        key = struct.unpack(">i", old_index[pos:pos + 4])[0]
+        if key in ajoutes:
+            struct.pack_into(">i", old_index, pos + 4, ajoutes.pop(key))
+
+    out = bytearray()
+    out += b"D2O" + struct.pack(">i", index_offset + len(new_bytes))
+    out += data[7:index_offset]
+    out += new_bytes
+    out += struct.pack(">i", old_len + 8 * len(ajoutes))
+    out += old_index
+    for key, off in ajoutes.items():
+        out += struct.pack(">ii", key, off)
+    out += data[index_end:]
+    write_atomic(path, out)
+
+
+def d2i_append(path, texts):
+    """Ajoute des clés i18n (clé -> texte). Refuse d'écraser une clé existante."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    index_ptr = struct.unpack(">i", data[0:4])[0]
+    r = d2o.Reader(data, index_ptr)
+    index_len = r.int()
+    entries_start = r.o
+    index_end = r.o + index_len
+
+    new_texts = b""
+    new_index = b""
+    for key, value in sorted(texts.items()):
+        pointer = index_ptr + len(new_texts)
+        raw = value.encode("utf-8")
+        new_texts += struct.pack(">H", len(raw)) + raw
+        if any(ord(c) > 127 for c in value):
+            un_ptr = index_ptr + len(new_texts)
+            un = unicodedata.normalize("NFD", value.lower()).encode("ascii", "ignore")
+            new_texts += struct.pack(">H", len(un)) + un
+            new_index += struct.pack(">ib ii", key, 1, pointer, un_ptr)
+        else:
+            new_index += struct.pack(">ib i", key, 0, pointer)
+
+    r2 = d2o.Reader(data, index_end)
+    name_len = r2.int()
+    r2.o += name_len
+    id_len_pos = r2.o
+    id_len = r2.int()
+    id_end = r2.o + id_len
+    new_ids = b"".join(struct.pack(">i", k) for k in sorted(texts))
+
+    out = bytearray()
+    out += struct.pack(">i", index_ptr + len(new_texts))
+    out += data[4:index_ptr]
+    out += new_texts
+    out += struct.pack(">i", index_len + len(new_index))
+    out += data[entries_start:index_end]
+    out += new_index
+    out += data[index_end:id_len_pos]
+    out += struct.pack(">i", id_len + len(new_ids))
+    out += data[id_len_pos + 4:id_end]
+    out += new_ids
+    out += data[id_end:]
+    write_atomic(path, out)
+
+
+def varint(n):
+    out = b""
+    n = int(n)
+    if n < 0:
+        raise SystemExit(f"!! valeur négative ({n}) : le serveur refuse un effet négatif. "
+                         "Mets le signe dans le texte (« -#1 cm ») et une valeur positive.")
+    while True:
+        b = n & 0x7F
+        n >>= 7
+        if n:
+            out += bytes([b | 0x80])
+        else:
+            return out + bytes([b])
+
+
+def effects_blob(effects):
+    """Blob protobuf-net de EffectCollection : liste d'EffectDice {Min, Max}, EffectId.
+    Même forme que les objets vivants de la base (Gelano : 0A11 1202 1001 086F …)."""
+    blob = b""
+    for eff in effects:
+        eid, vmin = eff[0], eff[1]
+        vmax = eff[2] if len(eff) == 3 else 0
+        if int(eid) == 811:             # combats restants : champ Value (5), comme en base pour 9633
+            sub = b"\x28" + varint(vmin)
+        else:
+            sub = b"\x10" + varint(vmin)
+            if vmax:
+                sub += b"\x18" + varint(vmax)
+        body = b"\x12" + varint(len(sub)) + sub + b"\x08" + varint(eid)
+        blob += b"\x0a" + varint(len(body)) + body
+    return blob
+
+
+def sql_str(s):
+    return "'" + str(s).replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+# --- le travail ------------------------------------------------------------------
+
+def main(argv):
+    if len(argv) < 2 or argv[1].startswith("--"):
+        print(__doc__)
+        return 2
+    fiche_path = argv[1]
+    client = "D:/OneAir-Local"
+    if "--client" in argv:
+        client = argv[argv.index("--client") + 1]
+    controle = "--controle" in argv
+    want_sql = "--sql" in argv or "--base" in argv
+    want_base = "--base" in argv
+
+    with open(fiche_path, encoding="utf-8") as fh:
+        fiche = json.load(fh)
+    effets_maison = fiche.get("effets_maison", [])
+    objets = fiche.get("objets", [])
+
+    items_path = os.path.join(client, "data", "common", "Items.d2o")
+    effects_path = os.path.join(client, "data", "common", "Effects.d2o")
+    i18n_path = os.path.join(client, "data", "i18n", "i18n_fr.d2i")
+    for p in (items_path, effects_path, i18n_path):
+        if not os.path.exists(p):
+            raise SystemExit(f"!! introuvable : {p}")
+
+    tr = d2i.load(i18n_path)
+    texts = {}
+    sql = []
+
+    # --- effets maison -> Effects.d2o + effects (SQL)
+    e_data, e_index, e_classes = d2o.load(effects_path)
+    e_cid, e_fields, donor_effect = read_with_cids(e_data, e_index, e_classes, 128)  # PM : gabarit
+    new_effects = []
+    for eff in effets_maison:
+        eid = int(eff["id"])
+        key = cle_texte(tr, texts, I18N_EFFECT_BASE + eid, eff["texte"])
+        malus = eff["texte"].lstrip().startswith("-")     # « -#1 cm » = malus rouge, sinon bonus vert
+        actuel = d2o.read(e_data, e_index, e_classes, eid) if eid in e_index else None
+        if actuel and actuel["descriptionId"] == key and actuel["bonusType"] == (-1 if malus else 1):
+            print(f"    effet {eid} : déjà dans Effects.d2o, sauté.")
+        else:
+            values = dict(donor_effect)
+            values.update({
+                "id": eid, "descriptionId": key, "characteristic": -1,
+                "category": 0, "operator": "-" if malus else "+", "boost": False,
+                "bonusType": -1 if malus else 1,
+                "oppositeId": 0, "effectPriority": int(eff.get("priorite", 7000)),
+                "effectPowerRate": 0.0, "showInSet": True, "useDice": "#1" in eff["texte"],
+                "forceMinMax": "#1" in eff["texte"], "active": True, "showInTooltip": False,
+            })
+            new_effects.append((eid, serialize(e_cid, e_fields, values, e_classes)))
+        sql.append(
+            "INSERT INTO effects (Id, Description, Priority, CharacteristicId, UseDice, "
+            "ForceMinMax, Boost, Active, OppositeId, EffectPowerRate, ElementId) VALUES "
+            f"({eid}, {sql_str(eff['texte'])}, {int(eff.get('priorite', 7000))}, -1, 1, 1, 0, 1, 0, 0, -1) "
+            "ON DUPLICATE KEY UPDATE Description=VALUES(Description), Priority=VALUES(Priority);"
+        )
+
+    # --- objets -> Items.d2o + items (SQL)
+    i_data, i_index, i_classes = d2o.load(items_path)
+    new_items = []
+    for obj in objets:
+        gid = int(obj["id"])
+        if gid > 32767:
+            raise SystemExit(f"!! id {gid} > 32767 : le serveur route les GID en short.")
+        modele = int(obj.get("modele", 2469))
+        cid, fields, values = read_with_cids(i_data, i_index, i_classes, modele)
+        name_key = cle_texte(tr, texts, I18N_ITEM_BASE + 2 * gid, obj["nom"])
+        desc_key = cle_texte(tr, texts, I18N_ITEM_BASE + 2 * gid + 1, obj.get("description", ""))
+        effets = obj.get("effets", [])
+
+        tmpl = None
+        for pe in values.get("possibleEffects", []):
+            if pe and pe.get("_cid") == ITEM_EFFECT_CLASS:
+                tmpl = dict(pe)
+                break
+        if tmpl is None:
+            tmpl = {"_cid": ITEM_EFFECT_CLASS}
+            for n, _t in i_classes[ITEM_EFFECT_CLASS][1]:
+                tmpl[n] = 0
+        tmpl.update({
+            "_cid": ITEM_EFFECT_CLASS, "targetMask": "", "targetId": 0, "effectElement": -1,
+            "effectUid": 0, "dispellable": 1, "triggers": "", "spellId": -1, "duration": 0,
+            "random": 0.0, "delay": 0, "value": 0, "visibleInTooltip": True,
+            "visibleInBuffUi": True, "visibleInFightLog": True, "visibleOnTerrain": True,
+            "forClientOnly": False, "order": 0, "group": 0, "rawZone": "C",
+        })
+        possible = []
+        for eff in effets:
+            e = dict(tmpl)
+            e.update({"effectId": int(eff[0]), "baseEffectId": int(eff[0]),
+                      "diceNum": int(eff[1]), "diceSide": int(eff[2]) if len(eff) == 3 else 0})
+            if int(eff[0]) == 811:      # combats restants : la durée vit dans `value` (cf. Goût de Shigekax 9633)
+                e.update({"diceNum": 0, "diceSide": 0, "value": int(eff[1])})
+            possible.append(e)
+
+        icone = int(obj.get("icone", values["iconId"]))
+        values.update({
+            "id": gid, "nameId": name_key, "descriptionId": desc_key,
+            "typeId": int(obj.get("type", values["typeId"])),
+            "iconId": icone,
+            "level": int(obj.get("niveau", values["level"])),
+            "realWeight": int(obj.get("pods", values["realWeight"])),
+            "price": float(obj.get("prix", values["price"])),
+            "itemSetId": int(obj.get("panoplie", -1)),
+            "possibleEffects": possible,
+            "recipeIds": [], "dropMonsterIds": [], "dropTemporisMonsterIds": [],
+            "recipeSlots": 0, "secretRecipe": False,
+            "usable": bool(obj.get("utilisable", False)),
+            "needUseConfirm": False,
+            "criteria": obj.get("criteres") or "null",
+            "exchangeable": bool(obj.get("echangeable", True)),
+        })
+        for k, v in obj.get("champs", {}).items():   # surcharges libres de champs d2o
+            values[k] = v
+
+        blob_new = serialize(cid, fields, values, i_classes)
+        if gid in i_index and i_data[i_index[gid]:i_index[gid] + len(blob_new)] == blob_new:
+            print(f"    objet {gid} : déjà dans Items.d2o, identique, sauté.")
+        else:
+            if gid in i_index:
+                print(f"    objet {gid} : déjà présent, REMPLACÉ.")
+            new_items.append((gid, blob_new))
+
+        blob = effects_blob(effets)
+        sql.append(
+            "INSERT INTO items (Id, Name, TypeId, Level, RealWeight, Cursed, Usable, Exchangeable, "
+            "Price, Etheral, ItemSetId, Criteria, AppearenceId, DropMonsterIds, RecipeSlots, RecipeIds, "
+            "Effects, CraftXpRatio, IsSaleable, Look) VALUES "
+            f"({gid}, {sql_str(obj['nom'])}, {values['typeId']}, {values['level']}, {values['realWeight']}, "
+            f"'0', '{1 if values['usable'] else 0}', '{1 if values['exchangeable'] else 0}', "
+            f"'{int(values['price'])}', '0', {values['itemSetId']}, {sql_str(values['criteria'])}, 0, '', 0, '', "
+            f"X'{blob.hex()}', -1, '1', {sql_str(obj.get('look') or '')}) "
+            "ON DUPLICATE KEY UPDATE Name=VALUES(Name), TypeId=VALUES(TypeId), Level=VALUES(Level), "
+            "RealWeight=VALUES(RealWeight), Price=VALUES(Price), Effects=VALUES(Effects), "
+            "Usable=VALUES(Usable), Exchangeable=VALUES(Exchangeable), ItemSetId=VALUES(ItemSetId), Criteria=VALUES(Criteria), Look=VALUES(Look);"
+        )
+
+    # --- liens : objets du jeu rattachés à (ou détachés d')une panoplie. Seul itemSetId change :
+    #     l'objet est relu, réécrit à l'identique (contrôlé à l'octet), puis ce champ est posé.
+    deja = {g for g, _ in new_items}
+    for lien in fiche.get("liens", []):
+        gid, sid = int(lien["id"]), int(lien["panoplie"])
+        if gid in deja:
+            continue
+        if gid not in i_index:
+            raise SystemExit(f"!! lien : objet {gid} absent de Items.d2o")
+        cid, fields, values = read_with_cids(i_data, i_index, i_classes, gid)
+        avant = serialize(cid, fields, values, i_classes)
+        if i_data[i_index[gid]:i_index[gid] + len(avant)] != avant:
+            raise SystemExit(f"!! lien : l'objet {gid} ne se réécrit pas à l'identique, on ne le touche pas.")
+        if values["itemSetId"] == sid:
+            print(f"    lien {gid} -> panoplie {sid} : déjà en place.")
+        else:
+            print(f"    lien {gid} : panoplie {values['itemSetId']} -> {sid}")
+            values["itemSetId"] = sid
+            new_items.append((gid, serialize(cid, fields, values, i_classes)))
+        sql.append(f"UPDATE items SET ItemSetId={sid} WHERE Id={gid};")
+
+    # --- panoplies -> ItemSets.d2o + item_sets (SQL)
+    panoplies = fiche.get("panoplies", [])
+    new_sets = []
+    if panoplies:
+        sets_path = os.path.join(client, "data", "common", "ItemSets.d2o")
+        s_data, s_index, s_classes = d2o.load(sets_path)
+        set_cid = next(k for k, v in s_classes.items() if v[0] == "ItemSet")
+        dice_cid = next(k for k, v in s_classes.items() if v[0] == "EffectInstanceDice")
+        _, set_fields = s_classes[set_cid]
+        gabarit = {"_cid": dice_cid}
+        for n, _t in s_classes[dice_cid][1]:
+            gabarit[n] = 0
+        gabarit.update({"targetMask": "", "targetId": 0, "effectElement": -1, "effectUid": 0, "dispellable": 1,
+                        "triggers": "", "spellId": -1, "duration": 0, "random": 0.0, "delay": 0, "value": 0,
+                        "visibleInTooltip": True, "visibleInBuffUi": False, "visibleInFightLog": False,
+                        "visibleOnTerrain": True, "forClientOnly": False, "order": 0, "group": 0, "rawZone": "C"})
+        for pano in panoplies:
+            sid = int(pano["id"])
+            name_key = cle_texte(tr, texts, I18N_SET_BASE + sid, pano["nom"])
+            membres = [int(x) for x in pano["objets"]]
+            # bonus[k] = effets quand k+1 objets portés ; l'entrée 1 objet est toujours vide
+            bonus = pano.get("bonus") or []
+            effets_par_nb = [[None]]
+            for k in range(1, len(membres)):
+                lignes = bonus[k - 1] if k - 1 < len(bonus) else []
+                col = []
+                for eff in lignes:
+                    e = dict(gabarit)
+                    e.update({"effectId": int(eff[0]), "baseEffectId": int(eff[0]), "diceNum": int(eff[1]),
+                              "diceSide": int(eff[2]) if len(eff) == 3 else 0})
+                    col.append(e)
+                effets_par_nb.append(col if col else [None])
+            values = {"id": sid, "items": membres, "nameId": name_key, "bonusIsSecret": False, "effects": effets_par_nb}
+            blob_new = serialize(set_cid, set_fields, values, s_classes)
+            if sid in s_index and s_data[s_index[sid]:s_index[sid] + len(blob_new)] == blob_new:
+                print(f"    panoplie {sid} : déjà dans ItemSets.d2o, identique, sautée.")
+            else:
+                if sid in s_index:
+                    print(f"    panoplie {sid} : déjà présente, REMPLACÉE.")
+                new_sets.append((sid, blob_new))
+            items_blob = b"".join(b"\x08" + varint(m) for m in membres)
+            eff_blob = b""
+            for k in range(len(membres)):
+                lignes = [] if k == 0 else (bonus[k - 1] if k - 1 < len(bonus) else [])
+                col = effects_blob(lignes)
+                eff_blob += b"\x0a" + varint(len(col)) + col
+            sql.append(
+                "INSERT INTO item_sets (Id, Name, Items, Effects) VALUES "
+                f"({sid}, {sql_str(pano['nom'])}, X'{items_blob.hex()}', X'{eff_blob.hex()}') "
+                "ON DUPLICATE KEY UPDATE Name=VALUES(Name), Items=VALUES(Items), Effects=VALUES(Effects);"
+            )
+
+    # --- icônes
+    icones = [(int(o["icone"]), o["icone_png"]) for o in objets if o.get("icone_png")]
+
+    print(f"==> {len(new_items)} objet(s), {len(new_effects)} effet(s) maison, {len(new_sets)} panoplie(s), "
+          f"{len(texts)} texte(s), {len(icones)} icône(s) à poser dans {client}")
+    if controle:
+        print("\n".join(sql))
+        print("    (--controle : rien n'a été écrit)")
+        return 0
+
+    if new_items:
+        backup(items_path)
+        d2o_append(items_path, new_items)
+        d2, i2, c2 = d2o.load(items_path)
+        for gid, _ in new_items:
+            o = d2o.read(d2, i2, c2, gid)
+            assert o["id"] == gid, gid
+        print(f"    Items.d2o : {len(new_items)} ajouté(s), relecture OK.")
+    if new_effects:
+        backup(effects_path)
+        d2o_append(effects_path, new_effects)
+        d2, i2, c2 = d2o.load(effects_path)
+        for eid, _ in new_effects:
+            assert d2o.read(d2, i2, c2, eid)["id"] == eid, eid
+        print("    (effet nouveau ou modifié : redémarrage du World nécessaire)")
+        print(f"    Effects.d2o : {len(new_effects)} ajouté(s), relecture OK.")
+    if new_sets:
+        backup(sets_path)
+        d2o_append(sets_path, new_sets)
+        d2, i2, c2 = d2o.load(sets_path)
+        for sid, _ in new_sets:
+            assert d2o.read(d2, i2, c2, sid)["id"] == sid, sid
+        print(f"    ItemSets.d2o : {len(new_sets)} panoplie(s), relecture OK (redémarrage du World nécessaire).")
+    if texts:
+        backup(i18n_path)
+        d2i_append(i18n_path, texts)
+        tr2 = d2i.load(i18n_path)
+        for k, v in texts.items():
+            assert tr2(k) == v, k
+        print(f"    i18n_fr.d2i : {len(texts)} texte(s) ajouté(s), relecture OK.")
+    if icones:
+        # Deux fichiers par icône, comme les objets vanilla : <id>.png 60x60 (inventaire,
+        # bitmap*.d2p) et <id>.swf 256x256 (aperçu de l'infobulle, vector*.d2p).
+        import importlib.util
+        from PIL import Image
+        spec = importlib.util.spec_from_file_location(
+            "mvs", os.path.join(CLIENT_LIB, "art-dofus", "make-vector-swf.py"))
+        mvs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mvs)
+        tmp = tempfile.mkdtemp(prefix="icones-")
+        for icon_id, png in icones:
+            src = png if os.path.isabs(png) else os.path.join(os.path.dirname(os.path.abspath(fiche_path)), png)
+            img = Image.open(src).convert("RGBA")
+            w, h = img.size
+            c = min(w, h)
+            img = img.crop(((w - c) // 2, (h - c) // 2, (w - c) // 2 + c, (h - c) // 2 + c))
+            img.resize((60, 60), Image.LANCZOS).save(os.path.join(tmp, f"{icon_id}.png"), "PNG", optimize=True)
+            big = os.path.join(tmp, f"{icon_id}-256.png")
+            img.resize((256, 256), Image.LANCZOS).save(big, "PNG", optimize=True)
+            with open(big, "rb") as fh:
+                swf = mvs.build_swf(fh.read())
+            os.remove(big)
+            with open(os.path.join(tmp, f"{icon_id}.swf"), "wb") as fh:
+                fh.write(swf)
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        rc = subprocess.call([sys.executable, os.path.join(CLIENT_LIB, "patch-item-icons.py"),
+                              client, tmp, "--add"], env=env)
+        print(f"    icônes : png 60x60 + swf 256x256 posés par patch-item-icons.py --add, code {rc} (jeu fermé obligatoire).")
+
+    if want_sql:
+        sql_path = os.path.splitext(fiche_path)[0] + ".sql"
+        with open(sql_path, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(sql) + "\n")
+        print(f"    SQL écrit : {sql_path}")
+        if want_base:
+            with open(sql_path, "rb") as fh:
+                rc = subprocess.run(
+                    ["docker", "exec", "-i", "giny-mysql", "sh", "-c",
+                     'mysql --default-character-set=utf8mb4 -uroot -p"$MYSQL_ROOT_PASSWORD" -D giny_world'],
+                    stdin=fh, capture_output=True)
+            err = rc.stderr.decode(errors="replace").replace(
+                "mysql: [Warning] Using a password on the command line interface can be insecure.\n", "")
+            print(f"    base locale : code {rc.returncode} {err.strip()}")
+            if rc.returncode == 0:
+                print("    -> en jeu : `.items` recharge les objets (l'effet maison demande un reboot du World).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

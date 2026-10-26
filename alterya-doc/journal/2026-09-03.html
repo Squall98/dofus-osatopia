@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal — 3 septembre 2026 — Quatre donjons qui bouclaient, et deux vrais bugs de craft</title>
+<style>
+  :root{ --gold:#d9a441; --ink:#eaf2f9; --muted:#9fb2c4; --bg:#0b1220; --panel:#111c2e; --border:#1e2c3e; --ok:#4ec98a; --warn:#e2b24a; --red:#e2795a; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,sans-serif;line-height:1.6;padding:40px 20px}
+  main{max-width:860px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .date{color:var(--muted);font-size:14px;margin-bottom:24px}
+  h2{font-size:18px;margin:30px 0 10px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  h3{font-size:15px;margin:22px 0 6px;color:var(--gold)}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .panel.red{border-color:#5a2e28;background:#1c1310}
+  .panel.ok{border-color:#26543f;background:#0e1a15}
+  .panel.warn{border-color:#5a4a28;background:#1c1810}
+  ul{margin:8px 0 8px 4px;padding-left:20px} li{margin:5px 0}
+  code{background:#0a121e;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+  th{background:#0e1826;color:var(--muted);font-weight:600}
+  td.num{text-align:right}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .red{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Quatre donjons qui bouclaient, et deux vrais bugs de craft</h1>
+  <div class="date">Journal du 3 septembre 2026 · serveur Alteria (Dofus 2.69)</div>
+
+  <div class="panel ok">
+    <strong class="ok">Fait dans la journée :</strong>
+    <p>Quatre donjons de plus dont le <strong>boss n'était pas la dernière salle</strong> corrigés et
+    <strong>déployés en production</strong> (Bworks, Dramak, Baleine, Kankreblath), dans la foulée de
+    l'Antre du Dragon Cochon. Sauvegarde avant, <span class="ok">0 exception</span>, progressions
+    coincées nettoyées, post clôturé, annonce postée. Puis une longue enquête sur le <strong>craft de
+    Bestiologue</strong> : le « je ne vois pas de recettes » était un faux bug (mauvais atelier, comptes
+    de test), mais tester a fait sortir <strong>deux vrais bugs de la grille de craft</strong>, communs à
+    <strong>tous les métiers</strong>, corrigés et déployés en production.</p>
+  </div>
+
+  <h2>Les quatre derniers donjons à boss mal placé</h2>
+  <p>Même défaut que le Dragon Cochon : le boss trônait en 5<sup>e</sup> salle, suivi de salles annexes
+  (cachots, coulisses, garde-manger) que l'enchaînement linéaire imposait <em>après</em> lui — le donjon
+  continuait au lieu de laisser sortir.</p>
+
+  <table>
+    <tr><th>Donjon</th><th>Boss final</th><th>Salles écartées du chemin</th></tr>
+    <tr><td>Donjon des Bworks</td><td>Bworkette</td><td>Cachot, Cachot de Kreuvète</td></tr>
+    <tr><td>Théâtre de Dramak</td><td>Maître des Pantins</td><td>Coulisses 1-2</td></tr>
+    <tr><td>Ventre de la Baleine</td><td>Protozorreur</td><td>Salle annexe</td></tr>
+    <tr><td>Cache de Kankreblath</td><td>Kankreblath</td><td>Salle annexe, Garde-manger</td></tr>
+  </table>
+
+  <p>Vérifié avant de toucher : <strong>Kreuvète n'est pas un boss</strong> (le « Cachot de Kreuvète »
+  est un cul-de-sac, pas un boss alternatif), et <strong>aucune salle annexe ne porte de PNJ de choix</strong>
+  (pas de Bibiblop) — ce ne sont donc pas des donjons à embranchement. Piège Kankreblath : sa sortie
+  déclarée pointait le « Grenier de Kerubim », une carte sans rapport — redirigé vers l'entrée du donjon.</p>
+
+  <p>Chaque boss renvoie désormais à l'entrée de son donjon (une entrée par <code>NextRoomOverride</code>),
+  la purge de progression se déclenche à la victoire. Déployé par greffe unique sur
+  <code>OneAirDungeonFixes.cs</code>, sauvegarde de base avant, 7 progressions coincées effacées,
+  annonce dans <code>#annonces-bêta</code>.</p>
+
+  <h2>Le craft de Bestiologue : deux fausses pistes, puis deux vrais bugs</h2>
+
+  <h3>Le premier symptôme était déjà corrigé</h3>
+  <p>Le post de zeekerzi (« la Recette Mutagène ne se met pas dans les cases / ne donne rien ») décrivait
+  un vrai bug — mais <strong>déjà réglé le 2 septembre</strong>. En base, les 5 mutagènes réclamaient
+  comme 3<sup>e</sup> ingrédient les <strong>Sacs de Croquettes d'Osatopia 1</strong> (26989-26993),
+  inobtenables, quand le client 2.69 demande les <strong>croquettes d'Osatopia 2</strong>. Le
+  réalignement en mémoire aligne serveur sur client. Confirmé actif <span class="ok">sur le local
+  <em>et</em> la prod</span>.</p>
+
+  <h3>Puis « je ne vois aucune recette » — la longue fausse piste</h3>
+  <p>Persos de test à niveau 1, filtre « 1 à 1 », puis niveau 71 filtre « 1 à 10 » : liste vide. J'ai
+  tout passé au crible et <strong>tout était bon</strong> :</p>
+  <ul>
+    <li>Données serveur : 34 recettes 402 + 113 recettes 403 (dont 17 de niveau 1).</li>
+    <li>Données client (build <em>et</em> prod) : compétence 402 dans <code>Skills.d2o</code>
+      (<code>clientDisplay</code>, niveau min 1), 29 recettes dans <code>Recipes.d2o</code>, job 78 présent.</li>
+    <li>Métier : les 22 jobs sont accordés d'office à la création — le perso <em>a</em> bien le job 78
+      (vérifié en décodant le blob protobuf en base).</li>
+    <li>Serveur : les compétences 402/403 sont annoncées dans la <code>JobDescription</code>
+      (log de boot en prod).</li>
+    <li>Comparé au 28 août (sauvegarde des sources) : aucun changement serveur n'affecte l'affichage
+      du job 78.</li>
+  </ul>
+
+  <div class="panel ok">
+    <p><strong>Le verdict est venu du terrain :</strong> un pote de Nykaro, lui, <strong>voit les
+    recettes</strong> (Croquette niv 1, Mutagène niv 10, Hormone niv 15) sur le même serveur. Le client
+    porte une méthode <code>isRecipeKnown</code> : l'atelier filtre par les recettes <strong>« connues »</strong>
+    du personnage. Un joueur qui monte le métier en jouant les apprend ; les comptes de test montés à
+    l'XP admin ont le job mais aucune recette apprise → liste vide, même à niveau 71.</p>
+    <p><strong>Donc pas de bug d'affichage pour les vrais joueurs</strong> — la preuve vivante étant le
+    pote qui les utilise. Ce sont les comptes de test qui étaient l'anomalie.</p>
+  </div>
+
+  <h2>Mais tester a fait sortir deux vrais bugs de la grille de craft</h2>
+  <p>En fabriquant pour de vrai, un défaut est apparu, cette fois bien réel — et commun à
+  <strong>tous les métiers</strong>, pas au seul Bestiologue.</p>
+
+  <h3>1 · La grille ne se vidait pas après une fabrication</h3>
+  <p>Dans la classe de base <code>ItemCollection.Clear()</code>, la liste des objets retirés était lue
+  <em>après</em> avoir vidé le dictionnaire : <code>m_items.Values</code> est une vue paresseuse, donc
+  l'énumération tombait sur une liste vide et le client n'était <strong>jamais prévenu</strong> d'enlever
+  les ingrédients. Une ligne — matérialiser avec <code>.ToList()</code> avant de vider — et les fantômes
+  disparaissent.</p>
+
+  <h3>2 · Cliquer une autre recette empilait les ingrédients</h3>
+  <p><code>CraftExchange.SetRecipe()</code> posait les ingrédients de la nouvelle recette
+  <strong>sans réinitialiser la grille</strong> : après un craft de Croquette, cliquer sur Mutagène
+  affichait blé + goujon du craft précédent <em>plus</em> cendres + croquette. Ajout d'un
+  <code>Items.Clear()</code> en tête : cliquer une recette repart d'une grille propre.</p>
+
+  <div class="panel ok">
+    <p>Les deux corrigés, <strong>déployés en production</strong> (2 greffes, 2 reboots, sauvegardes
+    avant, <span class="ok">0 exception</span>), <strong>prouvés en jeu</strong> par Nykaro — « plus de
+    fantômes, nickel ». Une revue de fond du chemin de craft (fermeture d'atelier, craft partiel, drag
+    manuel) confirme qu'il ne reste <strong>aucun autre bug de désync</strong> — trois garde-fous
+    défensifs mineurs notés pour plus tard.</p>
+  </div>
+
+  <h2>La leçon du jour</h2>
+  <p>Le « livre vide » du Bestiologue était bien un faux bug — la règle n° 3 vaut pour l'instrument
+  humain : <em>quand la liste est vide, soupçonner le compte de test avant le serveur</em>, et un seul
+  écran d'un joueur normal a tranché ce que des dizaines de vérifications ne parvenaient pas à clore.
+  Mais la même règle a un revers : <strong>jusqu'à ce qu'on fabrique pour de vrai, on ne voyait pas les
+  deux vrais bugs.</strong> La preuve en jeu ne dit pas seulement « c'est bon » — elle fait aussi sortir
+  ce que l'analyse ne montre pas.</p>
+
+  <p class="date">Fin de journée — serveur local arrêté, production en ligne.</p>
+</main>
+</body>
+</html>

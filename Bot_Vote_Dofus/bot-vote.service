@@ -1,0 +1,32 @@
+[Unit]
+Description=Bot de surveillance des votes serveur-prive.net (Dofus)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ebonhold
+WorkingDirectory=/home/ebonhold/bot_vote
+ExecStart=/home/ebonhold/bot_vote/venv/bin/python /home/ebonhold/bot_vote/bot_vote.py
+Environment=PYTHONUNBUFFERED=1
+
+# La VM tourne en UTC. On force l'heure francaise pour CE service uniquement,
+# afin que les logs et l'heure du recap quotidien correspondent a ton heure
+# locale. Les autres services de la machine ne sont pas affectes.
+Environment=TZ=Europe/Paris
+
+# Redemarre en cas de crash, mais PAS sur le code 2 (session expiree /
+# Cloudflare) : le bot doit rester en pause en attendant les nouveaux cookies.
+Restart=on-failure
+RestartSec=60
+RestartPreventExitStatus=2
+
+# Garde-fous memoire : la VM n'a que 2 Go et Chromium est gourmand.
+MemoryMax=1200M
+TimeoutStopSec=30
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

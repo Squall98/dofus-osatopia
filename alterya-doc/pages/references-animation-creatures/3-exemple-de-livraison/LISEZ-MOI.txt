@@ -1,0 +1,24 @@
+EXEMPLE DE LIVRAISON — le Wabbit officiel, découpé comme on te demande de livrer
+===============================================================================
+
+Ici, une créature COMPLÈTE telle qu'on aimerait la recevoir : 85 fichiers PNG à fond
+transparent, tous sur le même canevas (220 × 212 px ici, chez toi plutôt 512 × 512),
+la créature centrée, les pieds posés au même endroit sur chaque image.
+
+Le nommage : <créature>_<animation>_<direction>_<numéro>.png
+
+    wabbit_immobile_0.png            la pose immobile, direction 0 (profil)
+    wabbit_marche_0_01.png … _08.png  la marche, direction 0, images 1 à 8
+    wabbit_course_0_01.png … _08.png  la course, direction 0, images 1 à 8
+
+Directions : 0 = Est (profil droite), 1 = Sud-Est (3/4 avant), 2 = Sud (face),
+             5 = Nord-Ouest (3/4 arrière), 6 = Nord (dos). Les autres sont faites en miroir.
+
+Pour l'ÉTAPE 1, on n'a besoin que de 9 fichiers : wabbit_immobile_0.png + wabbit_marche_0_01 à _08.
+(Remplace « wabbit » par le nom de ta créature.)
+
+L'autre format accepté : une planche par animation, comme wabbit_planche_marche.png
+(une ligne par direction dans l'ordre 0, 1, 2, 5, 6 ; une colonne par image ; cases de même taille,
+fond transparent). wabbit_planche_immobile.png = les 5 poses immobiles côte à côte.
+
+Pas d'ombre au sol : le jeu l'ajoute lui-même (voir 1-animations-du-jeu/ombre-ajoutee-par-le-jeu.png).

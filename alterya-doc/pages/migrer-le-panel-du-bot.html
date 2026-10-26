@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migrer le panel du bot</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--txt:#1d1b26;--mut:#6b6880;--line:#e3e0ee;--acc:#7c4ddb;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--code:#efedf6}
+@media (prefers-color-scheme:dark){:root{--bg:#14121b;--card:#1e1b28;--txt:#ece9f5;--mut:#9d98b3;--line:#302c3e;--acc:#a78bfa;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--code:#2a2638}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 system-ui,Segoe UI,sans-serif}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{margin:0 0 4px;font-size:27px}h2{margin:30px 0 8px;font-size:20px;border-bottom:2px solid var(--acc);padding-bottom:4px}
+h3{margin:18px 0 6px;font-size:16px}
+.sub{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.card.warn{border-left:4px solid var(--warn)}
+.card.ok{border-left:4px solid var(--ok)}
+.card.bad{border-left:4px solid var(--bad)}
+pre{background:var(--code);border-radius:8px;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;margin:8px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code)}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:3px 0}
+.etape{font-weight:700;color:var(--acc)}
+</style>
+</head>
+<body><main>
+
+<h1>Migrer le panel du bot Discord vers le nouveau site</h1>
+<div class="sub">Note pour Anubis · 19 septembre 2026 · le panel est aujourd'hui servi par <code>alterya.online</code>, il doit l'être par le nouveau site.</div>
+
+<div class="card">
+  <h3>En une phrase</h3>
+  <p>Le bot Discord sert lui-même une page d'administration sur son port <b>8080</b>, sous le chemin <b><code>/admin/bot</code></b>. Il n'a <b>pas de mot de passe propre</b> : à chaque requête, il présente le cookie du visiteur à une adresse du site et n'ouvre la page que si le site répond « c'est un admin ». Migrer le panel, c'est donc <b>deux choses</b> : router <code>/admin/bot*</code> vers le conteneur du bot, et lui donner l'adresse de vérification de session du nouveau site.</p>
+</div>
+
+<h2>Ce qui existe aujourd'hui</h2>
+<table>
+  <tr><th>Élément</th><th>Valeur actuelle</th></tr>
+  <tr><td>Conteneur</td><td><code>alteria-bot</code> — Python 3.12, image construite sur place, 913 Mo</td></tr>
+  <tr><td>Dossier</td><td><code>/opt/alteria-bot</code> sur l'ancienne machine (IP-DU-SERVEUR)</td></tr>
+  <tr><td>Port interne</td><td><b>8080</b>, jamais publié sur l'hôte</td></tr>
+  <tr><td>Chemin public</td><td><code>/admin/bot</code> et <code>/admin/bot/api/*</code></td></tr>
+  <tr><td>Vérification de session</td><td><code>PANEL_WHOAMI_URL</code> = <code>http://web:3000/api/admin/whoami</code></td></tr>
+  <tr><td>Données</td><td><code>/opt/alteria-bot/data</code> — 552 Ko : <code>alteria.db</code>, <code>panel.json</code>, <code>bot.log</code></td></tr>
+  <tr><td>Réseau</td><td>rattaché au réseau du site pour joindre le service web</td></tr>
+</table>
+
+<div class="card warn">
+  <h3>Le point à comprendre : le cookie</h3>
+  <p>Le panel est ouvert par le <b>cookie de session du panel admin du site</b>. Un cookie ne part que vers le domaine qui l'a posé : le panel du bot doit donc être servi <b>sous le même domaine</b> que le panel admin. Si le panel admin est sur <code>play-alterya.com/admin</code>, le panel du bot doit être sur <code>play-alterya.com/admin/bot</code> — pas sur un autre domaine ni un sous-domaine séparé.</p>
+</div>
+
+<h2>Ce qu'il y a à faire</h2>
+
+<div class="card">
+  <h3><span class="etape">1.</span> Déplacer le dossier du bot</h3>
+  <p>Copier <code>/opt/alteria-bot</code> vers la nouvelle machine, en gardant <b>tout le dossier <code>data/</code></b>.</p>
+  <pre>rsync -a /opt/alteria-bot/ nouvelle-machine:/opt/alteria-bot/</pre>
+  <p><b>Le dossier <code>data/</code> n'est pas remplaçable</b> : il contient les niveaux et l'XP des membres, les avertissements, les tickets et leurs transcriptions, le registre des sanctions, le journal des événements Discord, le comptage des messages, et les réglages faits depuis le panel. Il n'y a pas de sauvegarde ailleurs.</p>
+  <p>Le fichier <code>.env</code> contient le jeton du bot : il se copie tel quel, mais il ne doit être ni versionné ni partagé.</p>
+</div>
+
+<div class="card">
+  <h3><span class="etape">2.</span> Adapter les réglages</h3>
+  <p>Dans <code>docker-compose.yml</code>, le bloc du service, aujourd'hui :</p>
+  <pre>services:
+  alteria-bot:
+    build: .
+    container_name: alteria-bot
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+    environment:
+      PANEL_PORT: "8080"
+      PANEL_WHOAMI_URL: http://web:3000/api/admin/whoami
+    networks: [default, giny-net]
+
+networks:
+  giny-net:
+    external: true
+    name: dofus-giny_giny-net</pre>
+  <p><b>À changer</b> : <code>PANEL_WHOAMI_URL</code> doit pointer vers l'adresse du nouveau site qui dit si la session est admin, joignable depuis le conteneur (nom de service interne de préférence, pas l'adresse publique). Et <code>networks</code> doit référencer le réseau Docker du nouveau site, pour que le bot et le reverse-proxy se voient.</p>
+  <p>Dans <code>.env</code>, trois valeurs pointent encore vers l'ancienne installation :</p>
+  <pre>GAME_HOST=IP-DU-SERVEUR          → l'hôte du serveur de jeu
+GAME_AUTH_PORT=15555             → port d'authentification
+GAME_WORLD_PORT=15556            → port du monde
+GAME_STATUS_API=https://alterya.online/api/public/status   → l'API publique du nouveau site</pre>
+  <p>Elles servent au salon <b>statut du serveur</b> : mal réglées, le bot annoncera le serveur hors ligne.</p>
+</div>
+
+<div class="card">
+  <h3><span class="etape">3.</span> Router <code>/admin/bot*</code> vers le bot</h3>
+  <p>Avec Caddy, aujourd'hui :</p>
+  <pre>handle /admin/bot* {
+    reverse_proxy alteria-bot:8080
+}</pre>
+  <p>Avec nginx, l'équivalent :</p>
+  <pre>location /admin/bot {
+    proxy_pass http://alteria-bot:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    # le cookie de session doit être transmis tel quel
+}</pre>
+  <div class="card bad" style="margin:10px 0 0">
+    <b>Attention à l'ordre des règles.</b> Ce bloc doit passer <b>avant</b> la règle générale qui envoie <code>/admin</code> et <code>/admin/*</code> au site. Sinon le site répondra « page inconnue » à la place du bot. Avec Caddy, la règle de chemin passe avant la règle nommée ; avec nginx, un <code>location /admin/bot</code> l'emporte sur <code>location /admin</code> par la règle du préfixe le plus long.
+  </div>
+</div>
+
+<div class="card">
+  <h3><span class="etape">4.</span> Vérifier l'adresse de session</h3>
+  <p>Le bot appelle l'adresse en GET, en transmettant le cookie du visiteur, et attend une réponse JSON de cette forme :</p>
+  <pre>{"admin": true, "username": "Nykaro"}     → la page s'ouvre
+{"admin": false}                          → refusé</pre>
+  <p>Toute réponse différente de 200, ou sans <code>"admin": true</code>, est traitée comme un refus : l'API renvoie 401 et la page redirige vers <code>/admin/connexion</code>.</p>
+  <p>Si le nouveau site n'a pas d'adresse équivalente, deux possibilités :</p>
+  <ul>
+    <li><b>en ajouter une</b> : quelques lignes, elle lit la session et répond ce JSON ;</li>
+    <li><b>ou me le dire</b> : je peux faire fonctionner le panel avec son propre mot de passe, indépendant du site. C'est moins pratique, mais ça ne dépend plus de rien.</li>
+  </ul>
+  <p>La redirection <code>/admin/connexion</code> est configurable dans le code du bot si la page de connexion du nouveau site a une autre adresse.</p>
+</div>
+
+<div class="card">
+  <h3><span class="etape">5.</span> Démarrer et vérifier</h3>
+  <pre>cd /opt/alteria-bot
+docker compose up -d --build
+docker logs alteria-bot --tail 30      # doit afficher « Panel web à l'écoute sur :8080 »</pre>
+  <p>Puis, depuis l'extérieur :</p>
+  <pre># sans être connecté : 401 attendu
+curl -s -o /dev/null -w "%{http_code}\n" https://NOUVEAU-SITE/admin/bot/api/status
+# la page : 303 vers la page de connexion
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://NOUVEAU-SITE/admin/bot/</pre>
+  <p>Enfin, connecté au panel admin, ouvrir <code>https://NOUVEAU-SITE/admin/bot/</code> : le tableau de bord doit s'afficher avec l'état du bot.</p>
+</div>
+
+<h2>Points de vigilance</h2>
+<div class="card">
+  <ul>
+    <li><b>Un seul bot à la fois.</b> Deux conteneurs avec le même jeton se disputent la connexion Discord : les commandes répondent deux fois ou plus du tout. Arrêter l'ancien <b>avant</b> de démarrer le nouveau.</li>
+    <li><b>Le dossier <code>data/</code> ne se recrée pas.</b> Le copier à l'arrêt du bot, pour éviter une base écrite pendant la copie.</li>
+    <li><b>Le port 8080 ne doit pas être publié</b> sur l'hôte : le bot ne vérifie que la session du site, donc un accès direct au port contournerait la porte d'entrée si l'adresse de session n'était pas joignable.</li>
+    <li><b>Le lien dans le menu du panel admin</b> pointe vers <code>/admin/bot/</code>. Il est déjà dans le gabarit du site ; à reporter si le nouveau site a son propre menu.</li>
+    <li><b>Le bot fonctionne sans le site</b> : Discord d'un côté, panel de l'autre. Si l'adresse de session est injoignable, seul le panel est bloqué, le bot continue.</li>
+  </ul>
+</div>
+
+<h2>Si quelque chose bloque</h2>
+<div class="card">
+  <table>
+    <tr><th>Symptôme</th><th>Cause probable</th></tr>
+    <tr><td>Page 404 ou page du site à la place du panel</td><td>La règle <code>/admin/bot*</code> passe après la règle générale <code>/admin</code>.</td></tr>
+    <tr><td>Redirection en boucle vers la connexion</td><td>Le cookie ne parvient pas au bot : domaine différent, ou en-têtes non transmis par le proxy.</td></tr>
+    <tr><td>« session admin requise » alors qu'on est connecté</td><td><code>PANEL_WHOAMI_URL</code> injoignable depuis le conteneur, ou réponse sans <code>"admin": true</code>.</td></tr>
+    <tr><td>502 depuis le proxy</td><td>Le bot et le proxy ne sont pas sur le même réseau Docker.</td></tr>
+    <tr><td>Salon « statut du serveur » qui annonce hors ligne</td><td><code>GAME_HOST</code> et les ports pointent encore vers l'ancienne machine.</td></tr>
+  </table>
+  <p>Les journaux du bot répondent à presque tout : <code>docker logs alteria-bot --tail 50</code>. Le panel lui-même les affiche dans son onglet Journaux.</p>
+</div>
+
+</main></body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal — 20 août 2026 — Nouveau front construit, déployé, puis remis en arrière</title>
+<style>
+  :root{ --gold:#d9a441; --ink:#eaf2f9; --muted:#9fb2c4; --bg:#0b1220; --panel:#111c2e; --border:#1e2c3e; --ok:#4ec98a; --warn:#e2b24a; --red:#e2795a; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,sans-serif;line-height:1.6;padding:40px 20px}
+  main{max-width:860px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .date{color:var(--muted);font-size:14px;margin-bottom:24px}
+  h2{font-size:18px;margin:30px 0 10px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .panel.red{border-color:#5a2e28;background:#1c1310}
+  ul{margin:8px 0 8px 4px;padding-left:20px} li{margin:5px 0}
+  code{background:#0a121e;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:13px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .red{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Nouveau front : construit, déployé, puis remis en arrière</h1>
+  <div class="date">Journal du 20 août 2026 · serveur Altérya (Dofus 2.69)</div>
+
+  <div class="panel red">
+    <strong class="red">Décision finale de la journée : retour à l'ancien site.</strong>
+    <p>Après avoir reconstruit et déployé un nouveau front, Nykaro a demandé de <strong>remettre le site
+    d'origine</strong> et de <strong>supprimer le nouveau</strong>. C'est fait : <code>alterya.online</code>
+    ressert son site d'origine (bundles <code>index-BczEzbdy.js</code>…), et le projet neuf a été supprimé.</p>
+  </div>
+
+  <h2>Ce qui a été fait dans la journée</h2>
+  <ul>
+    <li>Confirmé le vrai domaine : <strong>alterya.online</strong> (avec un <em>y</em>).</li>
+    <li>Compris que le site en ligne est un <strong>front React compilé</strong> (Osatopia) <strong>sans code source</strong>
+    disponible (ni VPS, ni GitHub, ni Gueks) → tout fix propre est bloqué.</li>
+    <li>Identifié un vrai bug sur le site : <strong>couleurs de Kroma fausses</strong> (teinte au hasard,
+    Flambourou rose au lieu de bleu). Rapport pour Gueks : <code>alterya-doc/gueks/SITE-COULEURS-KROMA-MOBEDEX.md</code>.</li>
+    <li>Diagnostic mots de passe : compte <em>web</em> = <strong>bcrypt</strong> (bon) ; compte <em>jeu</em> = clair
+    (contrainte Giny).</li>
+    <li>Reconstruit un front complet (Vite/React) branché sur le backend Go existant, puis <strong>déployé</strong>
+    en prod (serveur Go adapté pour le routage SPA).</li>
+    <li>Puis, à la demande de Nykaro : <strong class="red">rollback complet</strong> vers l'ancien site + suppression
+    du projet neuf et de toutes les traces de déploiement (VPS et local).</li>
+  </ul>
+
+  <h2>Enseignement pour la suite</h2>
+  <div class="panel">
+    <p>Le rebuild complet du front <strong>fonctionne techniquement</strong> (déploiement + retour arrière testés
+    et propres), mais ce n'est pas la voie retenue pour l'instant. Si on veut modifier le site à l'avenir, deux
+    options restent ouvertes :</p>
+    <ul>
+      <li><strong>Récupérer la source React d'origine</strong> auprès de Gueks (si elle existe) → modifications propres.</li>
+      <li>Sinon, corriger au cas par cas dans les fichiers compilés (fragile), ou reconsidérer un rebuild plus tard.</li>
+    </ul>
+    <p>Le bug de couleurs Kroma sur le site d'origine <strong>reste ouvert</strong> — les vraies images
+    <code>/modsters/&lt;id&gt;-kroma.png</code> existent, mais le front ne les utilise pas.</p>
+  </div>
+
+  <h2>État en fin de journée</h2>
+  <ul>
+    <li><span class="ok">✅</span> <code>alterya.online</code> : <strong>site d'origine</strong>, intact, en ligne.</li>
+    <li><span class="ok">✅</span> Jeu : jamais touché.</li>
+    <li><span class="ok">✅</span> Aucune trace du projet neuf (supprimé, VPS nettoyé).</li>
+  </ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette — Panneau d'administration en jeu</title>
+<style>
+  :root{
+    --fond:#0B1622; --fond2:#122334; --carte:#16293b; --trait:#24425c;
+    --texte:#e8eef4; --sourdine:#93a8bd; --or:#E7B24A; --vert:#00BB7F; --rouge:#FB5560;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;background:var(--fond);color:var(--texte);
+       font:15px/1.55 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+  header{max-width:1000px;margin:0 auto 22px}
+  h1{margin:0 0 6px;font-size:24px;color:var(--or)}
+  .sous{color:var(--sourdine);font-size:14px}
+  main{max-width:1000px;margin:0 auto}
+  .barre{position:sticky;top:0;z-index:5;background:var(--fond);padding:12px 0;
+         border-bottom:1px solid var(--trait);margin-bottom:18px;
+         display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .compteur{font-size:14px;color:var(--sourdine)}
+  .compteur b{color:var(--texte)}
+  button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--trait);
+         background:var(--carte);color:var(--texte);padding:8px 14px}
+  button:hover{border-color:var(--or)}
+  button.primaire{background:var(--vert);border-color:var(--vert);color:#04231a;font-weight:600}
+  h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--or);
+     margin:26px 0 10px;border-bottom:1px solid var(--trait);padding-bottom:6px}
+  .item{background:var(--fond2);border:1px solid var(--trait);border-radius:11px;
+        padding:12px 14px;margin-bottom:10px}
+  .titre{font-weight:600}
+  .aide{color:var(--sourdine);font-size:13px;margin-top:3px}
+  .actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center}
+  .choix{padding:6px 13px;font-size:14px}
+  .choix.ok.actif{background:var(--vert);border-color:var(--vert);color:#04231a;font-weight:600}
+  .choix.ko.actif{background:var(--rouge);border-color:var(--rouge);color:#2a0206;font-weight:600}
+  .choix.na.actif{background:#41546a;border-color:#41546a;color:#fff}
+  input.note{flex:1;min-width:220px;padding:7px 11px;border-radius:9px;
+             border:1px solid var(--trait);background:var(--fond);color:var(--texte);font:inherit}
+  #sortie{width:100%;height:320px;margin-top:14px;padding:12px;border-radius:11px;
+          border:1px solid var(--trait);background:#08111b;color:var(--texte);
+          font:13px/1.5 Consolas,monospace;display:none}
+  footer{max-width:1000px;margin:30px auto 0;color:var(--sourdine);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Panneau d'administration en jeu</h1>
+  <div class="sous">Client local, SWF du 31 août rapatrié de la VM + greffe du panneau.
+  Coche au fur et à mesure, puis clique <b>Exporter</b> et colle-moi le résultat.</div>
+</header>
+
+<main>
+  <div class="barre">
+    <button class="primaire" id="btn-export">Exporter le résultat</button>
+    <button id="btn-copier">Copier</button>
+    <button id="btn-vider">Tout effacer</button>
+    <span class="compteur" id="compteur"></span>
+  </div>
+  <div id="liste"></div>
+  <textarea id="sortie" readonly></textarea>
+</main>
+
+<footer>Les réponses sont gardées dans ce navigateur : tu peux fermer la page et revenir.</footer>
+
+<script>
+var SECTIONS = [
+  ["Ce qui pourrait avoir cassé (le plus important)", [
+    ["Déplacer une fenêtre par son bandeau", "J'ai réparé trois boucles qui gèrent la souris sur les fenêtres. C'est le vrai risque."],
+    ["Deux fenêtres ouvertes : cliquer sur celle du dessous la ramène devant", ""],
+    ["Molette dans une liste qui défile (Mes Altérés, Reliques)", ""],
+    ["Déplacer le dock, puis cliquer dans le vide", "Le jeu doit répondre normalement, aucun ralentissement."],
+    ["Emblèmes des Reliques : les badges obtenus gardent leur couleur", "Le compilateur en avait fait des constantes ; j'ai remis la condition."]
+  ]],
+  ["Accès au panneau", [
+    ["L'app Administration apparaît dans le dock", "Elle ne doit apparaître QUE pour un compte staff."],
+    ["Le bandeau n'affiche plus Osatons / Tempotons sur ce panneau", "Ils chevauchaient le mot ALTÉRYA."],
+    ["Les cinq onglets sont là : MOI, CARTE, JOUEURS, OBJETS, ANNONCE", ""]
+  ]],
+  ["Onglet MOI", [
+    ["Me soigner", ""],
+    ["Gagner le combat", "À tester en combat : l'équipe adverse meurt, butin et XP normaux."],
+    ["Annuler le combat", "À tester en combat : le combat s'arrête sans résultat."],
+    ["Se téléporter par numéro de carte", "Tape un numéro dans le champ puis Y ALLER."],
+    ["Les quatre lieux : Astrub, Alteria, Centre, Plateforme", ""],
+    ["Niveau", "Écris un nombre dans le champ valeur puis NIVEAU. Il ne peut que monter."],
+    ["Kamas + et Kamas =", "« = » fixe le solde exact, y compris vers le bas."],
+    ["Expérience +", ""]
+  ]],
+  ["Onglet CARTE", [
+    ["Les infos affichées sont justes : numéro, cellule, nombre de groupes", ""],
+    ["Repop la carte", "Le nombre de groupes doit bouger."],
+    ["Vider la carte", ""],
+    ["Chercher un monstre par son nom", "Tape « bouftou » puis CHERCHER."],
+    ["Choisir un monstre dans la liste et le poser", "La quantité vient du petit champ à gauche."]
+  ]],
+  ["Onglet JOUEURS", [
+    ["La liste des joueurs en ligne est juste", ""],
+    ["Cliquer une ligne la sélectionne", ""],
+    ["Le rejoindre", "Il faut un second personnage connecté."],
+    ["L'amener à moi", "Il faut un second personnage connecté."],
+    ["Le déconnecter", "Il faut un second personnage connecté."],
+    ["Le soigner", ""],
+    ["Son niveau / ses kamas", "Ces deux boutons utilisent le nombre saisi dans l'onglet MOI."],
+    ["Message privé à la cible", ""]
+  ]],
+  ["Onglet OBJETS", [
+    ["Chercher un objet par son nom", ""],
+    ["Me le donner", "La quantité vient du petit champ."],
+    ["Le donner à la cible", "Demande un joueur choisi dans l'onglet JOUEURS."]
+  ]],
+  ["Onglet ANNONCE", [
+    ["Diffuser une annonce à tous", "Elle doit arriver dans le chat de chaque joueur connecté."]
+  ]],
+  ["La saisie au clavier", [
+    ["Cliquer un champ puis taper : le texte s'écrit dedans", ""],
+    ["Échap ou un clic ailleurs ferme la saisie", ""],
+    ["Une fois la saisie fermée, le clavier revient au jeu", "Les raccourcis du jeu doivent remarcher."]
+  ]],
+  ["Les droits", [
+    ["Retirer un droit dans le panel web fait disparaître le bouton en jeu", "Rouvrir le panneau après changement."],
+    ["Un compte modérateur ne voit que les onglets de ses droits", ""]
+  ]]
+];
+
+var CLE = "recette-panneau-admin-v1";
+var etat = {};
+try { etat = JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { etat = {}; }
+
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {}
+}
+
+function idDe(s, i) { return "s" + s + "i" + i; }
+
+function majCompteur() {
+  var total = 0, ok = 0, ko = 0, na = 0;
+  for (var s = 0; s < SECTIONS.length; s++) {
+    for (var i = 0; i < SECTIONS[s][1].length; i++) {
+      total++;
+      var e = etat[idDe(s, i)];
+      if (!e) continue;
+      if (e.verdict === "ok") ok++;
+      else if (e.verdict === "ko") ko++;
+      else if (e.verdict === "na") na++;
+    }
+  }
+  var reste = total - ok - ko - na;
+  document.getElementById("compteur").innerHTML =
+    "<b>" + ok + "</b> ça marche &nbsp;·&nbsp; <b>" + ko + "</b> cassé &nbsp;·&nbsp; <b>" +
+    na + "</b> pas testable &nbsp;·&nbsp; <b>" + reste + "</b> restant sur " + total;
+}
+
+function poser(id, verdict) {
+  if (!etat[id]) etat[id] = { verdict: "", note: "" };
+  etat[id].verdict = (etat[id].verdict === verdict) ? "" : verdict;
+  sauver();
+  dessiner();
+}
+
+function noter(id, texte) {
+  if (!etat[id]) etat[id] = { verdict: "", note: "" };
+  etat[id].note = texte;
+  sauver();
+  majCompteur();
+}
+
+function dessiner() {
+  var liste = document.getElementById("liste");
+  liste.innerHTML = "";
+  for (var s = 0; s < SECTIONS.length; s++) {
+    var h = document.createElement("h2");
+    h.textContent = SECTIONS[s][0];
+    liste.appendChild(h);
+    for (var i = 0; i < SECTIONS[s][1].length; i++) {
+      var item = SECTIONS[s][1][i];
+      var id = idDe(s, i);
+      var e = etat[id] || { verdict: "", note: "" };
+
+      var bloc = document.createElement("div");
+      bloc.className = "item";
+
+      var t = document.createElement("div");
+      t.className = "titre";
+      t.textContent = item[0];
+      bloc.appendChild(t);
+
+      if (item[1]) {
+        var a = document.createElement("div");
+        a.className = "aide";
+        a.textContent = item[1];
+        bloc.appendChild(a);
+      }
+
+      var acts = document.createElement("div");
+      acts.className = "actions";
+
+      var defs = [["ok", "Ça marche"], ["ko", "C'est cassé"], ["na", "Pas pu tester"]];
+      for (var k = 0; k < defs.length; k++) {
+        var b = document.createElement("button");
+        b.className = "choix " + defs[k][0] + (e.verdict === defs[k][0] ? " actif" : "");
+        b.textContent = defs[k][1];
+        b.setAttribute("data-id", id);
+        b.setAttribute("data-verdict", defs[k][0]);
+        b.addEventListener("click", function () {
+          poser(this.getAttribute("data-id"), this.getAttribute("data-verdict"));
+        });
+        acts.appendChild(b);
+      }
+
+      var champ = document.createElement("input");
+      champ.className = "note";
+      champ.type = "text";
+      champ.placeholder = "commentaire";
+      champ.value = e.note || "";
+      champ.setAttribute("data-id", id);
+      champ.addEventListener("input", function () {
+        noter(this.getAttribute("data-id"), this.value);
+      });
+      acts.appendChild(champ);
+
+      bloc.appendChild(acts);
+      liste.appendChild(bloc);
+    }
+  }
+  majCompteur();
+}
+
+function rapport() {
+  var lignes = ["RECETTE — PANNEAU D'ADMINISTRATION EN JEU", ""];
+  var casses = [], remarques = [], nonTestes = [];
+
+  for (var s = 0; s < SECTIONS.length; s++) {
+    for (var i = 0; i < SECTIONS[s][1].length; i++) {
+      var id = idDe(s, i);
+      var e = etat[id] || { verdict: "", note: "" };
+      var titre = SECTIONS[s][0] + " > " + SECTIONS[s][1][i][0];
+      var note = e.note ? "  — " + e.note : "";
+      if (e.verdict === "ko") casses.push("- " + titre + note);
+      else if (e.verdict === "na") nonTestes.push("- " + titre + note);
+      else if (e.verdict === "ok" && e.note) remarques.push("- " + titre + note);
+      else if (!e.verdict) nonTestes.push("- (non répondu) " + titre + note);
+    }
+  }
+
+  lignes.push("CASSÉ (" + casses.length + ")");
+  lignes = lignes.concat(casses.length ? casses : ["- rien"]);
+  lignes.push("");
+  lignes.push("REMARQUES SUR CE QUI MARCHE (" + remarques.length + ")");
+  lignes = lignes.concat(remarques.length ? remarques : ["- rien"]);
+  lignes.push("");
+  lignes.push("NON TESTÉ (" + nonTestes.length + ")");
+  lignes = lignes.concat(nonTestes.length ? nonTestes : ["- rien"]);
+  return lignes.join("\n");
+}
+
+document.getElementById("btn-export").addEventListener("click", function () {
+  var z = document.getElementById("sortie");
+  z.value = rapport();
+  z.style.display = "block";
+  z.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+document.getElementById("btn-copier").addEventListener("click", function () {
+  var z = document.getElementById("sortie");
+  if (z.style.display !== "block") {
+    z.value = rapport();
+    z.style.display = "block";
+  }
+  z.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  this.textContent = "Copié";
+  var self = this;
+  setTimeout(function () { self.textContent = "Copier"; }, 1500);
+});
+
+document.getElementById("btn-vider").addEventListener("click", function () {
+  if (!confirm("Effacer toutes les réponses ?")) return;
+  etat = {};
+  sauver();
+  document.getElementById("sortie").style.display = "none";
+  dessiner();
+});
+
+dessiner();
+</script>
+</body>
+</html>

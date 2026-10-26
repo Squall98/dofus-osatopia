@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Créer un altéré de A à Z</title>
+<style>
+  :root {
+    --ground:#f4f7f5; --surface:#ffffff; --surface-alt:#eef3f0;
+    --ink:#101a16; --ink-soft:#4e5c56; --ink-faint:#7b8a84;
+    --line:#dce5e0; --line-strong:#c3d1ca;
+    --accent:#00885c; --accent-soft:#e2f2ea;
+    --alerte:#b0791e; --alerte-bg:#fbf3e2; --stop:#b03a3a; --stop-bg:#fbeaea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0d1412; --surface:#141d1a; --surface-alt:#1a2521;
+      --ink:#e6ede9; --ink-soft:#a3b1ab; --ink-faint:#7d8a85;
+      --line:#26302c; --line-strong:#35423d;
+      --accent:#35d29a; --accent-soft:#122a22;
+      --alerte:#e7b24a; --alerte-bg:#2a2114; --stop:#f08a8a; --stop-bg:#2b1717;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0d1412; --surface:#141d1a; --surface-alt:#1a2521;
+    --ink:#e6ede9; --ink-soft:#a3b1ab; --ink-faint:#7d8a85;
+    --line:#26302c; --line-strong:#35423d;
+    --accent:#35d29a; --accent-soft:#122a22;
+    --alerte:#e7b24a; --alerte-bg:#2a2114; --stop:#f08a8a; --stop-bg:#2b1717;
+  }
+  * { box-sizing:border-box; }
+  body {
+    background:var(--ground); color:var(--ink); margin:0; padding:0 1.2rem 6rem;
+    font:400 17px/1.65 Georgia,"Iowan Old Style","Times New Roman",serif;
+  }
+  main { max-width:52rem; margin:0 auto; }
+  h1,h2,h3,h4,.eyebrow,.num,th,.chip,.meta,.etape-tete,nav { font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif; }
+  code,.mono { font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; font-size:.87em; }
+  code { background:var(--surface-alt); padding:.1em .35em; border-radius:3px; }
+
+  header { padding:3.2rem 0 0; }
+  .eyebrow { font-size:.74rem; font-weight:600; letter-spacing:.13em; text-transform:uppercase; color:var(--accent); margin:0 0 .7rem; }
+  h1 { font-size:clamp(1.9rem,5vw,2.6rem); font-weight:700; letter-spacing:-.025em; line-height:1.08; margin:0 0 .9rem; text-wrap:balance; }
+  .chapo { font-size:1.08rem; color:var(--ink-soft); margin:0; max-width:44rem; }
+  .meta { font-size:.82rem; color:var(--ink-faint); margin:1.5rem 0 0; padding-top:1rem; border-top:1px solid var(--line); }
+
+  nav { background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:1rem 1.3rem; margin:2.4rem 0 0; font-size:.9rem; }
+  nav ol { margin:0; padding-left:1.4rem; columns:2; column-gap:2rem; }
+  nav li { margin:.25rem 0; break-inside:avoid; }
+  nav a { color:var(--ink-soft); text-decoration:none; }
+  nav a:hover { color:var(--accent); }
+
+  h2 { font-size:1.38rem; font-weight:700; letter-spacing:-.02em; margin:3.6rem 0 .3rem; text-wrap:balance; }
+  h2::before { content:""; display:block; width:2.4rem; height:3px; background:var(--accent); margin-bottom:1.1rem; border-radius:2px; }
+  h2 + .sous { font-family:"Segoe UI",-apple-system,sans-serif; font-size:.88rem; color:var(--ink-faint); margin:0 0 1.6rem; }
+  h3 { font-size:1.05rem; font-weight:650; margin:2rem 0 .6rem; letter-spacing:-.01em; }
+  h4 { font-size:.95rem; font-weight:650; margin:1.4rem 0 .4rem; }
+  p { margin:0 0 1rem; }
+  ul,ol { margin:0 0 1rem; padding-left:1.3rem; }
+  li { margin:.3rem 0; }
+
+  table { width:100%; border-collapse:collapse; margin:0 0 1.2rem; font-size:.9rem; }
+  th,td { text-align:left; padding:.55rem .7rem; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:.78rem; font-weight:650; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); border-bottom:1px solid var(--line-strong); }
+  tbody tr:last-child td { border-bottom:none; }
+
+  pre { background:var(--surface-alt); border:1px solid var(--line); border-radius:4px; padding:.9rem 1.1rem;
+        overflow-x:auto; font-family:ui-monospace,Consolas,monospace; font-size:.83rem; line-height:1.55; margin:0 0 1.2rem; }
+  pre code { background:none; padding:0; }
+
+  .note, .alerte, .stop { border-radius:4px; padding:.9rem 1.1rem; margin:0 0 1.2rem; font-size:.94rem; }
+  .note { background:var(--accent-soft); border-left:4px solid var(--accent); }
+  .alerte { background:var(--alerte-bg); border-left:4px solid var(--alerte); }
+  .stop { background:var(--stop-bg); border-left:4px solid var(--stop); }
+  .note p:last-child,.alerte p:last-child,.stop p:last-child { margin-bottom:0; }
+  .etiq { font-family:"Segoe UI",sans-serif; font-size:.74rem; font-weight:700; letter-spacing:.08em;
+          text-transform:uppercase; display:block; margin-bottom:.35rem; }
+  .note .etiq { color:var(--accent); } .alerte .etiq { color:var(--alerte); } .stop .etiq { color:var(--stop); }
+
+  .chip { display:inline-block; font-size:.72rem; font-weight:650; padding:.15rem .5rem; border-radius:3px;
+          background:var(--surface-alt); color:var(--ink-soft); border:1px solid var(--line); }
+  .chip.ok { background:var(--accent-soft); color:var(--accent); border-color:transparent; }
+
+  footer { margin:4rem 0 0; padding-top:1.2rem; border-top:1px solid var(--line); font-size:.85rem; color:var(--ink-faint); }
+</style>
+<main>
+<header>
+  <p class="eyebrow">Alterya · Osatopia 2 · fiche de fabrication</p>
+  <h1>Créer un altéré de A à Z</h1>
+  <p class="chapo">Tout ce qu'il faut réunir pour qu'une espèce neuve existe en jeu : ce qu'on écrit en base, ce qu'on apprend au client, et les deux graphismes à fabriquer. Relevé sur le code et sur la base locale, pas de mémoire.</p>
+  <p class="meta">18 septembre 2026 · <code>alterya-doc/pages/CREER-UN-ALTERE.html</code></p>
+</header>
+
+<nav>
+  <ol>
+    <li><a href="#principe">Le principe en une page</a></li>
+    <li><a href="#etat">Ce qui existe déjà</a></li>
+    <li><a href="#ids">Réserver les identifiants</a></li>
+    <li><a href="#serveur">Le serveur : 3 tables</a></li>
+    <li><a href="#client">Le client : 5 fichiers</a></li>
+    <li><a href="#swf">Le SWF : l'illustration</a></li>
+    <li><a href="#swl">Le SWL : le sprite de combat</a></li>
+    <li><a href="#ia">Fabriquer le sprite avec de l'IA</a></li>
+    <li><a href="#livraison">Empaqueter et livrer</a></li>
+    <li><a href="#preuve">La preuve en jeu</a></li>
+    <li><a href="#outillage">Ce qui manque aujourd'hui</a></li>
+  </ol>
+</nav>
+
+<h2 id="principe">Le principe en une page</h2>
+<p class="sous">Deux moitiés, et c'est toujours la seconde qui coûte</p>
+
+<p>Un altéré n'est pas un objet : c'est un <strong>faisceau de six choses</strong> qui doivent toutes exister et se pointer les unes les autres.</p>
+
+<pre><code>  un MONSTRE          (look, race, sorts)         base + Monsters.d2o
+     &#8595; porté par
+  un TEMPLATE         (rareté, zone, capture)     base seule
+     &#8595; récompensé par
+  un CERTIFICAT       (item type 293)             base + Items.d2o
+     &#8595; enseigne (effet 2875)
+  un SORT D'INVOCATION                            base + Spells.d2o + SpellLevels.d2o
+     &#8595; déclaré altéré par
+  une entrée MODSTER  (indexée par le sort)       Modsters.d2o  &#8592; sans elle, pas d'équipe
+     &#8595; dessiné par
+  un SPRITE .swl + une ILLUSTRATION .swf          content/gfx/</code></pre>
+
+<div class="note">
+  <span class="etiq">La règle qui explique tout</span>
+  <p><strong>Le serveur fait exister, le client fait voir.</strong> Une espèce parfaitement déclarée en base mais absente des d2o du client donne un <em>globe violet muet</em> sur la carte — présent dans la timeline, invisible sur le terrain, et <strong>sans la moindre erreur nulle part</strong>, ni serveur ni client. C'est le piège numéro un de ce chantier.</p>
+</div>
+
+<p>Bonne nouvelle : la partie serveur est de la <strong>donnée pure</strong>. <code>alteres_templates</code> est une table de contenu — elle se remplit sans recompiler. La partie client est mécanique et l'outillage existe déjà. Ce qui coûte vraiment, c'est le <strong>sprite de combat</strong> : 37 animations.</p>
+
+<h2 id="etat">Ce qui existe déjà</h2>
+<p class="sous">Relevé sur la base locale <code>giny_world</code>, 18 septembre 2026</p>
+
+<table>
+  <tr><th>Population</th><th>Nombre</th><th>Détail</th></tr>
+  <tr><td>Lignes dans <code>alteres_templates</code></td><td><strong>301</strong></td><td>Id 6981 &#8594; 7555</td></tr>
+  <tr><td>Osatopia 2, en jeu</td><td>150</td><td>certificats 28700-28849, tous avec Kroma</td></tr>
+  <tr><td>Osatopia 1, remis en jeu</td><td>107</td><td>certificats réémis 32000-32106, aucun Kroma</td></tr>
+  <tr><td>Dormants</td><td>44</td><td>doublons de nom d'Osatopia 1, écartés</td></tr>
+  <tr><td>Liens de zone (<code>alteres_zones</code>)</td><td>1 494</td><td>10 à 32 sous-zones par espèce</td></tr>
+  <tr><td>Sprites Kroma recolorés</td><td>133</td><td>bones 16001-16133, <code>bones0_63.d2p</code></td></tr>
+</table>
+
+<p>Répartition par rareté : 110 communs · 62 rares · 63 formes d'évolution · 15 épiques · 10 légendaires · 41 uniques.</p>
+
+<h2 id="ids">Étape 1 — Réserver les identifiants</h2>
+<p class="sous">Plages mesurées sur la base et sur les 81 archives de sprites du client</p>
+
+<table>
+  <tr><th>Ressource</th><th>Source</th><th>Max occupé</th><th>Plage proposée</th></tr>
+  <tr><td>Monstre</td><td><code>monsters</code></td><td>7713</td><td><strong>7714+</strong> <span class="chip ok">libre</span></td></tr>
+  <tr><td>Template d'altéré</td><td><code>alteres_templates</code></td><td>7555</td><td><strong>= l'id du monstre</strong> (convention O2)</td></tr>
+  <tr><td>Certificat</td><td><code>items</code> — 18 895 lignes</td><td>32671</td><td><strong>33000+</strong> <span class="chip ok">libre</span></td></tr>
+  <tr><td>Certificat Kroma</td><td>—</td><td>—</td><td><strong>certificat + 150</strong> <span class="chip">imposé</span></td></tr>
+  <tr><td>Sort d'invocation</td><td><code>spells</code> — 19 513 lignes</td><td>28519</td><td><strong>28600+</strong> <span class="chip ok">libre</span></td></tr>
+  <tr><td>Sprite (bones)</td><td>8 055 <code>.swl</code></td><td>30004</td><td><strong>16200+</strong> <span class="chip ok">libre</span></td></tr>
+</table>
+
+<div class="alerte">
+  <span class="etiq">Deux plages qui ont l'air libres et ne le sont pas</span>
+  <p><strong>27450-27999</strong> : 366 sorts déjà posés, juste après les Kroma d'Osatopia 2. <strong>32107-32999</strong> : un objet traîne dans la zone. On évite les deux.</p>
+  <p>Et le <strong>+150 du certificat Kroma n'est pas négociable</strong> : le serveur déduit le certificat Kroma par <code>ScrollItemId + 150</code> (<code>ByScrollItem</code>). Il faut donc que <em>les deux</em> ids soient libres avant de choisir.</p>
+</div>
+
+<h2 id="serveur">Étape 2 — Le serveur : trois tables, zéro recompilation</h2>
+<p class="sous">Base locale : <code>docker exec giny-mysql …</code>, port 3307</p>
+
+<h3>1. <code>monsters</code> — la créature</h3>
+<p>Le champ décisif est <code>Look</code>, au format <code>{bonesId|||taille}</code>. C'est lui qui relie la créature à son sprite. Exemple relevé : Flambourou 7406 porte <code>{7625|||100}</code>.</p>
+<p>Il faut aussi les <strong>sorts</strong> (3 actifs, convention Osatopia 2) et le <strong>sort de base</strong> (<code>startingSpellId</code>) — celui du Ctrl en jeu, et côté serveur celui qui pose l'état qu'exigent les sorts de l'espèce.</p>
+<p>Et <strong>6 grades</strong> : les grades 4 à 6 <em>sont</em> la variante Kroma. Une espèce à 5 grades ne peut pas avoir de Kroma — c'est tout le drame d'Osatopia 1.</p>
+
+<h3>2. <code>alteres_templates</code> — l'altéré</h3>
+<table>
+  <tr><th>Colonne</th><th>Ce qu'elle fait</th></tr>
+  <tr><td><code>Id</code></td><td>Par convention, égal au <code>MonsterId</code></td></tr>
+  <tr><td><code>MonsterId</code></td><td>Le monstre dont l'altéré reprend look et sorts</td></tr>
+  <tr><td><code>Name</code></td><td>Le nom</td></tr>
+  <tr><td><code>Rarity</code></td><td>0 commun · 1 rare · 2 évolution · 3 épique · 4 légendaire · 5 unique</td></tr>
+  <tr><td><code>Tier</code> · <code>EvolvesToId</code> · <code>XpToEvolve</code></td><td>Chaîne d'évolution (mégaltération). 0 = forme finale</td></tr>
+  <tr><td><code>ZoneLevel</code></td><td>Niveau de la zone : un perso 10 niveaux en dessous ne pilote pas l'altéré, qui joue en IA</td></tr>
+  <tr><td><code>SubAreaId</code></td><td>Sous-zone principale (filtre de l'Altéradex)</td></tr>
+  <tr><td><code>SpawnChance</code></td><td>Chance qu'un groupe spectral prenne cette forme — défaut 100</td></tr>
+  <tr><td><code>CaptureRate</code></td><td>Taux de capture en %, défaut 50, hors bonus croquette</td></tr>
+  <tr><td><code>KromaChance</code></td><td>En <strong>pour mille</strong></td></tr>
+  <tr><td><code>KromaAlterationId</code></td><td>Altération d'apparence, catégorie 12. 0 si aucune</td></tr>
+  <tr><td><code>ScrollItemId</code></td><td>Le certificat remis à la capture</td></tr>
+  <tr><td><code>SummonSpellId</code></td><td>Le sort d'invocation — un sort « oubliable », il occupe un des 6 slots d'équipe</td></tr>
+  <tr><td><code>KromaSummonSpellId</code></td><td>Sort d'invocation Kroma. <strong>Toujours en dernier</strong></td></tr>
+</table>
+
+<div class="stop">
+  <span class="etiq">Le piège de l'ORM</span>
+  <p>Giny.ORM lit le <code>SELECT</code> <strong>positionnellement</strong>. Une propriété publique en trop, ou une colonne insérée au milieu, et <em>le serveur ne démarre plus</em> (« Index was outside the bounds of the array »). Toute colonne neuve se met en <strong>fin de table</strong>, par <code>ALTER … ADD COLUMN</code> dans <code>OneAirAltereManager.EnsureSchema</code>.</p>
+</div>
+
+<h3>3. <code>alteres_zones</code> — où il apparaît</h3>
+<p>Table de liaison <code>TemplateId × SubAreaId</code>. L'<code>Id</code> est <strong>déterministe</strong> : <code>TemplateId × 100000 + SubAreaId</code> — rejouer l'import ne crée pas de doublon.</p>
+<p>Sans au moins un lien, la révélation spectrale n'a rien à tirer : l'espèce n'apparaîtra jamais dans la nature. Une forme d'évolution, elle, n'a légitimement aucune zone — elle s'obtient par mégaltération.</p>
+
+<div class="note">
+  <span class="etiq">Commandes admin utiles</span>
+  <p><code>.alteredex</code> · <code>.alteregive</code> · <code>.alteregivekroma</code> · <code>.alterespawn</code> · <code>.alterezone</code> · <code>.capturerateset</code> · <code>.kromachanceset</code> · <code>.altereivs</code>. Côté joueur : <code>.alteres</code>.</p>
+</div>
+
+<h2 id="client">Étape 3 — Le client : cinq fichiers à lui apprendre</h2>
+<p class="sous">Tous les outils existent dans <code>oneair/client/</code>, tous idempotents, tous posent un <code>.oneair-bak</code></p>
+
+<table>
+  <tr><th>Fichier</th><th>Ce qu'il porte</th><th>Outil · donneur</th></tr>
+  <tr>
+    <td><code>Monsters.d2o</code></td>
+    <td>L'existence, le <code>look</code>, la <code>race</code>, les <code>spells</code>, le <code>startingSpellId</code></td>
+    <td><code>patch-new-monsters.py</code><br>donneur <strong>6982</strong> Bastortue</td>
+  </tr>
+  <tr>
+    <td><code>Modsters.d2o</code></td>
+    <td><strong>Fait de la créature un ALTÉRÉ.</strong> Et donne au certificat son illustration</td>
+    <td><code>patch-o1-modsters.py</code><br>donneur <strong>26493</strong> Flambourou</td>
+  </tr>
+  <tr>
+    <td><code>Items.d2o</code></td>
+    <td>Le certificat, type 293</td>
+    <td><code>patch-o1-certificates.py</code><br>donneur <strong>28700</strong></td>
+  </tr>
+  <tr>
+    <td><code>Spells.d2o</code> + <code>SpellLevels.d2o</code></td>
+    <td>Le sort d'invocation et les 3 sorts actifs</td>
+    <td><code>patch-o1-spells.py</code><br>donneur <strong>22400</strong></td>
+  </tr>
+  <tr>
+    <td><code>i18n_fr.d2i</code></td>
+    <td>Les noms et les descriptions</td>
+    <td><code>patch-d2i.py</code></td>
+  </tr>
+</table>
+
+<div class="alerte">
+  <span class="etiq">Modsters.d2o : la table qu'on oublie</span>
+  <p><code>Monsters.d2o</code> fait exister la créature ; <strong><code>Modsters.d2o</code> fait d'elle un altéré</strong>. Sans entrée ici, le sort s'apprend bien — il apparaît dans la barre — mais l'espèce <strong>ne figure pas dans la liste des altérés et ne peut pas rejoindre l'équipe de six</strong>. Constaté en jeu sur Carafon.</p>
+  <p>Elle est <strong>indexée par le sort d'invocation</strong>, pas par le monstre. Ses champs : <code>itemId</code>, <code>modsterId</code>, <code>order</code>, <code>parentsModsterId</code> (les monstres spectraux qui révèlent l'espèce), <code>modsterActiveSpells</code>, <code>modsterPassiveSpells</code>, et les deux listes de succès.</p>
+</div>
+
+<h4>Trois pièges de la copie entre d2o</h4>
+<ul>
+  <li><strong>Les identifiants de classe sont propres à chaque fichier.</strong> Copier des octets d'un 2.68 vers un 2.69 plante ou lit n'importe quoi. Il faut relire chaque objet et traduire son id de classe vers celui que le fichier cible donne à la classe <em>du même nom</em>.</li>
+  <li><strong>La barre de sorts est tout-ou-rien.</strong> Le serveur envoie tous les sorts du monstre ; si le client ne sait résoudre <em>ne serait-ce qu'un</em> id, la barre entière reste muette et le joueur ne peut que se déplacer. Sans erreur nulle part. Constaté sur Volovan.</li>
+  <li><strong>L'index de recherche du d2o n'est pas reconstruit</strong> par ces scripts : les entrées ajoutées ne sortent pas dans la recherche de l'encyclopédie. Elles s'affichent partout ailleurs. Limite assumée.</li>
+</ul>
+
+<p>Prévoir aussi l'<strong>icône du sort</strong> (<code>sort_&lt;n&gt;.png</code> dans les <code>spells0*.d2p</code>, cf. <code>patch-o1-spell-icons.py</code>). Le certificat, lui, n'a <em>pas</em> d'icône propre : les items type 293 ont tous <code>iconId = 0</code>, l'image vient de l'altéré — donc du SWF de l'étape suivante.</p>
+
+<h2 id="swf">Étape 4 — Le SWF : l'illustration</h2>
+<p class="sous"><code>content/gfx/modsters/&lt;monsterId&gt;.swf</code></p>
+
+<p>C'est l'image qu'on voit partout <em>hors combat</em> : icône du certificat, portrait dans le panneau « Sorts et Altérés », vignettes du launcher, fiches du site.</p>
+
+<table>
+  <tr><th>Contrainte</th><th>Valeur</th></tr>
+  <tr><td>Cadre</td><td>≈ <strong>120 × 120 px</strong>, ancré en (0,0), image centrée</td></tr>
+  <tr><td>Symboles exportés</td><td><strong><code>Normal</code></strong> et <strong><code>Chroma</code></strong> — les deux, obligatoirement</td></tr>
+  <tr><td>Où vit l'image</td><td>Dans ces deux sprites, <strong>jamais sur la timeline principale</strong></td></tr>
+  <tr><td>Identification</td><td>Par le <strong>suffixe du nom de classe</strong>, jamais par le numéro de sprite — il change d'un fichier à l'autre</td></tr>
+</table>
+
+<div class="note">
+  <span class="etiq">On ne fabrique pas l'ActionScript</span>
+  <p>Le tag <code>SymbolClass</code> exige que les classes <code>Normal</code> et <code>Chroma</code> existent dans un <code>DoABC2</code>. Écrire cet ABC à la main n'a aucun intérêt : on <strong>clone le donneur 7406 (Flambourou) octet pour octet</strong> — en-tête, <code>FileAttributes</code>, scène, <code>DoABC2</code>, <code>SymbolClass</code> — et on ne remplace que les <strong>sprites 32 (Normal) et 62 (Chroma)</strong> par une forme à remplissage bitmap portant le rendu. Les identifiants de caractère du donneur sont conservés, parce que le <code>SymbolClass</code> verbatim les référence.</p>
+  <p>Outil prêt : <code>client/make-modster-art.py</code>.</p>
+</div>
+
+<p>L'image elle-même se rend depuis le sprite de combat — pose statique, direction 1, le 3/4 face — avec <code>client/render-bones.py</code>, <strong>zoom 8</strong>. Un rendu est un rasterisé : il se fabrique <em>à</em> la taille voulue, il ne s'agrandit pas. Le premier lot d'Osatopia 1 avait été rendu au zoom 1 puis agrandi ; verdict en jeu : « les logos sont moches, mal faits ».</p>
+
+<h2 id="swl">Étape 5 — Le SWL : le sprite de combat</h2>
+<p class="sous"><code>&lt;bonesId&gt;.swl</code>, dans une archive <code>content/gfx/sprites/bonesX_Y.d2p</code></p>
+
+<p>C'est la grosse pièce. Le <code>bonesId</code> est le <strong>premier champ du <code>look</code></strong> du monstre.</p>
+
+<h3>Le format du conteneur</h3>
+<p>Un <code>.swl</code> est un SWF enrobé. Tout en <strong>big-endian</strong> — vérifié sur les squelettes officiels et sur les 195 de Retrozia :</p>
+<pre><code>'L' (0x4C)                 signature
+1 octet                    version du conteneur (0)
+int32                      framerate du SWF   &#8594;  25
+int32  N                   nombre de classes exportées
+N × (uint16 len + UTF-8)   les noms de classes
+…                          UN SWF COMPLET (CWS ou FWS), jusqu'à la fin</code></pre>
+
+<div class="alerte">
+  <span class="etiq">La version Flash</span>
+  <p>L'octet 3 du SWF interne porte sa version. Le client 2.69 est <strong>prouvé en jeu en v9</strong>. Les sprites Retrozia sont en v12 : comme leur contenu n'utilise aucun tag postérieur à Flash 9, le downgrade se limite à <em>cet octet</em> — le corps zlib reste valide, pas de recompression. C'est ce que fait <code>swl.py downgrade</code>.</p>
+</div>
+
+<h3>Les animations attendues</h3>
+<p>Relevé sur un vrai altéré — <code>6906.swl</code>, archive <code>bones0_25.d2p</code>, 25 fps, 117 Ko, <strong>37 classes exportées</strong> :</p>
+
+<pre><code>AnimStatique_0 _1 _2 _5 _6      la pose
+AnimMarche_0 _1 _2 _5 _6
+AnimCourse_0 _1 _2 _5 _6
+AnimHit_1 _5                    encaisser un coup
+AnimMort_1 _5
+AnimAttaque0_1 … AnimAttaque6_1 (+ _5)    une par sort
+AnimArtwork_1                   la pose qui sert à l'illustration
+DisplayInfo_banner _timeline _turnstart
+(+ points d'accroche : L_Main2, R_Main1, R_Main2, R_Main3)</code></pre>
+
+<p>Les suffixes sont les <strong>directions</strong> : seules 0, 1, 2, 5 et 6 sont dessinées, <strong>le client mirrore les autres</strong>. C'est deux fois moins de travail qu'il n'y paraît.</p>
+
+<div class="stop">
+  <span class="etiq">Ne pas confondre avec un familier</span>
+  <p>Un familier minimal se contente du trio <em>statique / marche / course</em> — le Wabbit <code>243.swl</code> n'a que ça. <strong>Un altéré se bat</strong> : il lui faut en plus la mort, le hit, et une animation par sort. C'est le vrai plancher, et c'est ce qui rend l'exercice coûteux.</p>
+</div>
+
+<h3>Vectoriel ou bitmap ?</h3>
+<table>
+  <tr><th>Voie</th><th>Ce que ça donne</th><th>Statut</th></tr>
+  <tr>
+    <td><strong>Vectoriel</strong><br><code>DefineShape</code></td>
+    <td>Le format d'Ankama. Permet la <strong>recoloration Kroma automatique</strong> par LUT sur les <code>fillStyles</code> — c'est comme ça que les 133 Kroma ont été faits</td>
+    <td><span class="chip ok">prouvé</span></td>
+  </tr>
+  <tr>
+    <td><strong>Bitmap</strong><br><code>DefineBitsLossless2</code></td>
+    <td>Une <strong>image</strong> — dessinée ou générée — posée dans les formes. Pas de recoloration par joueur, pas de Kroma dérivé</td>
+    <td><span class="chip ok">prouvé en jeu, 21 août</span></td>
+  </tr>
+</table>
+
+<p>La voie bitmap est celle qui ouvre la porte à un altéré <em>vraiment</em> maison — dessiné par ton frère, ou généré — sans savoir dessiner en vectoriel Flash. Le prix : le Kroma devra être peint à la main, pas dérivé.</p>
+
+<h2 id="ia">Étape 5 bis — Fabriquer le sprite avec de l'IA</h2>
+<p class="sous">État de l'art relevé le 18 septembre 2026 (recherche Perplexity) — et ce qu'il faut en retenir pour <em>notre</em> cas</p>
+
+<div class="stop">
+  <span class="etiq">La conclusion à retenir avant tout le reste</span>
+  <p><strong>Aucun outil ne produit aujourd'hui une animation complète marche + course + attaque + mort, multi-directions, prête à intégrer sans nettoyage.</strong> L'IA fait gagner sur le <em>dessin</em>, pas sur le montage. Quiconque promet le contraire vend un prototype.</p>
+</div>
+
+<h3>La voie la plus prometteuse pour nous : passer par la 3D</h3>
+<p>Le problème central d'un altéré, ce n'est pas de dessiner une créature — c'est d'en avoir <strong>5 directions cohérentes × 9 animations</strong>. C'est exactement ce que la 3D résout par construction : même maillage, même squelette, on change la caméra.</p>
+
+<pre><code>image de référence  →  Tripo3D ou Meshy  (image → 3D, rigging auto)
+                    →  animations de la bibliothèque (marche, course, attaque, mort)
+                    →  rendu ORTHOGRAPHIQUE, une passe par direction (0,1,2,5,6)
+                    →  PNG par frame, fond transparent, éclairage constant
+                    →  montage en .swl</code></pre>
+
+<p><strong>Tripo3D</strong> est décrit comme le meilleur des deux sur le pipeline d'animation, <strong>Meshy</strong> comme le plus simple et le plus joli (600+ animations prédéfinies, rigging auto humanoïde <em>et quadrupède</em> — ce qui compte pour des créatures). Environ 20 $/mois chacun, offres gratuites limitées.</p>
+<p>Le défaut connu sur l'organique : pattes fusionnées, queue mal topologisée, articulations rigides. À surveiller sur nos bestioles.</p>
+
+<h3>Les autres voies, et pourquoi elles conviennent moins</h3>
+<table>
+  <tr><th>Outil</th><th>Pour nous</th></tr>
+  <tr><td><strong>PixelLab.ai</strong><br>~12-50 $/mois</td><td>Le meilleur spécialiste 2D : squelette contrôlable, inpainting, directions paramétrables. <strong>Mais il travaille en 16/32/64/128/256 px</strong> — c'est du pixel art, pas le style Dofus 2 peint. Mauvais format pour nous.</td></tr>
+  <tr><td><strong>Scenario.gg</strong><br>15-75 $/mois</td><td>Le meilleur cloud généraliste, avec une app <em>turnaround 8 directions</em> et un mode image→vidéo→extraction de frames qui donne la meilleure continuité. Bon pour produire la <strong>référence</strong> et les vues. Pas pour la sheet finale.</td></tr>
+  <tr><td><strong>AnimateDiff + ControlNet</strong><br>gratuit, local</td><td>Gratuit et scriptable sur la 5090. Mais OpenPose est fait pour des <em>humanoïdes</em> : pour une créature à queue et ailes, il faut construire les squelettes à la main. Dérive progressive sur les séquences longues.</td></tr>
+  <tr><td><strong>Rosebud AI / Kaiber</strong></td><td>Prototypage et vidéo stylisée. Hors sujet ici.</td></tr>
+</table>
+
+<h3>Du PNG au SWF : l'outillage, vérifié</h3>
+<table>
+  <tr><th>Outil</th><th>Maintenu ?</th><th>Sait-il faire un DefineSprite multi-frames ?</th></tr>
+  <tr><td><code>png2swf</code> (SWFTools)</td><td>Oui (2026)</td><td><strong>Non</strong> — diaporama bitmap sur la timeline principale, aucun symbole réutilisable. Inutilisable tel quel.</td></tr>
+  <tr><td><strong><code>libming</code> / python-ming</strong></td><td>Oui</td><td><strong>Oui</strong> — <code>SWFSprite</code> + <code>nextFrame()</code>, et <code>ming_useswfversion(9)</code>. <span class="chip ok">la pièce qui manque</span></td></tr>
+  <tr><td><strong>FFDec en ligne de commande</strong></td><td>Oui, très actif</td><td>Ne <em>crée</em> pas de symbole, mais <code>-importShapes</code> remplace, <code>-importSymbolClass</code> pose le mapping par CSV, <code>-header -set version 9</code> fixe la version.</td></tr>
+  <tr><td><code>pyswf</code> / <code>swf.py</code></td><td><strong>Abandonné</strong></td><td>À éviter.</td></tr>
+</table>
+
+<p>Vectoriser un PNG en <code>DefineShape</code> est possible — <code>potrace -s</code> vers SVG, puis <code>FFDec -importShapes</code> — mais rappelons que <strong>le bitmap est déjà prouvé en jeu chez nous</strong> : on n'a pas besoin de vectoriser, sauf à vouloir le Kroma dérivé automatiquement.</p>
+
+<div class="note">
+  <span class="etiq">Une piste à vérifier : Dofus-Tools</span>
+  <p><code>github.com/marvinroger/Dofus-Tools</code> — module Python annoncé comme sachant <strong>décompiler ET recompiler les .swl</strong>, et lire leurs propriétés (version, framerate, classes). Si c'est exact, c'est précisément la pièce perdue avec <code>scratch/</code>. À ouvrir et à éprouver avant de réécrire quoi que ce soit.</p>
+</div>
+
+<div class="alerte">
+  <span class="etiq">Ce que la recherche affirme et que notre relevé contredit</span>
+  <p>Les sources générales décrivent Dofus 2 comme un système à <strong>8 directions dessinées (0 à 7)</strong>. <strong>Ce n'est pas ce que porte notre client.</strong> Le relevé de <code>6906.swl</code> ne montre que les directions <strong>0, 1, 2, 5 et 6</strong> — le client mirrore les autres. C'est la donnée qui fait foi, pas le forum : on dessine <strong>5 vues, pas 8</strong>. Trois animations de gagnées par cycle.</p>
+</div>
+
+<h3>Le chemin que je retiens</h3>
+<ol>
+  <li><strong>Une image de référence</strong> de la créature — Scenario, ou un dessin de ton frère, peu importe.</li>
+  <li><strong>Tripo3D ou Meshy</strong> : image → modèle 3D riggé → les animations depuis la bibliothèque.</li>
+  <li><strong>Rendu orthographique</strong>, 5 directions seulement, fond transparent, éclairage fixe, à la taille finale (jamais agrandi ensuite).</li>
+  <li><strong>Montage <code>.swl</code></strong> : d'abord éprouver Dofus-Tools ; sinon <code>libming</code> pour les <code>DefineSprite</code>, FFDec pour le <code>SymbolClass</code> et la version 9.</li>
+  <li><strong>Retouche</strong> dans Aseprite si besoin — alignement des pieds et du centre de gravité, c'est là que ça se voit en jeu.</li>
+</ol>
+
+<h2 id="livraison">Étape 6 — Empaqueter, signer, livrer</h2>
+
+<ol>
+  <li><strong>Poser le sprite</strong> dans une archive : <code>patch-pet-sprites.py</code> pour un bones neuf, <code>replace-sprites.py</code> pour retoucher un existant — il doit rester dans <em>son</em> archive, sinon le manifeste fait retélécharger le mauvais paquet.</li>
+  <li><strong>Rechaîner les d2p.</strong> Les 81 archives forment une chaîne ; elle a déjà été cassée une fois — un <code>bones0_60.d2p</code> absent, vestige d'un test familier.</li>
+  <li><strong>Régénérer le manifeste</strong> (<code>make-manifest.py</code>) puis <strong>le signer</strong> (<code>sign-manifest.py</code>). On a la clé de signature, dans <code>Key client\</code> — sensible.</li>
+  <li><strong>Vérifier</strong> : <code>verify-bundle.py</code>, <code>verify-manifest.py</code>.</li>
+  <li><strong>Tester sur le client local</strong> <code>D:\OneAir-Local</code> — c'est <em>la</em> référence de test, pas <code>client/build/OneAir-Windows</code> qui n'est qu'un artefact de fabrication.</li>
+</ol>
+
+<div class="alerte">
+  <span class="etiq">Le verrou qui fait perdre une heure</span>
+  <p>Docker Desktop (virtiofs / WSL2) <strong>verrouille au niveau VM</strong> les <code>.d2p</code> déjà servis par le conteneur web : réécriture impossible <em>même conteneurs stoppés</em>. On débloque par <code>wsl --shutdown</code>.</p>
+  <p>Et surveiller le poids du bundle : une passe précédente y avait laissé partir ~122 Mo de <code>.bak</code> parasites, téléchargés par tous les joueurs.</p>
+</div>
+
+<h2 id="preuve">Étape 7 — La preuve en jeu</h2>
+<p class="sous">« Compilé » n'est pas « fait », et « le serveur a répondu » n'est pas « ça marche »</p>
+
+<ol>
+  <li><code>.alteregive &lt;template&gt;</code> — le certificat arrive-t-il, avec son <strong>nom</strong> et son <strong>illustration</strong> ?</li>
+  <li>L'utiliser — le sort d'invocation apparaît-il dans la barre ?</li>
+  <li>Panneau « Sorts et Altérés » — l'espèce est-elle <strong>dans la liste</strong>, et peut-elle <strong>rejoindre l'équipe de six</strong> ? C'est le test de <code>Modsters.d2o</code>.</li>
+  <li>En combat, l'invoquer — est-il <strong>dessiné</strong>, et pas un globe violet ?</li>
+  <li>Passer la main à l'altéré — la <strong>barre de sorts</strong> est-elle peuplée, et chaque sort part-il ?</li>
+  <li>Lui faire encaisser un coup, puis mourir — <strong>AnimHit et AnimMort</strong> jouent-elles ?</li>
+  <li><code>.alterespawn</code> dans sa sous-zone — apparaît-il dans la nature, et la <strong>capture</strong> rend-elle bien le certificat ?</li>
+</ol>
+
+<p>Rappel : sur Osatopia, <strong>le joueur ne fait pas de dégâts</strong> — toute mesure se fait sur l'altéré.</p>
+
+<h2 id="outillage">Ce qui manque aujourd'hui</h2>
+
+<div class="stop">
+  <span class="etiq">Le dossier scratch a disparu</span>
+  <p><code>scratch/kroma-poc/</code> et <code>scratch/sprites-ia/alteria-pipeline/</code> ne sont plus sur le disque. Avec eux sont partis <strong><code>swl.py build --modele</code></strong>, <code>pack-bones-d2p.py</code>, <code>rechainer-d2p.py</code> et <code>industrialize.py</code>.</p>
+  <p>Il ne reste que <code>alterya-doc/transfert/leviator/swl.py</code>, qui sait <code>info</code> / <code>extract</code> / <code>replace</code> / <code>downgrade</code> — <strong>mais pas construire un sprite</strong>. C'est le premier chantier avant toute fabrication.</p>
+</div>
+
+<h3>Deux zones d'ombre, dites honnêtement</h3>
+<ul>
+  <li><strong>Les succès.</strong> Une espèce maison n'existe pas dans <code>Collections.d2o</code> : le Mobédex ne saura pas la compter. Osatopia 1 a contourné en laissant les quatre listes de succès à vide. Il faudra trancher : succès maison, ou espèce hors Mobédex.</li>
+  <li><strong>Le nombre d'animations d'attaque exigé.</strong> Le relevé montre <code>AnimAttaque0</code> à <code>6</code> sur une espèce d'Osatopia 1. Combien le client exige au minimum avec 3 sorts actifs, je ne l'ai pas vérifié — à établir sur un cas réel plutôt qu'à supposer.</li>
+</ul>
+
+<h2>Le chemin le plus court</h2>
+<p>Si l'objectif est de <strong>prouver la chaîne</strong> avant d'investir dans du dessin : partir d'un <strong>sprite existant recoloré</strong>. Tout le reste — base, cinq d2o, illustration, manifeste, signature — est rigoureusement identique, et on saute la seule étape vraiment chère. Une fois le circuit prouvé en jeu, le sprite maison n'est plus qu'un remplacement de fichier.</p>
+
+<footer>
+  Fiche établie le 18 septembre 2026 à partir du code <code>Managers/Alteres/</code>, des scripts <code>oneair/client/</code>, de la base locale <code>giny_world</code> et du bundle <code>D:\OneAir-Local</code>. Les chiffres sont mesurés, pas estimés.
+</footer>
+</main>
+</html>

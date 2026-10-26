@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Interface HTML pour créer des objets Alteria : http://127.0.0.1:7820
+
+    python serveur-objets.py          (ou Creer-un-objet-HTML.bat)
+
+Mini serveur local : sert index.html et fait ce que le navigateur ne peut pas
+faire seul (écrire dans D:/OneAir-Local, lancer creer-objet.py, relancer le
+World local). La page est un seul fichier, index.html, facile à améliorer.
+
+API (JSON) :
+  GET  /api/donnees        effets, types, objets déjà créés, état du jeu
+  POST /api/image          {nom, data(base64)} -> image carrée convertie, aperçu
+  POST /api/creer          la fiche telle que la page la construit -> lance la création
+  GET  /api/journal        avancement de la création en cours (lignes de log)
+  GET  /icones/<fichier>   les images converties
+"""
+import base64
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import importlib.util  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("gui", os.path.join(HERE, "creer-objet-gui.py"))
+gui = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gui)
+
+PORT = 7820
+ICONES = os.path.join(HERE, "icones")
+FICHES = gui.FICHES
+LOCK = threading.Lock()
+JOURNAL = {"lignes": [], "en_cours": False, "fini": False, "gid": None}
+DONNEES = {}
+
+
+def charger():
+    effets, effets_ids, types, items_ids, modeles, icones = gui.charger_donnees()
+    DONNEES.update(effets=effets, effets_ids=set(effets_ids), types=types, items_ids=set(items_ids),
+                   modeles=modeles, icones=set(icones), bonus={i for i, _ in effets})
+    # tous les objets du client (nom, type, niveau) pour la recherche de modèle
+    tr = gui.d2i.load(os.path.join(gui.CLIENT, "data/i18n/i18n_fr.d2i"))
+    d, i, c = gui.d2o.load(os.path.join(gui.CLIENT, "data/common/Items.d2o"))
+    types_ok = {t for t, _ in types}
+    catalogue = []
+    for k in i:
+        it = gui.d2o.read(d, i, c, k)
+        if it["typeId"] not in types_ok:
+            continue
+        nom = tr(it["nameId"]) or f"objet {k}"
+        catalogue.append({"id": k, "nom": nom, "type": it["typeId"], "niveau": it["level"], "icone": it["iconId"], "cle": nom.lower()})
+    DONNEES["catalogue"] = catalogue
+    DONNEES["tr"] = tr
+
+
+ICONES_JEU = {}
+
+
+def icones_jeu():
+    """iconId -> PNG, lu une fois dans content/gfx/items/bitmap*.d2p du client."""
+    if ICONES_JEU:
+        return ICONES_JEU
+    import glob
+    spec2 = importlib.util.spec_from_file_location("pii", os.path.join(gui.CLIENT_LIB, "patch-item-icons.py"))
+    pii = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(pii)
+    for arch in sorted(glob.glob(os.path.join(gui.CLIENT, "content", "gfx", "items", "bitmap*.d2p"))):
+        try:
+            entries, _ = pii.read_container(arch)
+        except Exception:
+            continue
+        for name, blob in entries:
+            if name.endswith(".png"):
+                ICONES_JEU[name[:-4]] = blob
+    return ICONES_JEU
+
+
+def fiche_de(gid):
+    if not os.path.isdir(FICHES):
+        return None
+    for f in os.listdir(FICHES):
+        if f.endswith(f"-{gid}.json"):
+            try:
+                return json.load(open(os.path.join(FICHES, f), encoding="utf-8")), f
+            except Exception:
+                return None
+    return None
+
+
+def lire_objet(gid):
+    """L'objet tel que la page l'édite : depuis sa fiche si on l'a créé, sinon depuis le client."""
+    tr = DONNEES["tr"]
+    trouve = fiche_de(gid)
+    if trouve:
+        fiche, f = trouve
+        o = fiche["objets"][0]
+        maison = {e["id"]: e for e in fiche.get("effets_maison", [])}
+        stats = []
+        for e in o.get("effets", []):
+            eid, a = e[0], e[1]
+            b = e[2] if len(e) == 3 else 0
+            if eid in maison:
+                texte = maison[eid]["texte"].replace("#1{~1~2 à }#2", "#1")
+                stats.append({"libre": True, "effet": eid, "texte": texte, "min": a, "max": b})
+            else:
+                stats.append({"libre": False, "effet": eid, "min": a, "max": b})
+        return {"id": gid, "cree": True, "fiche": f, "nom": o["nom"], "description": o.get("description", ""),
+                "type": o["type"], "niveau": o["niveau"], "pods": o["pods"], "prix": o["prix"],
+                "icone": o.get("icone"), "icone_png": os.path.basename(o["icone_png"]) if o.get("icone_png") else None,
+                "stats": stats}
+    d, i, c = gui.d2o.load(os.path.join(gui.CLIENT, "data/common/Items.d2o"))
+    if gid not in i:
+        raise ValueError(f"objet {gid} inconnu")
+    it = gui.d2o.read(d, i, c, gid)
+    stats = []
+    for pe in it.get("possibleEffects") or []:
+        if not pe or pe.get("effectId") not in DONNEES["bonus"]:
+            continue
+        a, b = pe.get("diceNum", 0), pe.get("diceSide", 0)
+        stats.append({"libre": False, "effet": pe["effectId"], "min": a, "max": b if b > a else 0})
+    return {"id": gid, "cree": False, "nom": tr(it["nameId"]) or "", "description": tr(it["descriptionId"]) or "",
+            "type": it["typeId"], "niveau": it["level"], "pods": it["realWeight"], "prix": int(it["price"] or 0),
+            "icone": it["iconId"], "icone_png": None, "stats": stats}
+
+
+def jeu_ouvert():
+    try:
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Dofus.exe"], capture_output=True, text=True).stdout
+        return "Dofus.exe" in out
+    except Exception:
+        return False
+
+
+def objets_crees():
+    res = []
+    if not os.path.isdir(FICHES):
+        return res
+    for f in sorted(os.listdir(FICHES), key=lambda n: os.path.getmtime(os.path.join(FICHES, n)), reverse=True):
+        if not f.endswith(".json"):
+            continue
+        try:
+            d = json.load(open(os.path.join(FICHES, f), encoding="utf-8"))
+            for o in d.get("objets", []):
+                res.append({"id": o["id"], "nom": o["nom"], "niveau": o.get("niveau"), "fiche": f, "icone": o.get("icone"),
+                            "icone_png": os.path.basename(o["icone_png"]) if o.get("icone_png") else None})
+        except Exception:
+            pass
+    return res
+
+
+def log(txt):
+    JOURNAL["lignes"].append(txt)
+
+
+def creer(fiche_page):
+    """fiche_page : {nom, description, type, niveau, pods, prix, icone_png, stats:[{libre, texte, effet, min, max}]}"""
+    from PIL import Image  # noqa: F401  (vérifie que Pillow est là)
+    nom = (fiche_page.get("nom") or "").strip()
+    if not nom:
+        raise ValueError("Donne un nom à l'objet.")
+    if jeu_ouvert():
+        raise ValueError("Ferme complètement le jeu avant de créer l'objet.")
+    type_id = int(fiche_page.get("type") or 9)
+    modele, icone_modele = DONNEES["modeles"].get(type_id, (2469, 9047))
+    gid_existant = int(fiche_page.get("id") or 0)
+    ancien = None
+    if gid_existant:
+        trouve = fiche_de(gid_existant)
+        if not trouve:
+            raise ValueError("On ne modifie que les objets créés par cet outil (pas les objets du jeu). "
+                             "Utilise-le comme modèle : il sera créé sous un nouvel id.")
+        ancien = trouve[0]["objets"][0]
+        modele = ancien.get("modele", modele)
+    fiche = {"effets_maison": [], "objets": []}
+    effets = []
+    occupes = set(DONNEES["effets_ids"])
+    for s in fiche_page.get("stats", []):
+        a, b = int(s.get("min") or 0), int(s.get("max") or 0)
+        if a < 0 or b < 0:
+            raise ValueError("Pas de valeur négative : mets le signe dans le texte (« -#1 cm »).")
+        if s.get("libre"):
+            libre = (s.get("texte") or "").strip()
+            if not libre:
+                continue
+            if "#1" not in libre:
+                libre += " #1"
+            eid = int(s.get("effet") or 0)
+            if not (3100 <= eid <= 3999 and ancien):
+                eid = gui.id_libre(occupes, 3100, 3999)
+            occupes.add(eid)
+            fiche["effets_maison"].append({"id": eid, "texte": libre.replace("#1", "#1{~1~2 à }#2"),
+                                           "priorite": 7000 + len(fiche["effets_maison"])})
+        else:
+            eid = int(s.get("effet") or 0)
+            if eid <= 0:
+                continue
+        effets.append([eid, a, b] if b > a else [eid, a])
+    gid = gid_existant or gui.id_libre(DONNEES["items_ids"], 32200, 32767)
+    obj = {"id": gid, "modele": modele, "nom": nom, "description": (fiche_page.get("description") or "").strip(),
+           "type": type_id, "niveau": int(fiche_page.get("niveau") or 1), "pods": int(fiche_page.get("pods") or 1),
+           "prix": int(fiche_page.get("prix") or 0), "panoplie": -1, "effets": effets}
+    png = fiche_page.get("icone_png")
+    if png and ancien and ancien.get("icone_png") and os.path.basename(ancien["icone_png"]) == os.path.basename(png):
+        obj["icone"], obj["icone_png"] = ancien["icone"], ancien["icone_png"]      # même image : rien à reposer
+    elif png:
+        obj["icone"] = ancien["icone"] if (ancien and ancien.get("icone_png")) else gui.id_libre(DONNEES["icones"], 90100, 99999)
+        obj["icone_png"] = os.path.join(ICONES, os.path.basename(png))
+    elif fiche_page.get("icone"):
+        obj["icone"] = int(fiche_page["icone"])       # icône d'un objet existant, réutilisée
+    else:
+        obj["icone"] = icone_modele
+    fiche["objets"].append(obj)
+    os.makedirs(FICHES, exist_ok=True)
+    slug = re.sub(r"[^a-z0-9]+", "-", nom.lower()).strip("-") or "objet"
+    path = os.path.join(FICHES, f"{slug}-{gid}.json")
+    if ancien:
+        for f in os.listdir(FICHES):          # une seule fiche par id
+            if f.endswith(f"-{gid}.json") and f != os.path.basename(path):
+                os.remove(os.path.join(FICHES, f))
+    json.dump(fiche, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    JOURNAL.update(lignes=[], en_cours=True, fini=False, gid=gid)
+    log(f"==> fiche : {path}")
+    threading.Thread(target=_lancer, args=(path, gid, bool(fiche["effets_maison"]), occupes, obj["icone"]),
+                     daemon=True).start()
+    return gid
+
+
+def _lancer(path, gid, reboot, occupes, icone):
+    def run(cmd, cwd=None):
+        p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        for line in p.stdout:
+            log(line.rstrip())
+        return p.wait()
+    try:
+        rc = run([sys.executable, os.path.join(HERE, "creer-objet.py"), path, "--base"])
+        if rc != 0:
+            log(f"!! creer-objet.py a échoué (code {rc})")
+            return
+        if reboot:
+            log("==> texte libre = nouvel effet : relance du World local (2 à 4 min)…")
+            run(["docker", "compose", "up", "-d", "--no-deps", "--force-recreate", "world"], cwd=gui.ONEAIR)
+            for _ in range(60):
+                time.sleep(5)
+                try:
+                    urllib.request.urlopen("http://127.0.0.1:19000/OneAirAudit/resume", timeout=3)
+                    log("==> World local ONLINE.")
+                    break
+                except Exception:
+                    pass
+            else:
+                log("!! le World ne répond pas encore : vérifier docker logs giny-world")
+        else:
+            log("==> en jeu : tape .items pour recharger les objets.")
+        log(f"==> Objet enregistré : id {gid}. En jeu : .item {gid} 1  (fermer et rouvrir le jeu pour voir le client à jour)")
+        DONNEES["items_ids"].add(gid)
+        DONNEES["effets_ids"] |= occupes
+        DONNEES["icones"].add(icone)
+    finally:
+        JOURNAL["en_cours"] = False
+        JOURNAL["fini"] = True
+
+
+def convertir_image(nom, data_b64):
+    from PIL import Image
+    img = Image.open(io.BytesIO(base64.b64decode(data_b64))).convert("RGBA")
+    w, h = img.size
+    c = min(w, h)
+    img = img.crop(((w - c) // 2, (h - c) // 2, (w - c) // 2 + c, (h - c) // 2 + c))
+    if c > 512:
+        img = img.resize((512, 512), Image.LANCZOS)
+    os.makedirs(ICONES, exist_ok=True)
+    base = re.sub(r"[^a-z0-9]+", "-", os.path.splitext(nom)[0].lower()).strip("-") or "icone"
+    out = f"{base}-{int(time.time())}.png"
+    img.save(os.path.join(ICONES, out), "PNG", optimize=True)
+    return out
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):  # silence
+        pass
+
+    def _json(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _file(self, path, ctype):
+        if not os.path.isfile(path):
+            self.send_response(404); self.end_headers(); return
+        data = open(path, "rb").read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        p = self.path.split("?")[0]
+        if p in ("/", "/index.html"):
+            return self._file(os.path.join(HERE, "index.html"), "text/html; charset=utf-8")
+        if p.startswith("/icones/"):
+            return self._file(os.path.join(ICONES, os.path.basename(p)), "image/png")
+        if p == "/api/donnees":
+            return self._json(200, {
+                "effets": [{"id": i, "nom": n} for i, n in DONNEES["effets"]],
+                "types": [{"id": i, "nom": n} for i, n in DONNEES["types"]],
+                "objets": objets_crees(), "jeu_ouvert": jeu_ouvert(), "en_cours": JOURNAL["en_cours"]})
+        if p == "/api/journal":
+            return self._json(200, JOURNAL)
+        if p == "/api/items":
+            from urllib.parse import parse_qs
+            qs = parse_qs(self.path.split("?")[1] if "?" in self.path else "")
+            q = (qs.get("q") or [""])[0].strip().lower()
+            t = (qs.get("type") or [""])[0]
+            if len(q) < 2 and not t:
+                return self._json(200, [])
+            hits = [o for o in DONNEES["catalogue"] if (not q or q in o["cle"]) and (not t or str(o["type"]) == t)]
+            hits.sort(key=lambda o: (bool(q) and not o["cle"].startswith(q), o["niveau"], o["cle"]))
+            return self._json(200, [{k: o[k] for k in ("id", "nom", "type", "niveau", "icone")} for o in hits[:80]])
+        if p.startswith("/icone-jeu/"):
+            png = icones_jeu().get(os.path.basename(p).replace(".png", ""))
+            if not png:
+                self.send_response(404); self.end_headers(); return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(png)))
+            self.send_header("Cache-Control", "max-age=86400")
+            self.end_headers()
+            self.wfile.write(png)
+            return
+        if p.startswith("/api/objet/"):
+            try:
+                return self._json(200, lire_objet(int(p.rsplit("/", 1)[1])))
+            except Exception as ex:
+                return self._json(400, {"erreur": str(ex)})
+        self.send_response(404); self.end_headers()
+
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+            if self.path == "/api/image":
+                out = convertir_image(body.get("nom") or "icone.png", body["data"])
+                return self._json(200, {"fichier": out, "url": f"/icones/{out}"})
+            if self.path == "/api/creer":
+                with LOCK:
+                    if JOURNAL["en_cours"]:
+                        raise ValueError("Une création est déjà en cours.")
+                    gid = creer(body)
+                return self._json(200, {"gid": gid})
+            self.send_response(404); self.end_headers()
+        except Exception as ex:
+            return self._json(400, {"erreur": str(ex)})
+
+
+def main():
+    print("Chargement des données du client…")
+    charger()
+    print(f"==> http://127.0.0.1:{PORT}  ({len(DONNEES['effets'])} effets, {len(DONNEES['types'])} types)")
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    threading.Timer(0.7, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}")).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

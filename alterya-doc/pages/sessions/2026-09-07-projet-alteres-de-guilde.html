@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Altérés de guilde — Le projet en discussion</title>
+<style>
+:root{--bg:#101c19;--card:#1a2a25;--ink:#f5f4e9;--muted:#bccbc3;--line:#365044;--lime:#d0ee77;--gold:#f3cd89}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1060px;margin:auto;padding:48px 24px 64px}header{padding:32px 0 42px;border-bottom:1px solid var(--line)}.eyebrow{color:var(--lime);text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:.16em}.badge{display:inline-block;border:1px solid var(--line);padding:5px 12px;border-radius:30px;font-size:12px;color:var(--gold);margin-bottom:22px}h1{font-size:clamp(36px,6vw,66px);line-height:1.08;letter-spacing:-.045em;max-width:850px;margin:16px 0 24px}h1 span{color:var(--lime)}h2{font-size:28px;line-height:1.2;letter-spacing:-.025em;margin:0 0 18px}h3{font-size:19px;margin:0 0 10px}p{margin:0 0 16px}.intro{font-size:21px;max-width:780px;color:var(--muted)}.notice{font-size:14px;color:var(--muted);max-width:760px}.section{margin-top:44px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}.card p{font-size:15px;color:var(--muted);margin:0}.num{font-weight:800;color:var(--lime);font-size:13px;display:block;margin-bottom:16px}.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:22px 0}.flow li{padding:22px 18px;background:var(--card);border-top:3px solid var(--lime);border-radius:0 0 12px 12px;font-size:15px}.flow strong{display:block;font-size:17px;margin:8px 0}.flow p{margin:0;color:var(--muted)}.example{padding:26px;border-left:4px solid var(--gold);background:#273025;border-radius:0 14px 14px 0}.example p:last-child{margin:0}.tag{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.list{padding-left:22px;margin:12px 0 0}.list li{margin-bottom:10px}.list li::marker{color:var(--lime)}.muted{color:var(--muted)}.ideas{background:#252b25;border:1px solid #65583f;border-radius:16px;padding:26px}.ideas h3{color:var(--gold)}.question{padding:20px 0;border-bottom:1px solid var(--line)}.question strong{display:block;margin-bottom:5px}.question p{color:var(--muted);font-size:15px;margin:0}.feedback{background:var(--lime);color:#18271c;padding:30px;border-radius:18px;margin-top:38px}.feedback h2{margin-bottom:12px}.feedback p{max-width:780px}.answer{background:#ffffff70;border:1px solid #769649;border-radius:10px;padding:18px;font:inherit;white-space:pre-wrap;margin:20px 0 0;font-size:15px}footer{margin-top:34px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}button{font:inherit;font-weight:650;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px 16px;background:var(--card);color:var(--ink);cursor:pointer}button:hover{border-color:var(--lime)}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}#status{font-size:14px;align-self:center;min-height:1.5em}.feedback button{background:#18271c;color:white}.small{font-size:14px}
+@media(max-width:760px){main{padding:24px 18px 40px}.grid,.split{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.section{margin-top:34px}.intro{font-size:19px}.card{padding:22px}header{padding-top:15px}}
+@media(max-width:420px){.flow{grid-template-columns:1fr}}
+@media print{body{background:white;color:#18271c;font-size:11pt}main{max-width:none;padding:0}header{padding:0 0 20px}h1{font-size:34pt}h1 span,.eyebrow,.num{color:#3d6324}h2{font-size:20pt}.intro{font-size:13pt}.muted,.notice,.intro,.card p,.flow p,.question p,footer{color:#3d4c42}.card,.flow li,.example,.ideas,.feedback{background:#f4f6ed;color:#18271c}.tag,.ideas h3,.badge{color:#70511f}.section{margin-top:24px}.card,.example,.ideas,.question,.feedback{break-inside:avoid}.toolbar{display:none}.answer{background:white;font-size:10pt}footer{font-size:9pt}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">Altérya · Vie de guilde</div>
+<h1>Une collection commune.<br><span>Des percepteurs à défendre ensemble.</span></h1>
+<div class="badge">Proposition ouverte aux avis des joueurs</div>
+<p class="intro">Et si on pouvait farmer des Altérés pour sa guilde, les mettre en commun et composer avec eux les équipes de nos percepteurs ?</p>
+<p class="notice">Cette page présente le projet envisagé. Elle n’annonce pas sa disponibilité en jeu : les règles et l’équilibrage restent à discuter avec les joueurs et l’équipe.</p>
+<div class="toolbar"><button type="button" onclick="window.print()">Imprimer / enregistrer en PDF</button></div>
+</header>
+
+<section class="section" aria-labelledby="idee"><h2 id="idee">L’idée en une minute</h2>
+<div class="grid">
+<article class="card"><span class="num">01 · RASSEMBLER</span><h3>Une collection de guilde</h3><p>Dans l’onglet <strong>Personnalisation</strong>, on retrouverait les Altérés déposés par les membres, dans une présentation proche de la collection personnelle accessible depuis les sorts.</p></article>
+<article class="card"><span class="num">02 · COMPOSER</span><h3>Une équipe par percepteur</h3><p>À la pose, on choisirait ses défenseurs parmi les Altérés disponibles de la guilde. Un même exemplaire ne pourrait être affecté qu’à <strong>un seul percepteur</strong>.</p></article>
+<article class="card"><span class="num">03 · RETROUVER</span><h3>Des Altérés conservés</h3><p>Après la mort ou la récolte du percepteur, ses Altérés redeviendraient disponibles dans la collection de guilde. <strong>Ils ne seraient pas perdus.</strong></p></article>
+</div></section>
+
+<section class="section" aria-labelledby="fonctionnement"><h2 id="fonctionnement">Comment ça se passerait ?</h2>
+<ol class="flow">
+<li><span class="num">1</span><strong>On dépose</strong><p>Un membre choisit un Altéré dans son sac, non équipé. Après confirmation, il est transféré de sa collection personnelle vers celle de la guilde.</p></li>
+<li><span class="num">2</span><strong>On choisit l’équipe</strong><p>Lorsqu’un membre autorisé pose un percepteur, une fenêtre propose les Altérés disponibles de la guilde.</p></li>
+<li><span class="num">3</span><strong>On réserve les défenseurs</strong><p>Les Altérés sélectionnés sont marqués « affectés ». Ils ne peuvent pas équiper un autre percepteur en même temps.</p></li>
+<li><span class="num">4</span><strong>Ils reviennent disponibles</strong><p>Mort ou récolte du percepteur : l’équipe est libérée dans la collection commune, prête pour une nouvelle affectation.</p></li>
+</ol>
+<div class="example"><span class="tag">Un exemple concret</span><p>La guilde possède <strong>deux Flambourous</strong>. Elle peut en affecter un au percepteur A et l’autre au percepteur B. Avec un seul Flambourou, elle devrait choisir lequel des deux percepteurs en profite.</p><p>Si A est vaincu, son Flambourou revient disponible dans la collection de guilde. Celui de B reste affecté à B.</p></div>
+<p class="small muted" style="margin-top:14px">La réservation concerne chaque exemplaire, pas toute son espèce. La taille des équipes — trois, quatre, cinq ou six Altérés — n’est pas encore décidée.</p>
+</section>
+
+<section class="section split" aria-label="Intérêt collectif et organisation">
+<article class="card"><h2>Pourquoi le faire ?</h2><ul class="list"><li>Donner un objectif au <strong>farm collectif</strong>.</li><li>Construire plusieurs équipes et varier les compositions.</li><li>Permettre à chacun de contribuer à la défense de sa guilde.</li><li>Créer de petites missions : chercher une espèce, un meilleur exemplaire ou compléter une équipe.</li></ul></article>
+<article class="card"><h2>Une gestion par les rangs</h2><p>Des droits distincts détermineraient qui peut déposer des Altérés, composer les équipes et effectuer des retraits si ceux-ci sont autorisés.</p><ul class="list"><li>Un statut clair : <strong>disponible ou affecté</strong>.</li><li>Le nom du déposant et le percepteur concerné.</li><li>Un historique des mouvements et affectations.</li><li>Des équipes conservées après une déconnexion ou un redémarrage.</li></ul></article>
+</section>
+
+<section class="section" aria-labelledby="combat"><h2 id="combat">Et les combats de percepteurs ?</h2>
+<div class="ideas"><span class="tag">Une piste à discuter</span><h3 style="margin-top:12px">Le percepteur comme invocateur</h3><p>On imagine un percepteur accompagné de sa propre équipe d’Altérés, avec éventuellement des sorts de soutien. Les joueurs pourraient aussi rejoindre la défense et combattre à leurs côtés.</p><p class="muted">L’objectif serait de proposer des affrontements adaptés à Osatopia. Le nombre de participants, le contrôle des Altérés et les sorts du percepteur restent à définir : cette partie n’est pas une règle arrêtée.</p></div>
+</section>
+
+<section class="section" aria-labelledby="bonus"><h2 id="bonus">Quelle place pour les dons et les bonus ?</h2>
+<p class="muted">Le système de dons et d’achats de bonus pourrait accompagner ce projet. Deux pistes sont envisagées :</p>
+<div class="split"><article class="card"><h3>Renforcer les percepteurs</h3><p>La guilde utiliserait ses contributions pour améliorer leurs capacités. Les effets, les plafonds et les prix seraient à équilibrer.</p></article><article class="card"><h3>Encourager à jouer ensemble</h3><p>Des bonus pour les joueurs pourraient s’activer lorsqu’un certain nombre de membres de la guilde participent au même combat.</p></article></div>
+<p class="small muted" style="margin-top:14px">Ce sont des alternatives à discuter, pas deux avantages déjà promis ni automatiquement cumulés.</p>
+</section>
+
+<section class="section" aria-labelledby="avis"><h2 id="avis">Les décisions à prendre ensemble</h2>
+<div class="question"><strong>Combien d’Altérés par équipe ?</strong><p>Trois, quatre, cinq ou six ? Quel format donnerait des combats intéressants sans les rendre trop longs ?</p></div>
+<div class="question"><strong>Peut-on récupérer un Altéré déposé ?</strong><p>Don définitif, retrait réservé au déposant ou retrait par des membres autorisés ? Dans tous les cas, un Altéré affecté devrait d’abord être libéré.</p></div>
+<div class="question"><strong>Quelles caractéristiques pour les défenseurs ?</strong><p>Faut-il conserver leur niveau, leurs IV et leurs améliorations ? Quelle base utiliser pour les bonus normalement hérités du personnage : une valeur commune ou une progression de guilde ?</p></div>
+<div class="question"><strong>Peut-on modifier l’équipe après la pose ?</strong><p>Autoriser les changements sur place, hors préparation et hors combat, ou demander de récolter puis reposer le percepteur ?</p></div>
+<div class="question"><strong>Comment les joueurs participeraient-ils à la défense ?</strong><p>Combien pourraient rejoindre le combat ? Qui contrôlerait les Altérés du percepteur ? Aurait-il des sorts de soutien ?</p></div>
+<div class="question"><strong>Que deviennent les dépôts si un membre part ?</strong><p>Il faut prévoir le départ ou l’exclusion d’un membre et la dissolution d’une guilde. La restitution aux déposants lors d’une dissolution est une possibilité à discuter.</p></div>
+<div class="question"><strong>À quoi devraient servir les bonus de guilde ?</strong><p>Améliorer les percepteurs, favoriser les combats entre membres, ou une autre proposition ?</p></div>
+</section>
+
+<section class="feedback" aria-labelledby="retour"><h2 id="retour">Votre avis nous aide à choisir</h2><p>Pas besoin de répondre à tout. Dites-nous ce qui vous donnerait envie de participer, ce qui vous inquiète et ce que vous changeriez. Un exemple concret est toujours utile.</p>
+<div class="answer" id="reply">Mon avis sur la collection d’Altérés de guilde :
+• Ce qui me plaît :
+• Ce que je changerais :
+• Ma taille d’équipe préférée, et pourquoi :
+• Mon avis sur les retraits et les droits :
+• Mon avis sur les combats et les bonus :
+• Un risque d’abus ou une idée à ajouter :</div>
+<div class="toolbar"><button type="button" id="copy">Copier le modèle de réponse</button><span id="status" role="status" aria-live="polite"></span></div>
+<p class="small" style="margin:14px 0 0">Cette page ne recueille et n’envoie aucune réponse. Copiez le modèle et partagez votre avis dans la discussion où le projet est présenté.</p>
+</section>
+<footer>Altérya · Proposition de collection d’Altérés de guilde · Version de discussion du 7 septembre 2026.<br>Les règles définitives et une éventuelle date de mise en jeu seront annoncées séparément.</footer>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click',async function(){
+ const text=document.getElementById('reply').innerText;
+ const status=document.getElementById('status');
+ try{await navigator.clipboard.writeText(text);status.textContent='Modèle copié. Tu peux le coller dans la discussion.';}
+ catch(e){const selection=window.getSelection();const range=document.createRange();range.selectNodeContents(document.getElementById('reply'));selection.removeAllRanges();selection.addRange(range);status.textContent='Texte sélectionné : utilise Ctrl+C (ou Copier sur mobile).';}
+});
+</script></body></html>

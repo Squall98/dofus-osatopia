@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fais la complète — Alterya"
+  short_description: "Prod, reboot, annonces et clôture des bugs validés"
+  default_prompt: "Utilise $fais-la-complete pour livrer les correctifs Alterya validés du chantier courant."

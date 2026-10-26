@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idées des membres — #chat Altérya</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --card:#fff; --ink:#2a2520; --muted:#7a7066; --line:#e7e0d6;
+    --accent:#b4532a; --ok:#2f7d4f; --okbg:#e5f3ea; --warn:#9a6b00; --warnbg:#fbf1d9;
+    --no:#8a3b3b; --nobg:#f6e3e3; --tag:#efe9e0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b1917; --card:#252220; --ink:#ece6de; --muted:#a39889; --line:#37322d;
+      --accent:#e0804f; --ok:#7fcf9c; --okbg:#1f3328; --warn:#e6c065; --warnbg:#3a3120;
+      --no:#e39a9a; --nobg:#3b2424; --tag:#302b27; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:32px 20px 60px}
+  header h1{margin:0 0 4px;font-size:28px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted)}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:20px;color:var(--accent)}
+  .stat span{font-size:12px;color:var(--muted)}
+  .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+  .tools input{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+  .tools button{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+  .tools button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+  nav.toc a{font-size:13px;color:var(--accent);text-decoration:none;background:var(--tag);padding:4px 10px;border-radius:99px}
+  section{margin-top:28px}
+  section h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  section h2 .n{font-size:12px;color:var(--muted);font-weight:400}
+  .idea{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+  .idea.ok{border-left-color:var(--ok)} .idea.encours{border-left-color:var(--warn)} .idea.non{border-left-color:var(--no)}
+  .idea .t{font-weight:600}
+  .idea .d{margin:3px 0 6px;color:var(--ink)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+  .who{background:var(--tag);padding:2px 8px;border-radius:99px}
+  .st{padding:2px 8px;border-radius:99px;font-weight:600}
+  .st.ok{background:var(--okbg);color:var(--ok)}
+  .st.encours{background:var(--warnbg);color:var(--warn)}
+  .st.non{background:var(--nobg);color:var(--no)}
+  .st.ouvert{background:var(--tag);color:var(--muted)}
+  .rep{margin-top:6px;font-size:13px;color:var(--muted);font-style:italic}
+  .note{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:30px;color:var(--muted);font-size:14px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>💡 Idées des membres — salon #chat</h1>
+  <p>Discord Altérya · 1 323 messages lus du 15 août au 11 septembre 2026 · relevé du 11 septembre</p>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="Chercher (pseudo, mot-clé…)">
+  <button data-f="all" class="on">Toutes</button>
+  <button data-f="ouvert">À décider</button>
+  <button data-f="encours">Promis / en cours</button>
+  <button data-f="ok">Fait</button>
+  <button data-f="non">Écarté</button>
+</div>
+<nav class="toc" id="toc"></nav>
+<main id="main"></main>
+
+<div class="note">
+  <b>À savoir.</b> Le 25 août, l'équipe a demandé de poster les idées dans <b>#suggestions</b> : ce salon en contient sûrement d'autres (dont le combat auto de Noctasia).
+  Presque aucune idée nouvelle dans #chat après le 3 septembre : les échanges portent surtout sur l'ouverture et le choix de classe.
+</div>
+</div>
+
+<script>
+const S={ok:"Fait",encours:"Promis / en cours",non:"Écarté",ouvert:"À décider"};
+const DATA=[
+ ["🏆 Contenu endgame",[
+  ["Songes spéciaux Osatopia","Chaque étage : des altérés, puis des légendaires de plus en plus forts en montant (façon Tour de combat Pokémon Émeraude).","Lox, Enuton","16 août","ouvert","Gueks : « Ahh j'avoue, pas mal »"],
+  ["Gros boss façon Mewtwo, doubles boss, ligue difficile","Des combats de boss marquants et une ligue exigeante comme sur Osatopia.","Lox","16 août","ouvert"],
+  ["Tour du combattant","Étages de monstres de plus en plus durs, sans pouvoir changer sa compo entre deux étages.","mcnito-Marlon","17 août","ouvert"],
+  ["Mode « RPG »","Un système inspiré du jeton troll de la 1.29.","mcnito-Marlon","17 août","ouvert"],
+  ["Raids d'altérés surboostés","Versions boostées de certains altérés, impossibles en solo, avec de bons loots endgame.","mcnito-Marlon","17 août","ouvert"],
+  ["Badges d'arène avec niveau plafond","Ex. : bloqué au niveau 30 tant qu'on n'a pas battu le champion de l'arène.","Noctasia","25 août","ouvert","Marlon : pas de cap sur Osatopia, seulement des arènes avec bonus"]
+ ]],
+ ["🐾 Altérés",[
+  ["Shinys","Pour la longévité des collectionneurs.","mcnito-Marlon, Zilde","17 août · 11 sept.","ok","Réponse : ce sont les Kromas"],
+  ["Ajouter les altérés d'Osatopia 1","Mix Osa 1 + Osa 2 dans le Mobédex.","Enuton, VidaLoca, Marlon…","24 août","ok","Fait le 25 août (257 altérés) — il manque encore leurs Kromas"],
+  ["Version Osa 1 des meilleurs altérés","Garder les versions Osa 1 des tops (Mutapin sans Ultrapin, Valdingrume, Javache), Osa 2 pour le reste.","mcnito-Marlon","21 août","ouvert"],
+  ["Remettre certains altérés","Lycradi (soin) et Aspimouette (placement) ; Magmacaque (Don Goro, im_k7 « version OP »).","VidaLoca, Don Goro, im_k7","21 août · 11 sept.","ouvert"],
+  ["Rééquilibrer les altérés faibles","Retravailler les sorts peu jouables pour varier les équipes : un serveur durable ne doit pas avoir une seule compo.","Squall, Enuton","24 août","encours","Gueks : l'équilibrage se fera pendant la bêta"],
+  ["Renommer ses altérés","Donner un nom personnalisé à ses créatures.","Squall","24 août","ouvert"],
+  ["Système de « CT »","Apprendre des compétences précises à ses altérés.","Noctasia","25 août","ouvert","Marlon : la libération / la Cawotte jouent déjà ce rôle"],
+  ["Combos de sorts","Un sort pose une marque, un autre la fait exploser.","Noctasia","25 août","ouvert"],
+  ["Réactions élémentaires","Cumul eau + cumul électrique → grosse réaction de dégâts.","Noctasia","25 août","non","Marlon, Enuton : trop poussé"],
+  ["Plus d'infos dans le Mobédex du site","Valeurs des passifs (boost dommages / puissance, protection neutre…).","mcnito-Marlon","31 août","encours","Gueks : « je vais essayer de modif ce soir »"],
+  ["Animations des sorts d'invocation","Voir les animations des sorts des invocations.","WdKhalifa","11 sept.","ouvert"]
+ ]],
+ ["⚔️ Combat",[
+  ["Combat automatique / idle","Farmer les combats simples en auto (une suggestion a été postée).","Noctasia","25 août","ouvert","Avis partagés : Marlon et Enuton contre (« c'est un bot »), zeekerzi et alexapin pour la libération façon officiel. Gueks : pas son style, mais ouvert si c'est très demandé"]
+ ]],
+ ["🎒 Équipement, drop et économie",[
+  ["Drop d'items plutôt que PNJ vendeurs","Lox veut du drop ; Enuton préférait des PNJ.","Lox, Enuton","18 août","ok","Gueks a choisi le drop"],
+  ["Fusion de rareté","3 items identiques → 1 amélioré (+25 % stats), 3 améliorés → +50 %.","Apark","22 août","ouvert"],
+  ["Pas trop de rareté","Éviter de refaire 15 fois le même donjon.","Lox","22 août","ouvert"],
+  ["Rareté d'objets + meilleures chances d'exo","Système de rareté et exo plus facile en forgemagie.","lyrad972","21 août","ouvert"],
+  ["Booster un peu le drop d'équipement","Inquiétude aussi sur le taux « divisé par 2 ».","mcnito-Marlon, im_k7","22 août · 11 sept.","ouvert","Gueks : c'est /2 par rapport au Temporis officiel, pas au jeu classique"],
+  ["Taux de capture","30 % de base risque de frustrer (50 % sur l'officiel).","Lox","25 août","ouvert","Gueks : 30 % pour l'instant, à voir en test ; les croquettes ajoutent des %"],
+  ["Éviter que la PP pousse tout le monde à jouer eau","Quelque chose pour que la prospection ne soit pas réservée à l'élément eau.","Killax-D","11 sept.","encours","Squall-BBD : « oui » (sans détail)"]
+ ]],
+ ["🛒 Boutique, votes et soutien",[
+  ["Boutique non pay-to-win","Seulement cosmétique ou confort (Kromas…) ; au pire récompenses ou temps de jeu.","mcnito-Marlon","23 août","encours","Gueks : « ça ne sera vraiment pas un pay2win »"],
+  ["Parchotage et abonnement via les points de vote","Pouvoir tout obtenir en votant.","Squall","23 août","ouvert"],
+  ["Boutique : corne de ralliement, changement de classe illimité","En ogrines de vote ou en euros, pour soutenir le serveur.","Lox","25 août","ouvert"],
+  ["Potions de changement de classe","Comme sur Temporis, pour adapter sa classe avant chaque combat.","mcnito-Marlon","25 août","ouvert"],
+  ["Popo de reroll gratuite si une classe est buguée","Le temps de corriger la classe.","im_k7","11 sept.","ouvert"],
+  ["Ouvrir la bêta avant de pousser les votes","Puis motiver avec « votez = X ogrines ».","Lox","18 août","ok","Ogrines de vote actives depuis le 1er septembre"],
+  ["Ne pas casser le début du serveur avec les votes accumulés","Adapter la boutique en conséquence.","Stef","7 sept.","ouvert"],
+  ["Bot Discord de rappel de vote en MP","Toutes les 1 h 30.","Noctasia","31 août","ouvert","Gueks : « Tu voudrais ? » — pas en place"],
+  ["Compteur RPG Paradize à 3 h sur le site","Le compteur du site n'est pas aligné sur celui de RPG Paradize.","Gismow","31 août","ouvert"],
+  ["Paiement Paysafecard","En plus de PayPal, CB et crypto.","Nounours","11 sept.","ouvert","Gueks : ouvrir un ticket"]
+ ]],
+ ["🧪 Bêta et organisation",[
+  ["Bêta fermée ou ouverte","Fermée quelques jours au début (Lox, Gnifts) ; ouverte pour plus de retours (J I R E N, Sanyu).","Lox, Gnifts, J I R E N, Sanyu","18–22 août","ok","Bêta fermée retenue"],
+  ["Zone « duty free » pour la bêta","Pour tester objets et boss sans tout farmer.","mcnito-Marlon","22 août","ouvert"],
+  ["Faille des bonbons d'XP à surveiller","Sur l'officiel, déco/reco en combat cumulait le bonus.","mcnito-Marlon","22 août","ouvert"],
+  ["Monocompte","Plus d'interactions sur un petit serveur.","Enuton, Marlon, Sridor…","18–20 août","ok","Serveur monocompte"],
+  ["Événements pour gagner des croquettes","Comme les drops Twitch.","Sanyu","21 août","encours","Squall-BBD : événements manuels et automatiques prévus"]
+ ]],
+ ["📣 Communication et visibilité",[
+  ["Pub sur X et Instagram","VidaLoca a déjà tweeté et monté une vidéo ; Marlon propose Instagram.","VidaLoca, mcnito-Marlon","22 août","encours"],
+  ["Stream du jeu en vocal","Montrer du gameplay aux non-testeurs.","Squall","7 sept.","ok","Fait le 7 septembre"],
+  ["Sources pour les données Osa 1","gamosaurus, Breakflip, millenium, osatopia.fr, dofusdb, Wayback Machine.","VidaLoca, Marlon, Zekariel","21 août","ouvert"],
+  ["Google Doc des combos","Stratégies, pour et contre de chaque combo.","Noctasia","26 août","ouvert"]
+ ]]
+];
+
+const main=document.getElementById('main'),toc=document.getElementById('toc');
+const count={ok:0,encours:0,non:0,ouvert:0};let total=0;
+DATA.forEach(([cat,items],i)=>{
+  const id='c'+i;
+  toc.insertAdjacentHTML('beforeend',`<a href="#${id}">${cat}</a>`);
+  const sec=document.createElement('section');sec.id=id;
+  sec.innerHTML=`<h2>${cat} <span class="n">${items.length} idée${items.length>1?'s':''}</span></h2>`;
+  items.forEach(([t,d,who,date,st,rep])=>{
+    count[st]++;total++;
+    sec.insertAdjacentHTML('beforeend',`<div class="idea ${st}" data-st="${st}">
+      <div class="t">${t}</div><div class="d">${d}</div>
+      <div class="meta"><span class="st ${st}">${S[st]}</span><span class="who">👤 ${who}</span><span>📅 ${date}</span></div>
+      ${rep?`<div class="rep">↳ ${rep}</div>`:''}</div>`);
+  });
+  main.appendChild(sec);
+});
+document.getElementById('stats').innerHTML=
+  `<div class="stat"><b>${total}</b><span>idées</span></div>`+
+  Object.keys(S).map(k=>`<div class="stat"><b>${count[k]}</b><span>${S[k]}</span></div>`).join('');
+
+let filt='all';
+function apply(){
+  const q=document.getElementById('q').value.toLowerCase();
+  document.querySelectorAll('section').forEach(sec=>{
+    let vis=0;
+    sec.querySelectorAll('.idea').forEach(el=>{
+      const show=(filt==='all'||el.dataset.st===filt)&&(!q||el.textContent.toLowerCase().includes(q));
+      el.classList.toggle('hidden',!show);if(show)vis++;
+    });
+    sec.classList.toggle('hidden',!vis);
+  });
+}
+document.querySelectorAll('.tools button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tools button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');filt=b.dataset.f;apply();
+});
+document.getElementById('q').oninput=apply;
+</script>
+</body>
+</html>

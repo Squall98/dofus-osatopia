@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Journal — outil de création, 16 au 18 septembre 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin:0; background:#1b1d14; color:#e8e6d8; font:16px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { color:#b6e23a; font-size:26px; margin:0 0 4px; } .date { color:#9a9c8c; margin-bottom:24px; }
+  h2 { color:#b6e23a; font-size:18px; margin:30px 0 10px; border-bottom:1px solid #4a5230; padding-bottom:6px; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:15px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid #333a22; vertical-align:top; }
+  th { color:#9a9c8c; font-weight:600; font-size:13px; text-transform:uppercase; }
+  code { background:#141610; border:1px solid #4a5230; border-radius:4px; padding:1px 6px; color:#e9c14a; }
+  .ok { color:#8ee05a; } .attente { color:#e9c14a; } .ko { color:#ff7b7b; }
+  li { margin-bottom:6px; }
+  .bloc { background:#262a1c; border:1px solid #4a5230; border-radius:10px; padding:14px 18px; margin:12px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Outil de création d'objets, de PNJ et de monstres</h1>
+  <div class="date">Journal du 16 au 18 septembre 2026 · tout est en local, rien n'est en production</div>
+
+  <div class="bloc">
+    <b>En une phrase :</b> tu peux fabriquer depuis une page web (<code>http://127.0.0.1:7820</code>, lancée par
+    <code>Creer-un-objet-HTML.bat</code>) des équipements, des consommables, des bonbons, des panoplies, des familiers,
+    des PNJ et des monstres, sans toucher à un fichier. L'altéré est en pause, sur ta demande.
+  </div>
+
+  <h2>Ce qui existe, onglet par onglet</h2>
+  <table>
+    <tr><th>Onglet</th><th>Ce qu'il fait</th><th>Preuve en jeu</th></tr>
+    <tr><td>Équipement</td><td>Stats du jeu avec autocomplétion, textes libres (vert, rouge s'ils commencent par « - », avec ou sans chiffre), icône glissée dans n'importe quel format, modèle depuis le catalogue, modification d'un objet du jeu en place.</td><td class="ok">Oui (anneau, icône, texte libre)</td></tr>
+    <tr><td>Objet à effet</td><td>Préréglages (potion, pain, parchemins, bourse, rappel, titre, émote), plusieurs effets, niveau minimum.</td><td class="attente">Pas encore</td></tr>
+    <tr><td>Bonbon</td><td>Bonus pendant N combats, même mécanisme que les Shigekax. A demandé une petite règle générique dans le serveur local.</td><td class="attente">Pas encore — <code>.item 32432 1</code></td></tr>
+    <tr><td>Familier / Monture</td><td>Apparence de n'importe quel monstre, taille en %, ou ton propre squelette (numéro ou fichier .swl installé par la page).</td><td class="attente">Pas encore — <code>.item 32609 1</code></td></tr>
+    <tr><td>Panoplie</td><td>Pièces créées ici ou objets du jeu, bonus par palier, import et modification des 666 panoplies du jeu.</td><td class="attente">Pas encore</td></tr>
+    <tr><td>PNJ</td><td>Nom, apparence, dialogue à réponses (fermer, suite, don d'objet, kamas, téléport, banque), boutique, pose à la position d'un personnage.</td><td class="ok">Oui (Squall le Colporteur)</td></tr>
+    <tr><td>Monstre</td><td>Clone d'un monstre du jeu : nom, apparence, taille, vie, caractéristiques, XP, kamas, butin custom, zones.</td><td class="ok">Oui (Bouftou Enragé, <code>.monsters 20173</code>)</td></tr>
+  </table>
+
+  <h2>Ce qui a cassé en route, et ce que j'en ai tiré</h2>
+  <ul>
+    <li><b>Le lanceur <code>2-Jouer.bat</code> ne marchait plus</b> : son script avait disparu quand le client de test a été resynchronisé le 15. Recréé, avec connexion automatique, et une copie de secours dans <code>alterya-doc/outils/client-local/</code>.</li>
+    <li><b>Une valeur négative (-20) bloquait l'outil</b> dans une boucle sans fin. Le jeu refuse de toute façon une valeur négative : le signe se met dans le texte. L'outil le dit maintenant clairement.</li>
+    <li><b>J'ai cassé la page une fois</b> avec une apostrophe (« c'est ») dans un texte d'aide. Depuis, je valide le script de la page avant chaque rechargement.</li>
+    <li><b>Deux serveurs de la page sur le même port</b> : un ancien processus répondait à la place du nouveau. Je tue désormais tous les anciens avant de relancer.</li>
+    <li><b>L'image de l'infobulle était vide</b> : c'est un second fichier, à part de l'icône d'inventaire. L'outil fabrique maintenant les deux.</li>
+  </ul>
+
+  <h2>Altéré : en pause</h2>
+  <p>Rien n'est écrit. J'ai seulement relevé la recette à partir de ton essai « Nyx » : un altéré, c'est cinq pièces liées (monstre, sort d'invocation et ses niveaux, certificat, gabarit, zones). Tout est noté dans le mode d'emploi de l'outil pour reprendre sans refaire l'enquête.</p>
+  <p class="attente"><b>Un point à vérifier sur Nyx :</b> les effets de son sort d'invocation, clonés du Gouledogue, portent encore l'identifiant du monstre Gouledogue (7522). Si l'invocation fait apparaître un Gouledogue au lieu de Nyx, c'est là qu'il faut regarder. Je n'ai pas vérifié lequel décide, du sort ou du gabarit.</p>
+  <p>Pour ne pas marcher sur ton test, mon outil ne distribue plus d'identifiants d'objet au-dessus de 32671 : la plage 32672-32767 reste à Nyx.</p>
+
+  <h2>État des lieux</h2>
+  <ul>
+    <li>Docker local : <b>laissé allumé</b>, ton essai tourne dessus. World en ligne, aucune exception au dernier démarrage.</li>
+    <li>Code serveur modifié, <b>en local seulement</b> : la règle générique des bonbons (<code>OneAirShigekax</code> et <code>OneAirItemUses</code>), avec sauvegardes datées. Jamais greffé sur la VM.</li>
+    <li>Passer un objet en production demandera un lot de greffe : client signé, SQL, et ce code serveur pour les bonbons. Le bouton « Prod » prépare déjà le dossier, sans rien déployer.</li>
+    <li>Mode d'emploi : <code>alterya-doc/outils/creer-objet/LISEZ-MOI.md</code>. État du projet : <code>alterya-doc/REPRENDRE.md</code>.</li>
+  </ul>
+
+  <h2>Questions en attente</h2>
+  <ul>
+    <li>Sous quelle forme ton outil de créatures sortira-t-il ses fichiers : un <code>.swl</code> prêt, ou des images à monter ? L'onglet Familier accepte déjà un <code>.swl</code>, mais je n'ai pas pu l'essayer avec un vrai fichier.</li>
+    <li>Quatre essais restent à voir en jeu quand tu auras le temps : le bonbon, le familier, une panoplie, un consommable à titre ou émote.</li>
+  </ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+{
+  "effets_maison": [],
+  "objets": [],
+  "pnjs": [
+    {
+      "id": 8673,
+      "nom": "Squall le Colporteur",
+      "sexe": 0,
+      "look_client": "{1|120,2188,1199|5=#f5cc20,2=#515032,4=#fac109,1=#ebdfc0,3=#ac2942|160}",
+      "look_serveur": "{1|120,2188,1199|1=16108576,2=5328946,3=16433417,4=15458240,5=11282754|160}",
+      "messages": [
+        {
+          "id": 9000001,
+          "texte": "Salut l'ami ! J'ai des trucs pas très légaux à vendre. Et un cadeau pour toi.",
+          "reponses": [
+            {
+              "id": 9000002,
+              "texte": "Un cadeau ? Je prends.",
+              "action": "AddItem",
+              "p1": "32432",
+              "p2": "1"
+            },
+            {
+              "id": 9000003,
+              "texte": "Parle-moi de toi.",
+              "action": "ContinueDialog",
+              "p1": "9000004",
+              "p2": ""
+            },
+            {
+              "id": 9000006,
+              "texte": "Non merci.",
+              "action": "None",
+              "p1": "",
+              "p2": ""
+            }
+          ]
+        },
+        {
+          "id": 9000004,
+          "texte": "Je suis le roi de la contrebande d'Astrub. Ne le répète pas.",
+          "reponses": [
+            {
+              "id": 9000005,
+              "texte": "Promis.",
+              "action": "None"
+            }
+          ]
+        }
+      ],
+      "boutique": [
+        32609,
+        32432
+      ],
+      "jeton": 0,
+      "poses": [
+        {
+          "spawn": 9000007,
+          "map": 191106052,
+          "cell": 426,
+          "direction": "DIRECTION_SOUTH_EAST",
+          "deplacer": true
+        }
+      ],
+      "page": {
+        "nom": "Squall le Colporteur",
+        "sexe": 0,
+        "look_client": "{1|120,2188,1199|5=#f5cc20,2=#515032,4=#fac109,1=#ebdfc0,3=#ac2942|160}",
+        "look_serveur": "{1|120,2188,1199|1=16108576,2=5328946,3=16433417,4=15458240,5=11282754|160}",
+        "look_nom": "Soukawa le Marchand",
+        "parle": true,
+        "accueil": "Salut l'ami ! J'ai des trucs pas très légaux à vendre. Et un cadeau pour toi.",
+        "reponses": [
+          {
+            "texte": "Un cadeau ? Je prends.",
+            "action": "objet",
+            "p1": "32432",
+            "p2": "1"
+          },
+          {
+            "texte": "Parle-moi de toi.",
+            "action": "suite",
+            "suite": "Je suis le roi de la contrebande d'Astrub. Ne le répète pas.",
+            "fin": "Promis."
+          },
+          {
+            "texte": "Non merci.",
+            "action": "fermer"
+          }
+        ],
+        "boutique": [
+          32609,
+          32432
+        ],
+        "pose": {
+          "map": 191106052,
+          "cell": 426,
+          "direction": "DIRECTION_SOUTH_EAST"
+        }
+      }
+    }
+  ]
+}

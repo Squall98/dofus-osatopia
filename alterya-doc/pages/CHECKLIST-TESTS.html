@@ -1,0 +1,282 @@
+<title>Checklist de test Alteria</title>
+<style>
+  :root {
+    --ground:#f4f7f5; --surface:#ffffff; --surface-alt:#eef3f0;
+    --ink:#101a16; --ink-soft:#4e5c56; --ink-faint:#7b8a84;
+    --line:#dce5e0; --line-strong:#c3d1ca;
+    --accent:#00885c; --accent-soft:#e2f2ea;
+    --alerte:#b0791e; --alerte-bg:#fbf3e2; --stop:#b03a3a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0d1412; --surface:#141d1a; --surface-alt:#1a2521;
+      --ink:#e6ede9; --ink-soft:#a3b1ab; --ink-faint:#7d8a85;
+      --line:#26302c; --line-strong:#35423d;
+      --accent:#35d29a; --accent-soft:#122a22;
+      --alerte:#e7b24a; --alerte-bg:#2a2114; --stop:#f08a8a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0d1412; --surface:#141d1a; --surface-alt:#1a2521;
+    --ink:#e6ede9; --ink-soft:#a3b1ab; --ink-faint:#7d8a85;
+    --line:#26302c; --line-strong:#35423d;
+    --accent:#35d29a; --accent-soft:#122a22;
+    --alerte:#e7b24a; --alerte-bg:#2a2114; --stop:#f08a8a;
+  }
+  * { box-sizing:border-box; }
+  body {
+    background:var(--ground); color:var(--ink); margin:0; padding:0 1.2rem 6rem;
+    font:400 17px/1.65 Georgia,"Iowan Old Style","Times New Roman",serif;
+  }
+  main { max-width:50rem; margin:0 auto; }
+  h1,h2,h3,.eyebrow,.num,th,.chip,.meta,.geste { font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif; }
+  code,.mono { font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; font-size:.88em; }
+
+  header { padding:3.2rem 0 0; }
+  .eyebrow { font-size:.74rem; font-weight:600; letter-spacing:.13em; text-transform:uppercase; color:var(--accent); margin:0 0 .7rem; }
+  h1 { font-size:clamp(1.9rem,5vw,2.6rem); font-weight:700; letter-spacing:-.025em; line-height:1.08; margin:0 0 .9rem; text-wrap:balance; }
+  .chapo { font-size:1.08rem; color:var(--ink-soft); margin:0; max-width:42rem; }
+  .meta { font-size:.82rem; color:var(--ink-faint); margin:1.5rem 0 0; padding-top:1rem; border-top:1px solid var(--line); }
+
+  h2 { font-size:1.38rem; font-weight:700; letter-spacing:-.02em; margin:3.6rem 0 .3rem; text-wrap:balance; }
+  h2::before { content:""; display:block; width:2.4rem; height:3px; background:var(--accent); margin-bottom:1.1rem; border-radius:2px; }
+  h2 + .sous { font-family:"Segoe UI",-apple-system,sans-serif; font-size:.88rem; color:var(--ink-faint); margin:0 0 1.6rem; }
+
+  .test {
+    background:var(--surface); border:1px solid var(--line); border-radius:4px;
+    padding:1.1rem 1.3rem; margin:0 0 .9rem;
+    display:grid; grid-template-columns:1.6rem 1fr; gap:0 .9rem; align-items:start;
+  }
+  .test.priorite { border-left:4px solid var(--alerte); background:var(--alerte-bg); }
+  .case {
+    width:1.15rem; height:1.15rem; margin-top:.28rem;
+    border:2px solid var(--line-strong); border-radius:3px; background:var(--ground);
+  }
+  .test h3 { font-size:1rem; font-weight:650; margin:0 0 .5rem; letter-spacing:-.01em; }
+  .test p { margin:0 0 .5rem; font-size:.96rem; color:var(--ink-soft); }
+  .test p:last-child { margin-bottom:0; }
+  .geste { font-size:.86rem; color:var(--ink); background:var(--surface-alt); border:1px solid var(--line);
+           border-radius:3px; padding:.5rem .7rem; margin:0 0 .6rem; }
+  .test.priorite .geste { background:var(--ground); }
+  .attendu { color:var(--accent); font-weight:600; }
+  .bug { color:var(--stop); font-weight:600; }
+
+  .encadre { background:var(--surface-alt); border:1px solid var(--line); border-radius:4px; padding:1.2rem 1.4rem; margin:2rem 0 0; }
+  .encadre p { font-size:.95rem; color:var(--ink-soft); margin:0 0 .7rem; }
+  .encadre p:last-child { margin-bottom:0; }
+  .encadre strong { color:var(--ink); }
+
+  footer { margin-top:4rem; padding-top:1.3rem; border-top:1px solid var(--line);
+           font-family:"Segoe UI",-apple-system,sans-serif; font-size:.85rem; color:var(--ink-faint); }
+</style>
+
+<main>
+
+<header>
+  <p class="eyebrow">Serveur Alteria · à jouer dans le vrai client</p>
+  <h1>Checklist de test</h1>
+  <p class="chapo">
+    Tout ce qui suit a été vérifié par un robot qui parle le protocole. Ce qu'un robot ne voit
+    pas, c'est l'écran — et c'est exactement ce que je te demande de regarder. Les cases en or
+    sont les changements d'aujourd'hui : ce sont elles qui comptent.
+  </p>
+  <p class="meta">
+    Avant de commencer : dans <code>config.xml</code>, l'adresse doit être
+    <code>OneAir:127.0.0.1:15555</code>. Compte de test <code>robotix</code>.
+  </p>
+</header>
+
+<h2>Les changements d'aujourd'hui</h2>
+<p class="sous">À faire en premier — c'est du neuf, et c'est visible.</p>
+
+<div class="test priorite">
+  <div class="case"></div>
+  <div>
+    <h3>Un Altéré hors équipe ne s'invoque plus</h3>
+    <p class="geste">Compose une équipe de 6 Altérés dans « Sorts et Altérés », garde-en un
+    DEHORS, puis en combat essaie d'invoquer celui du dehors.</p>
+    <p><span class="attendu">Attendu :</span> le sort est refusé et un message orange explique
+    « Cet Altéré n'est pas dans votre équipe ».</p>
+    <p><span class="bug">C'est un bug si :</span> il sort quand même, ou s'il est refusé
+    <em>sans</em> message — un refus muet se lit comme un plantage.</p>
+  </div>
+</div>
+
+<div class="test priorite">
+  <div class="case"></div>
+  <div>
+    <h3>Pas plus de deux Altérés vivants à la fois</h3>
+    <p class="geste">En combat, invoque trois Altérés différents de ton équipe, l'un après
+    l'autre.</p>
+    <p><span class="attendu">Attendu :</span> les deux premiers sortent, le troisième est refusé
+    avec un message. Si l'un des deux meurt, tu peux en invoquer un autre.</p>
+    <p><span class="bug">C'est un bug si :</span> le troisième sort, ou si tu ne peux pas
+    remplacer un mort.</p>
+  </div>
+</div>
+
+<div class="test priorite">
+  <div class="case"></div>
+  <div>
+    <h3>Jamais deux fois le même Altéré</h3>
+    <p class="geste">Invoque un Altéré, puis essaie d'invoquer <em>le même</em> une seconde fois.</p>
+    <p><span class="attendu">Attendu :</span> refusé, avec « Cet Altéré est déjà en jeu ».</p>
+    <p><em>À vérifier au passage :</em> un Altéré et sa version Kroma comptent comme
+    <strong>deux Altérés différents</strong> — tu dois pouvoir avoir les deux en même temps.
+    Si ça te paraît faux, dis-le-moi : c'est un choix que j'ai tranché sans certitude.</p>
+  </div>
+</div>
+
+<div class="test priorite">
+  <div class="case"></div>
+  <div>
+    <h3>Les sorts ont enfin leurs temps de recharge</h3>
+    <p class="geste">Prends un sort de classe qui a un temps de recharge affiché dans le
+    grimoire, lance-le, puis essaie de le relancer au tour suivant.</p>
+    <p><span class="attendu">Attendu :</span> il est indisponible le nombre de tours qu'annonce
+    sa fiche. Avant aujourd'hui, <strong>1 344 sorts n'avaient aucun temps de recharge</strong>
+    et se relançaient à volonté.</p>
+    <p><span class="bug">C'est un bug si :</span> un sort devient indisponible alors que sa
+    fiche ne montre aucun temps de recharge — ce serait le correctif qui va trop loin.</p>
+  </div>
+</div>
+
+<div class="test priorite">
+  <div class="case"></div>
+  <div>
+    <h3>Les paliers de niveau donnent des Tempotons</h3>
+    <p class="geste">Connecte un personnage de haut niveau et regarde le bandeau de succès,
+    puis l'onglet Temporis du grimoire.</p>
+    <p><span class="attendu">Attendu :</span> les paliers de niveau déjà franchis se valident en
+    cascade sur une dizaine de secondes, et la frise avance.</p>
+    <p><span class="bug">⚠️ Ce test change la progression :</span> un personnage niveau 200
+    recevra d'un coup jusqu'à 563 Tempotons. C'est de la progression réellement acquise, mais
+    <strong>c'est une avance nette</strong>. Regarde si le montant te paraît juste — c'est
+    typiquement ce qu'il faut montrer à Gueks avant de déployer.</p>
+  </div>
+</div>
+
+<div class="test priorite">
+  <div class="case"></div>
+  <div>
+    <h3>Le Féca et la Puissance des glyphes</h3>
+    <p class="geste">Avec un Féca : pose un Glyphe Agressif, note les dégâts qu'il inflige.
+    Recommence après avoir lancé « Mise en Garde ».</p>
+    <p><span class="attendu">Attendu :</span> les dégâts du glyphe montent nettement. Le bonus
+    est de +160 au grade 1, +250 au grade 2.</p>
+    <p><span class="bug">C'est un bug si :</span> les dégâts ne bougent pas — l'effet serait
+    posé sans être lu, exactement le défaut qu'on traque.</p>
+  </div>
+</div>
+
+<h2>Ce que le robot ne peut pas voir</h2>
+<p class="sous">Tout est vert côté protocole. Reste à savoir si c'est joli et compréhensible à l'écran.</p>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>Le parcours de départ d'un personnage neuf</h3>
+    <p class="geste">Crée un personnage neuf et joue la séquence d'accueil jusqu'au choix de
+    l'Altéré de départ.</p>
+    <p><span class="attendu">Attendu :</span> les quatre bébés sont visibles et cliquables, le
+    dialogue s'enchaîne, l'Altéré choisi apparaît dans « Sorts et Altérés ».</p>
+  </div>
+</div>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>Le panneau « Sorts et Altérés »</h3>
+    <p class="geste">Ouvre-le, équipe, déséquipe, rends un Altéré à l'état d'objet.</p>
+    <p><span class="attendu">Attendu :</span> les six emplacements se remplissent, les Altérés
+    hors équipe sont grisés, « rendre à l'état d'objet » remet bien un certificat.</p>
+  </div>
+</div>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>Le Mobédex (onglet Collection)</h3>
+    <p class="geste">Capture un Altéré, puis ouvre le Guidebook.</p>
+    <p><span class="attendu">Attendu :</span> l'entrée passe de « ??? » à l'illustration de
+    l'Altéré, et le bandeau de succès s'affiche à la capture.</p>
+  </div>
+</div>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>La frise des Tempotons</h3>
+    <p class="geste">Onglet Temporis du grimoire. Réclame quelques paliers, puis clique
+    « Tout récupérer ».</p>
+    <p><span class="attendu">Attendu :</span> les paliers se cochent en cascade sur ~10 s, sans
+    gel. Ce lissage est volontaire.</p>
+    <p><span class="bug">C'est un bug si :</span> l'interface se fige après une douzaine de
+    réclamations — c'était le symptôme d'origine.</p>
+  </div>
+</div>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>Le launcher Alteria (le bouton flottant)</h3>
+    <p class="geste">Clique le bouton en haut à droite, ouvre chaque app : Couveuse, Mes
+    altérés, Événements, Enclos, Classement. Déplace une fenêtre, ferme avec Échap.</p>
+    <p><span class="attendu">Attendu :</span> les illustrations d'Altérés se chargent, les
+    soldes d'Osatons/Tempotons sont justes, Échap ferme la fenêtre du dessus puis le launcher —
+    et ne rouvre pas les paramètres d'Ankama par-dessus.</p>
+  </div>
+</div>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>Le havre-sac</h3>
+    <p class="geste">Entre dans ton havre-sac, fixe ton point de réapparition depuis le zaap,
+    clique la machine à sous.</p>
+    <p><span class="attendu">Attendu :</span> le point de réapparition est accepté (ça faisait
+    planter le serveur avant), et la roulette s'anime puis annonce un lot.</p>
+  </div>
+</div>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>Une arène, de bout en bout</h3>
+    <p class="geste">Prends le portail de la Tour du Conseil vers l'arène d'Astrub, bats
+    Fallanster et ses quatre Altérés, puis reparle-lui.</p>
+    <p><span class="attendu">Attendu :</span> le combat se joue, la Spiritite est remise, et le
+    bonus « % Dommages aux sorts » passe à 5 %. Reparler ne le cumule pas.</p>
+  </div>
+</div>
+
+<div class="test">
+  <div class="case"></div>
+  <div>
+    <h3>Les portes d'Astrub</h3>
+    <p class="geste">Clique la porte de la Tour du Conseil, monte à l'étage, ressors.</p>
+    <p><span class="attendu">Attendu :</span> la porte réagit au clic et te fait entrer. En
+    ressortant, tu dois arriver dans la rue d'Astrub — pas dans un donjon.</p>
+  </div>
+</div>
+
+<h2>Si quelque chose cloche</h2>
+
+<div class="encadre">
+  <p><strong>Note ce que tu VOIS, pas ce que tu déduis.</strong> « Le sort n'a rien fait » et
+  « le sort a été refusé » sont deux bugs différents, et la moitié de mes erreurs de la semaine
+  viennent d'avoir confondu les deux.</p>
+  <p><strong>Relève le journal après la session</strong> — c'est lui qui dit ce que le serveur
+  n'a pas su faire, et il se purge tout seul au bout de 30 jours :</p>
+  <p class="mono" style="background:var(--ground);padding:.6rem .8rem;border:1px solid var(--line);border-radius:3px">
+    SELECT AtUtc, Category, Detail FROM unhandled_log ORDER BY Id DESC LIMIT 30;
+  </p>
+  <p><strong>Une capture d'écran vaut dix lignes de description</strong>, surtout pour tout ce
+  qui touche à l'interface.</p>
+</div>
+
+<footer>
+  Tout est local. Ta VM n'est pas concernée par ces tests.
+</footer>
+
+</main>

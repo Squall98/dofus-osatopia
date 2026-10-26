@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal — 31 août 2026 — Les 90 actions non gérées, dépouillées et corrigées</title>
+<style>
+  :root{ --gold:#d9a441; --ink:#eaf2f9; --muted:#9fb2c4; --bg:#0b1220; --panel:#111c2e; --border:#1e2c3e; --ok:#4ec98a; --warn:#e2b24a; --red:#e2795a; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,sans-serif;line-height:1.6;padding:40px 20px}
+  main{max-width:860px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .date{color:var(--muted);font-size:14px;margin-bottom:24px}
+  h2{font-size:18px;margin:30px 0 10px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  h3{font-size:15px;margin:22px 0 6px;color:var(--gold)}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .panel.red{border-color:#5a2e28;background:#1c1310}
+  .panel.ok{border-color:#26543f;background:#0e1a15}
+  ul{margin:8px 0 8px 4px;padding-left:20px} li{margin:5px 0}
+  code{background:#0a121e;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+  th{background:#0e1826;color:var(--muted);font-weight:600}
+  td.num{text-align:right}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .red{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Les 90 actions non gérées : dépouillées, corrigées, déployées</h1>
+  <div class="date">Journal du 31 août 2026 · serveur Alteria (Dofus 2.69) · fiche <code>ALT-047</code></div>
+
+  <div class="panel ok">
+    <strong class="ok">Fait dans la journée :</strong>
+    <p>Les 90 lignes de <code>unhandled_log</code> — toutes venues de vraies parties du 29 au 31 août —
+    passées une par une contre le code réel. <strong>9 fichiers corrigés</strong>, compilés, prouvés
+    au démarrage en local, puis <strong>déployés en prod à 13:25</strong> : 0 exception, World en ligne
+    après 105 secondes, <strong>221 gestionnaires de messages contre 217 avant</strong>.</p>
+  </div>
+
+  <h2>Le relevé</h2>
+  <table>
+    <tr><th>Catégorie</th><th class="num">Lignes</th><th>Sort</th></tr>
+    <tr><td><code>item_use</code></td><td class="num">28</td><td><span class="ok">✅</span> toutes traitées</td></tr>
+    <tr><td><code>item_effect</code></td><td class="num">24</td><td><span class="ok">✅</span> 21 de bruit taries ; 3 laissées bruyantes exprès</td></tr>
+    <tr><td><code>net_error</code></td><td class="num">14</td><td><span class="ok">✅</span> 12 déjà corrigées avant le relevé, 2 corrigées ici</td></tr>
+    <tr><td><code>net_message</code></td><td class="num">10</td><td><span class="ok">✅</span> les 4 messages branchés</td></tr>
+    <tr><td><code>spell_effect</code></td><td class="num">8</td><td><span class="warn">⏳</span> deux mécaniques entières, non bâclées</td></tr>
+    <tr><td><code>npc_action</code></td><td class="num">3</td><td><span class="ok">✅</span> les 3</td></tr>
+    <tr><td><code>interactive_err</code></td><td class="num">4</td><td><span class="warn">⚠</span> rendues diagnosticables, cause non tranchée</td></tr>
+  </table>
+
+  <h2>Ce qui a été corrigé</h2>
+
+  <h3>Trois plantages</h3>
+  <ul>
+    <li><strong>Le combat qui ne démarrait pas.</strong> <code>RandomizeChallenges()</code> tirait un défi
+    dans une liste parfois vide ; <code>Random()</code> rend <code>null</code>, et la ligne suivante le
+    déréférençait. <code>GameFightReadyMessage</code> explosait, le combat ne se lançait jamais.</li>
+    <li><strong>Le sort qu'une invocation ne connaît pas</strong> — <code>GetSpell</code> indexait sèchement
+    son dictionnaire. Le contrat de <code>CastSpell</code> était déjà « null = je ne sais pas lancer ça ».</li>
+    <li><strong>Le métier de niveau 0</strong> (12 des 14 incidents) <span class="warn">était déjà corrigé
+    sur la VM</span> le 29 août. Le journal raconte l'histoire, pas le présent — la règle a encore servi.</li>
+  </ul>
+
+  <h3>Quatre messages du client sans gestionnaire</h3>
+  <ul>
+    <li>« Jeter » un objet ne faisait <strong>rien du tout</strong> (Agiro a réessayé trois fois).</li>
+    <li>Arrêter une fabrication en série laissait l'atelier figé sur « en cours ».</li>
+    <li>La marche prudente ne déplaçait pas le personnage.</li>
+    <li>L'onglet monture partait au journal (no-op assumé, montures hors périmètre).</li>
+  </ul>
+
+  <h3>Trois PNJ, diagnostiqués en base</h3>
+  <p>Tavernier du Ripate et Tek Abir n'ont <strong>qu'un dialogue</strong> et on leur a cliqué « acheter » ;
+  Jean Balle n'a <strong>qu'une boutique</strong> et on lui a cliqué « parler ». Le repli existait déjà dans
+  un sens : il joue maintenant dans les deux.</p>
+
+  <h3>La trouvaille de la journée : l'effet 193</h3>
+  <div class="panel">
+    <p>Sans nom dans l'énumération, description vide dans le i18n 2.69 — mais <strong>son paramètre porte
+    l'identifiant d'un autre objet</strong>, et le couple se lit tout seul sur les 420 objets porteurs :
+    Œuf de Larve Dorée → Petite Larve Dorée, Voile Eidolonique → Eidolon, Parchemin de Camouflage →
+    Camouflage. Toujours un objet « invisible » de catégorie spéciale (suiveur, bénédiction, roleplay buff).</p>
+    <p>Vérifié jusque dans le blob protobuf de la base de prod : objet 7423, effet 193, <code>Min=7425</code>.
+    Et les deux formes sont gérées — sur le template l'id est dans <code>Min</code>, sur l'objet en inventaire
+    <code>EffectDice.Generate</code> l'a déjà déplacé dans <code>Value</code>.</p>
+  </div>
+
+  <h3>Le bruit</h3>
+  <p>L'effet <strong>795 « Arme de chasse »</strong> faisait à lui seul <strong>21 des 90 lignes</strong> :
+  un marqueur d'infobulle sans aucune caractéristique, qui criait à chaque fois qu'un chasseur équipait son
+  arme. Mis en silencieux. En revanche « Quelqu'un vous suit » et « Autopiloté » <strong>restent bruyants
+  exprès</strong> — le système de suiveurs n'existe pas, et cette liste est notre liste de travail.</p>
+
+  <h2>Ce qu'on n'a pas inventé</h2>
+  <div class="panel">
+    <p>Trois familles d'objets répondent désormais une phrase claire et <strong>ne sont pas consommées</strong>,
+    faute de donnée qui les spécifie :</p>
+    <ul>
+      <li><strong>Coffres</strong> — les 235 coffres ont chacun un numéro de table de butin qui vit chez
+      Ankama. Aucun d2o ne la publie.</li>
+      <li><strong>Potions de percepteur vanilla</strong> — le percepteur d'Alteria est maison et se pose avec
+      la potion de l'Agent Jeannot. Les accepter serait une décision de jeu, pas un correctif (Saphir en a 110).</li>
+      <li><strong>Pierres d'âme pleines</strong> — l'ouverture déclenche un combat en jeu officiel ; ni le lieu
+      autorisé ni le sort de la pierre en cas de fuite ne sont spécifiés.</li>
+    </ul>
+    <p>Restent ouverts pour la même raison : <strong>Comtoise</strong> (cadran Xélor) et <strong>Cuivrasse</strong>
+    (esquive avec recul) — deux mécaniques de combat entières.</p>
+  </div>
+
+  <h2>Le déploiement</h2>
+  <ul>
+    <li>Sources de la VM <strong>rapatriées d'abord</strong> : 101 fichiers y avaient bougé depuis la synchro
+    locale du 28. Patchées par-dessus, compilées et démarrées en local avant d'y toucher.</li>
+    <li>Annonce en jeu à 5 min, puis à l'instant du redémarrage.</li>
+    <li>Sauvegarde <code>manual-20260831-131937.sql.gz</code> (12 Mo, dump vérifié) et copie du code d'avant
+    dans <code>/opt/oneair-sources-avant-nongere-20260831-132000</code>.</li>
+    <li>Compilation propre, World en ligne après <strong>105 secondes</strong>, <strong>0 exception</strong>.</li>
+    <li>Retour arrière écrit sur la VM : <code>/opt/oneair/RETOUR-ARRIERE.txt</code>.</li>
+  </ul>
+
+  <h2>Reste à prouver en jeu</h2>
+  <div class="panel red">
+    <p>Rien de ce lot n'a encore été <strong>vu à l'écran</strong> — seul le démarrage est mesuré. Trois gestes
+    à faire dans le vrai client :</p>
+    <ul>
+      <li><strong>Jeter un objet</strong> — le seul point du lot qui retire quelque chose d'un inventaire.
+      Tester avec un objet sans valeur.</li>
+      <li><strong>Ouvrir un Œuf de Larve Dorée</strong> → une Petite Larve Dorée doit arriver dans le sac.</li>
+      <li><strong>Cliquer « acheter » sur le Tavernier du Ripate</strong> → son dialogue doit s'ouvrir.</li>
+    </ul>
+  </div>
+
+  <h2>Les doublons de <code>interactive_skills</code> — nettoyés</h2>
+  <p>Sur les 53 groupes (même carte, même identifiant), <strong>33 étaient des copies strictement
+  identiques</strong> — dont 10 que seul un saut de ligne parasite distinguait, <code>TRIM</code> de MySQL
+  n'enlevant pas <code>CHAR(10)</code>. Supprimées en gardant toujours le plus petit <code>Id</code>, celui que
+  <code>GetInteractiveSkill</code> résout en premier : <strong>le comportement du jeu ne peut pas avoir
+  changé</strong>. 18 788 lignes → 18 755. Sauvegarde avant, et les 33 lignes exportées en clair dans
+  <code>interactive_skills-doublons-20260831.sql</code>.</p>
+
+  <div class="panel red">
+    <strong class="red">La simulation a rattrapé une erreur — c'est le vrai enseignement du jour.</strong>
+    <p>Le premier script sélectionnait les lignes en joignant sur le seul couple
+    <code>(MapId, Identifier)</code> : il désignait <strong>65</strong> lignes au lieu de 33, et aurait effacé
+    des téléporteurs aux <strong>destinations différentes</strong> — la carte 153092354 porte 18 lignes
+    pour un même élément, avec 17 destinations distinctes. La sélection doit porter sur le groupe
+    complet, jamais sur le couple carte/identifiant.</p>
+    <p>C'est la leçon de <code>reparer-sorties.py</code>, qui avait cassé les changements de carte le
+    30 août : <strong>on ne « répare » pas des données sans avoir simulé d'abord.</strong></p>
+  </div>
+
+  <p><strong>Pas touché :</strong> les 20 groupes qui diffèrent vraiment (destination ou cellule
+  d'arrivée distincte) — savoir où mène l'escalier est une décision de contenu, à trancher en jeu.
+  Ni les 328 lignes dont <code>Param1</code> porte un retour à la ligne : sale, mais inoffensif.</p>
+
+  <h2>La résolution sans la carte — corrigée dans la foulée</h2>
+  <div class="panel">
+    <p>La compétence d'un élément était résolue <strong>par son seul identifiant, sans filtrer la
+    carte</strong>. Or 45 identifiants sont partagés entre plusieurs cartes : toutes recevaient la
+    même ligne, la première du conteneur.</p>
+    <p><strong>Ce n'était pas théorique.</strong> L'identifiant 503672 existe sur trois cartes —
+    <code>[-53,16]</code>, <code>[-52,17]</code>, <code>[-52,16]</code> — avec trois destinations distinctes. Les
+    trois recevaient la première : <strong>deux sorties sur trois téléportaient au mauvais
+    endroit.</strong> Idem pour 504448 (quatre cartes), 511031, 504155, 511464…</p>
+    <p>Le correctif préfère la ligne de la carte et, à défaut, <strong>retombe sur l'ancien
+    comportement</strong>. Ce repli est indispensable : un comptoir d'hôtel des ventes à cheval sur deux
+    cartes n'a de ligne que d'un côté, et les portes du hub attachent exprès une compétence définie
+    ailleurs. Filtrer sans repli leur retirerait leur action. Un seul parcours du conteneur : le
+    démarrage ne coûte pas plus cher.</p>
+  </div>
+
+  <table>
+    <tr><th>Bilan journalisé à chaque démarrage</th><th class="num">Nombre</th></tr>
+    <tr><td>compétences <strong>rendues à leur carte</strong></td><td class="num">32</td></tr>
+    <tr><td>servies par héritage (inchangé)</td><td class="num">11 536</td></tr>
+  </table>
+
+  <p>Les 32 sont des sorties et téléporteurs, toujours par paires ou triplets de cartes voisines :
+  <code>[-59,-7]</code>/<code>[-60,-7]</code>, <code>[-53,16]</code>/<code>[-52,17]</code>/<code>[-52,16]</code>,
+  <code>[-82,-48]</code>/<code>[-83,-48]</code>, <code>[3,17]</code>/<code>[3,16]</code>/<code>[4,17]</code>,
+  <code>[-55,15]</code>/<code>[-54,15]</code>/<code>[-54,16]</code>, <code>[-4,-6]</code>/<code>[-3,-6]</code>…
+  <strong>À vérifier en jeu</strong> : emprunter une de ces sorties et regarder où l'on arrive.</p>
+
+  <div class="panel red">
+    <strong class="red">Une autre session éditait la VM pendant ce temps.</strong>
+    <p>Trois fichiers (<code>Character.cs</code>, <code>OneAirActionPoller.cs</code>, <code>OneAirStaffRights.cs</code>)
+    avaient bougé côté VM. Contrôle avant d'écrire : les deux fichiers du lot étaient mot pour mot
+    ceux rapatriés, rien de leur travail n'a été écrasé. À retenir pour la prochaine fois : comparer
+    avec <code>diff --strip-trailing-cr</code>, sinon les fins de ligne font passer tout le fichier pour
+    modifié.</p>
+  </div>
+
+  <h2>Une règle de communication, actée aujourd'hui</h2>
+  <div class="panel">
+    <p>L'annonce Discord postée en fin de maintenance listait aussi ce qui <em>n'avait pas</em> été fait.
+    Nykaro l'a coupé net : <strong>en public, on n'annonce que ce qui est livré</strong>. Jamais de rubrique
+    « pas encore », jamais les limites techniques. Ce qui reste à faire se dit ici, dans le suivi.
+    Message republié sans cette partie.</p>
+  </div>
+
+  <h2>État en fin de journée</h2>
+  <ul>
+    <li><span class="ok">✅</span> Prod en ligne, 0 exception, aucune nouvelle ligne au journal depuis le redémarrage.</li>
+    <li><span class="ok">✅</span> Registre à jour : fiche <code>ALT-047</code>.</li>
+    <li><span class="ok">✅</span> 33 doublons de <code>interactive_skills</code> supprimés, filet exporté, 0 restant.</li>
+    <li><span class="ok">✅</span> Résolution par carte corrigée et déployée : 32 compétences rendues à leur carte, 0 exception.</li>
+    <li><span class="warn">⏳</span> Trois preuves en jeu à faire, deux mécaniques de sort à ouvrir en chantier.</li>
+  </ul>
+</main>
+</body>
+</html>

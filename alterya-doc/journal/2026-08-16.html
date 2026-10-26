@@ -1,0 +1,595 @@
+<title>Le premier dégât mesuré</title>
+<style>
+  :root {
+    --ground: #eff1ee;
+    --surface: #ffffff;
+    --surface-sunk: #e7eae6;
+    --ink: #151d19;
+    --ink-soft: #576259;
+    --ink-faint: #7d8880;
+    --line: #d8ded8;
+    --line-strong: #bcc5bd;
+    --accent: #0c6b52;
+    --accent-soft: #dcece5;
+    --proof: #1c6b45;
+    --proof-soft: #dbecdf;
+    --hold: #8a5a12;
+    --hold-soft: #f2e8d2;
+    --stop: #9a3327;
+    --stop-soft: #f4dfdb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0f1412;
+      --surface: #161d1a;
+      --surface-sunk: #121917;
+      --ink: #e3e9e4;
+      --ink-soft: #9aa79f;
+      --ink-faint: #78857d;
+      --line: #26302b;
+      --line-strong: #38443d;
+      --accent: #4cc79c;
+      --accent-soft: #16302a;
+      --proof: #5cc98c;
+      --proof-soft: #14291d;
+      --hold: #d3a04a;
+      --hold-soft: #2b2415;
+      --stop: #e08072;
+      --stop-soft: #2e1a17;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0f1412;
+    --surface: #161d1a;
+    --surface-sunk: #121917;
+    --ink: #e3e9e4;
+    --ink-soft: #9aa79f;
+    --ink-faint: #78857d;
+    --line: #26302b;
+    --line-strong: #38443d;
+    --accent: #4cc79c;
+    --accent-soft: #16302a;
+    --proof: #5cc98c;
+    --proof-soft: #14291d;
+    --hold: #d3a04a;
+    --hold-soft: #2b2415;
+    --stop: #e08072;
+    --stop-soft: #2e1a17;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.62 "Segoe UI", -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 3rem 1.15rem 6rem;
+  }
+
+  main {
+    max-width: 47rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .eyebrow {
+    font: 600 .74rem/1.4 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 .9rem;
+  }
+
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: clamp(2rem, 5.6vw, 2.85rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+    margin: 0 0 .9rem;
+  }
+
+  .standfirst {
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+    max-width: 38rem;
+    margin: 0;
+  }
+
+  h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+    margin: 3.6rem 0 1rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  h3 {
+    font-size: .95rem;
+    font-weight: 650;
+    letter-spacing: .01em;
+    margin: 0 0 .5rem;
+    color: var(--ink);
+  }
+
+  p { margin: 0 0 .95rem; }
+  p:last-child { margin-bottom: 0; }
+
+  .lede { color: var(--ink-soft); }
+
+  a { color: var(--accent); }
+
+  /* ---- bandeau de chiffres ---- */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    margin: 2.4rem 0 0;
+    overflow: hidden;
+  }
+  .figure {
+    background: var(--surface);
+    padding: .95rem 1rem 1rem;
+  }
+  .figure b {
+    display: block;
+    font: 400 1.6rem/1.1 Georgia, "Iowan Old Style", serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    margin-bottom: .3rem;
+  }
+  .figure span {
+    display: block;
+    font-size: .78rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+
+  /* ---- blocs ---- */
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1.15rem 1.3rem;
+    margin: 1.1rem 0;
+  }
+  .block.sunk { background: var(--surface-sunk); }
+
+  /* ---- pastilles de verdict ---- */
+  .verdict {
+    display: inline-block;
+    font: 650 .68rem/1 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    padding: .34em .6em .3em;
+    border-radius: 2px;
+    vertical-align: .08em;
+    white-space: nowrap;
+  }
+  .v-proof { background: var(--proof-soft); color: var(--proof); }
+  .v-hold  { background: var(--hold-soft);  color: var(--hold); }
+  .v-stop  { background: var(--stop-soft);  color: var(--stop); }
+  .v-neutral { background: var(--accent-soft); color: var(--accent); }
+
+  .head-row {
+    display: flex;
+    align-items: baseline;
+    gap: .7rem;
+    flex-wrap: wrap;
+    margin-bottom: .5rem;
+  }
+  .head-row h3 { margin: 0; }
+
+  /* ---- tableaux ---- */
+  .scroll { overflow-x: auto; margin: .9rem 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: .9rem;
+    min-width: 25rem;
+  }
+  th, td {
+    text-align: left;
+    padding: .52rem .7rem .52rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    font: 600 .73rem/1.3 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border-bottom-color: var(--line-strong);
+  }
+  td:last-child, th:last-child { padding-right: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  code {
+    font: .87em/1.4 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    background: var(--surface-sunk);
+    padding: .1em .36em;
+    border-radius: 2px;
+  }
+  .block code { background: var(--ground); }
+  .block.sunk code { background: var(--surface); }
+
+  pre {
+    background: var(--surface-sunk);
+    border-left: 2px solid var(--line-strong);
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    font: .8rem/1.55 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    margin: .9rem 0;
+    border-radius: 0 3px 3px 0;
+  }
+  pre b { color: var(--proof); font-weight: 700; }
+
+  blockquote {
+    margin: 1.3rem 0;
+    padding: 0 0 0 1.15rem;
+    border-left: 2px solid var(--accent);
+    color: var(--ink);
+    font-size: 1.02rem;
+  }
+
+  ul { margin: 0 0 .95rem; padding-left: 1.15rem; }
+  li { margin-bottom: .35rem; }
+  li:last-child { margin-bottom: 0; }
+
+  /* ---- barre de couverture ---- */
+  .gauge {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin: .3rem 0 .2rem;
+    font-variant-numeric: tabular-nums;
+    font-size: .85rem;
+    color: var(--ink-soft);
+  }
+  .gauge .track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface-sunk);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+  .gauge .was {
+    position: absolute; inset: 0 auto 0 0;
+    width: 90.5%;
+    background: var(--line-strong);
+  }
+  .gauge .now {
+    position: absolute; inset: 0 auto 0 0;
+    width: 93%;
+    background: var(--accent);
+    opacity: .55;
+  }
+
+  footer {
+    margin-top: 4.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line-strong);
+    font-size: .85rem;
+    color: var(--ink-faint);
+  }
+  footer p { margin-bottom: .5rem; }
+</style>
+
+<main>
+
+  <p class="eyebrow">Alteria · Dofus 2.69 · Osatopia 2 · dimanche 16 août 2026</p>
+  <h1>Le premier dégât mesuré</h1>
+  <p class="standfirst">Toute la mesure de dégâts du projet reposait depuis le début sur la
+  mauvaise créature. Récit d'une journée où le serveur n'avait rien fait de mal, et où c'est
+  l'instrument qui a été refondu.</p>
+
+  <div class="figures">
+    <div class="figure"><b>35 PV</b><span>le premier coup d'un Altéré, mesuré</span></div>
+    <div class="figure"><b>93,0 %</b><span>effets de sort avec lecteur</span></div>
+    <div class="figure"><b>3</b><span>pointages vers la prod de Gueks, corrigés</span></div>
+    <div class="figure"><b>12</b><span>instruments qui ont menti</span></div>
+    <div class="figure"><b>0</b><span>bug de serveur trouvé</span></div>
+  </div>
+
+  <h2>Ce qu'on a compris</h2>
+
+  <p class="lede">Sur Osatopia, <strong>le joueur ne fait pas de dégâts</strong>. 105 sorts de
+  classe, 19 classes, un seul à dégâts directs — « Tempête Quadramentale », chez le Huppermage.
+  Tous les autres sont des buffs, des debuffs, des poussées, et l'immense majorité agit
+  <em>sur les Altérés</em>.</p>
+
+  <p>C'est un jeu à la Pokémon : le dresseur soutient, la créature frappe. Confirmé en jeu, dans
+  le client graphique.</p>
+
+  <blockquote>J'ai passé deux heures à chercher une régression du serveur, en éliminant
+  méthodiquement le témoin, le sort, la séquence, les exceptions, les contraintes de lancer et
+  mes propres ajouts du jour. <strong>Toutes ces éliminations étaient justes. Aucune ne pouvait
+  aboutir, parce que la question était fausse</strong> — je mesurais les dégâts du personnage,
+  une quantité qui vaut zéro par conception.</blockquote>
+
+  <p>Ce qui a débloqué la situation n'est pas venu du code. C'est une question posée en jeu :
+  « pourquoi tu me donnes Ronce ? je devrais pas avoir ce sort sur Osatopia ». Le sort d'épreuve
+  de tout l'outillage de mesure était un sort du Dofus classique qu'aucun joueur d'Osatopia ne
+  possède.</p>
+
+  <h2>Le chiffre existe</h2>
+
+  <p>L'instrument a été refondé autour des Altérés. En fin de journée, il rend ceci :</p>
+
+<pre>  TOUR DE NOTRE ALTÉRÉ -3
+  [Altéré -3] lancer 1 du sort 26815 depuis la cellule 464 sur le combattant -1
+    LANCER ACCEPTÉ pour l'Altéré -3 : sort 26815 rang 3
+     <b>L'ALTÉRÉ -3 INFLIGE 35 PV au combattant -1</b></pre>
+
+  <p><strong>Tapipou</strong> (monstre 7410, grade 3, niveau 150), sort <strong>« Trompe »</strong>
+  (26815). Douze coups mesurés dans un seul combat, tous sur la même cible :
+  <code>35, 35, 37, 35, 35, 42 (critique), 37, 37, 37, 35, 35, 37</code>. Rejoué après le
+  redéploiement du soir : <strong>15 lancers, 15 acquittés, 0 refusé</strong>.</p>
+
+  <div class="block">
+    <div class="head-row">
+      <h3>Pourquoi ce chiffre est le bon</h3>
+      <span class="verdict v-proof">vérifié 3 fois</span>
+    </div>
+    <p>« Trompe » rang 3 tire 28-30 d'après la donnée du client. Le serveur annonce la résistance
+    Terre de chaque cible, et l'intervalle attendu se referme à chaque fois, sur trois combats et
+    trois cibles différentes : −25 % → 35 à 37,5 (observé 35-37) ; −21 % → 33,9 à 36,3
+    (observé 33-36).</p>
+    <p><strong>Le contrôle qui emporte tout</strong> : la Force de l'invocateur portée de 0 à
+    1 000 entre deux combats fait passer les coups de 35-37 à <strong>147, 148, 150, 150, 152,
+    153, 154, 155, 155, 158, 159</strong>. Le nombre bouge quand on bouge sa cause. La Force est
+    rendue au banc dans un <code>finally</code> — relue en base après coup, elle est bien
+    revenue à 0.</p>
+  </div>
+
+  <h3>Le point de bascule qui manquait</h3>
+  <p><strong>Il n'existe aucun message « jouer une invocation ».</strong> Pendant le tour de
+  l'Altéré, un ordre de lancer <em>ordinaire</em> porte son sort — c'est le serveur qui
+  l'attribue, dans <code>CharacterFighter.CastSpell</code>. Le robot, lui, ignorait purement et
+  simplement tout début de tour dont l'identifiant n'était pas le sien. L'Altéré restait planté
+  30 secondes, passait par expiration du chrono, et le rapport concluait « 0 dégât » —
+  <strong>sur un combattant à qui personne n'avait jamais rien demandé</strong>.</p>
+
+  <h3>Et un chemin de combat ne se lit pas comme un chemin de carte</h3>
+  <p>Hors combat, le serveur ne conserve que la première et la dernière clé du trajet. En combat,
+  il le reconstruit et <strong>n'accepte que des segments alignés en X ou en Y</strong>. Toute
+  autre trajectoire est refusée sans un mot. C'est pour ça que l'Altéré ne se rapprochait jamais
+  de sa cible : ses déplacements étaient avalés en silence.</p>
+
+  <h2>Ce qui a été prouvé en jeu</h2>
+
+  <p class="lede">La règle du projet : pas « le serveur a répondu » — l'effet observé.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Chantier</th><th>La preuve</th></tr></thead>
+    <tbody>
+      <tr><td>Les dégâts d'un Altéré</td><td>35 PV, 15 lancers sur 15, conformes à la donnée du client</td></tr>
+      <tr><td>Les deux pièges du Sram</td><td>le sous-sort 27592 se déclenche, deux fois dans un combat</td></tr>
+      <tr><td>Le Kroma sort au bon grade</td><td>grade 6, aura appliquée — journal du World <em>et</em> joueur réel</td></tr>
+      <tr><td>Plafond de 2 Altérés par joueur</td><td>robot : 6 lancers, 2 sorties, 4 refus — puis confirmé en jeu</td></tr>
+      <tr><td>Un Altéré déjà vivant ne se réinvoque pas</td><td>robot : 2 lancers, 1 seule sortie</td></tr>
+      <tr><td>Les doublons de possession</td><td>purgés — base à 55/55, survit à un rechargement du World</td></tr>
+      <tr><td>Le serveur inflige bien des dégâts</td><td>7 pertes de vie pendant un combat joué à la main</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Ce qui a été réparé</h2>
+
+  <div class="block">
+    <div class="head-row">
+      <h3>Trois pointages vers la production de Gueks</h3>
+      <span class="verdict v-stop">le plus grave</span>
+    </div>
+    <p>Découverts parce que le serveur local ne voyait pas un joueur qui se disait connecté.
+    Il tapait chez Gueks.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Où</th><th>Ce qu'il y avait</th></tr></thead>
+      <tbody>
+        <tr><td><code>giny_auth.world_servers.Host</code></td><td><code>IP-DU-SERVEUR:15556</code></td></tr>
+        <tr><td><code>config.xml</code> du client</td><td><code>OneAir:IP-DU-SERVEUR:15555</code></td></tr>
+        <tr><td>l'URL gravée dans <code>OneAir.exe</code></td><td><code>http://IP-DU-SERVEUR:80</code></td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Le garde-fou le plus strict du projet — ne jamais toucher à la VM de Gueks — ne
+    tenait pas pour un simple lancement du client.</strong> Il tenait pour nos scripts, pas pour
+    le jeu.</p>
+    <p>Le launcher a été recompilé seul plutôt que de relancer un build complet, qui aurait
+    retéléchargé 5 Go d'assets — le cache était vide. Manifeste régénéré : 8 533 fichiers,
+    5,17 Go. Raccourci posé sur le bureau.</p>
+  </div>
+
+  <div class="block">
+    <h3>Le bug de Kroma signalé par Gueks : ce n'était pas le grade</h3>
+    <p>Le grade était bon depuis le début. La cause était les <strong>doublons de
+    possession</strong> : la commande d'administration créait une deuxième ligne au lieu de
+    retrouver l'existante. <code>GrantAltere</code> est devenu idempotent,
+    <code>.alteregivekroma</code> a été aligné sur <code>.alteregive</code>. Purge vérifiée :
+    67 lignes pour 55 Altérés → 55/55, contrôlé après rechargement du World <em>et</em> seconde
+    sauvegarde.</p>
+  </div>
+
+  <div class="block">
+    <h3>Deux sorts du Sram mouraient en plein lancer</h3>
+    <p>Un effet désignait un sous-sort absent de la base : le serveur levait une exception au
+    milieu du lancer et laissait le combat dans un état bancal. <code>EffectDice.GetSpell()</code>
+    journalise désormais et rend la main proprement ; les cinq poseurs de marques — piège, glyphe,
+    rune, portail, aura — vérifient avant d'agir. Deux d'entre eux retiraient la marque existante
+    <em>avant</em> de découvrir qu'ils ne pouvaient pas la remplacer.</p>
+  </div>
+
+  <div class="block">
+    <h3>Le plafond de 3 Altérés par équipe a été retiré</h3>
+    <p>C'était une règle inventée : absente de la donnée, non voulue par Gueks, jamais observée en
+    jeu. La constante et sa fonction de comptage sont <strong>conservées</strong> avec le
+    commentaire qui explique les trois raisons — la remettre coûte une ligne. Déployé le soir,
+    0 exception au démarrage.</p>
+  </div>
+
+  <h2>Ce qui a été branché</h2>
+
+  <p class="lede">Un effet branché n'est pas un effet prouvé. Tout ce qui suit attend sa mesure —
+  qui est désormais possible.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Effet</th><th>Ce qu'il fait</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td><code>1072</code></td><td>Provocation — force un monstre à changer de cible</td><td><span class="verdict v-hold">à prouver</span></td></tr>
+      <tr><td><code>1164</code></td><td>rend une part des dégâts encaissés en soin</td><td><span class="verdict v-hold">à prouver</span></td></tr>
+      <tr><td><code>788</code></td><td>Châtiment — se renforce à chaque coup reçu</td><td><span class="verdict v-hold">écriture prouvée</span></td></tr>
+      <tr><td><code>314</code></td><td>fixe le nombre de cases occupées</td><td><span class="verdict v-hold">à prouver</span></td></tr>
+      <tr><td><code>1035</code></td><td>modifie l'intervalle de relance d'un sort</td><td><span class="verdict v-hold">à prouver</span></td></tr>
+      <tr><td><code>2906</code></td><td>fixe la portée minimale</td><td><span class="verdict v-hold">à prouver</span></td></tr>
+      <tr><td><code>283 · 284 · 287</code></td><td>trois modificateurs de lancer</td><td><span class="verdict v-hold">à prouver</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="gauge">
+    <span>couverture des effets de sort</span>
+    <span class="track"><span class="was"></span><span class="now"></span></span>
+    <span>90,5 → 93,0 %</span>
+  </div>
+  <p style="font-size:.88rem;color:var(--ink-soft);">26 effets restent sans lecteur. En les
+  refiltrant sur la plage d'Osatopia 2, <strong>5 seulement</strong> concernent le jeu actif — et
+  4 sont indécidables faute de donnée.</p>
+
+  <h2>Ce qui a été refusé — et c'est un résultat</h2>
+
+  <div class="block sunk">
+    <div class="head-row">
+      <h3>La couleur du Kroma n'a pas été posée</h3>
+      <span class="verdict v-stop">refus</span>
+    </div>
+    <p>Elle existe dans l'illustration du panneau Collection, avec son sélecteur
+    <em>Original / Kroma</em>. Mais le sprite de combat, lui, <strong>n'a aucune zone
+    colorable</strong> : 144 Altérés sur 150 n'ont pas une seule zone de couleur indexée. Le
+    détecteur a été validé sur 513 monstres officiels avant de rendre ce verdict. Poser une teinte
+    quand même aurait produit un vert de façade.</p>
+  </div>
+
+  <div class="block sunk">
+    <div class="head-row">
+      <h3>Les 2 815 conditions d'état ne sont pas importées</h3>
+      <span class="verdict v-stop">refus</span>
+    </div>
+    <p>Le code existe et tourne en <strong>mode ombre</strong> : il dirait ce qu'il aurait refusé,
+    sans rien refuser. Raison : au moins une condition est <strong>insatisfiable</strong> — un
+    sort exige un état que seul un autre sort sait poser, et cet autre sort est absent de tous nos
+    imports. L'allumer bloquerait un sort légitime.</p>
+  </div>
+
+  <div class="block sunk">
+    <div class="head-row">
+      <h3>Un modificateur sur deux refusé, à voix haute</h3>
+      <span class="verdict v-stop">refus</span>
+    </div>
+    <p>Douze des vingt-six occurrences du modificateur <code>283</code> ne désignent aucun sort.
+    Le lecteur refuse — bruyamment, dans le journal des actions non gérées — plutôt que de
+    deviner. On n'implémente pas ce que la donnée ne spécifie pas entièrement.</p>
+  </div>
+
+  <h2>Mes instruments ont menti douze fois</h2>
+
+  <p class="lede">Presque tous écrits par moi. C'est le mode de panne dominant du projet, et il
+  produit des résultats <em>plausibles</em> — c'est ce qui le rend cher.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Ce que l'instrument disait</th><th>Ce qui était vrai</th></tr></thead>
+    <tbody>
+      <tr><td>« 471 sorts, puis 334 »</td><td>le mode de rattrapage de l'extracteur <strong>se relit lui-même</strong> et effaçait le passage précédent</td></tr>
+      <tr><td>« 0 état sur 3 370 effets »</td><td>l'identifiant d'état est dans <code>value</code>, pas dans <code>diceNum</code></td></tr>
+      <tr><td>« 0 condition en base »</td><td>le champ est absent des fichiers d'import <strong>exprès</strong> — je lisais l'inverse de la vérité</td></tr>
+      <tr><td>« cet effet a déjà un lecteur »</td><td>un compteur par sous-chaîne comptait <code>ACTION_CLOCKWISE_CONFUSION_DEGREE</code> comme une écriture de <code>CONFUSION</code></td></tr>
+      <tr><td>« aucun coup mesurable »</td><td>ma marque « coup mortel » frappait <strong>tous</strong> les coups portés à la cible, pas le dernier — trois mesures valides jetées</td></tr>
+      <tr><td>« le serveur refuse en silence »</td><td>un combattant mort restait une cible dans ma liste</td></tr>
+      <tr><td>« 61 occurrences à brancher »</td><td>classées par nombre brut → un chantier qui <strong>ne touche pas Osatopia 2 du tout</strong></td></tr>
+      <tr><td>« le sous-sort est celui-ci »</td><td><code>markSpellId</code> désigne le sort PORTEUR, pas le sous-sort — mon propre commentaire disait le contraire</td></tr>
+      <tr><td>« le robot ne démarre plus »</td><td>un <code>dotnet publish</code> sans <code>--self-contained</code> avait remplacé un binaire autonome par un binaire dépendant</td></tr>
+    </tbody>
+  </table></div>
+
+  <blockquote><strong>Un instrument neuf a plus de chances d'être faux que le serveur qu'il
+  mesure.</strong> Quand un test échoue, soupçonner le test avant le code.</blockquote>
+
+  <h3>Une règle de coordination, payée trois fois dix minutes</h3>
+  <p>Ne jamais reconstruire le serveur pendant qu'une campagne robot joue ou qu'un joueur est
+  connecté. Un redémarrage forcé tue la socket ; le robot lit alors paisiblement un tampon vide et
+  rapporte « 0 tour, 0 invocation ». Trois exécutions de dix minutes perdues ainsi, par ma faute.</p>
+
+  <h2>Ce qui a aussi été écrit aujourd'hui</h2>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Document</th><th>À quoi il sert</th></tr></thead>
+    <tbody>
+      <tr><td>Deux listes de questions pour Gueks</td><td>tout ce que la donnée ne tranche pas et qui n'appartient qu'à lui</td></tr>
+      <tr><td>Le dossier de communication</td><td>Discord, contenu et vidéastes, fiches d'annuaires, guide pas à pas — la préparation du lancement public</td></tr>
+      <tr><td>La checklist de tests</td><td>ce qui se joue à la main, dans le vrai client</td></tr>
+      <tr><td>Le tableau de bord</td><td>republié avec l'état du jour</td></tr>
+      <tr><td>Le registre de bugs</td><td>sept fiches nouvelles ou requalifiées</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Une contradiction à trancher demain</h2>
+
+  <div class="block">
+    <div class="head-row">
+      <h3>Le Châtiment ne dit peut-être pas ce qu'on avait noté</h3>
+      <span class="verdict v-neutral">à vérifier</span>
+    </div>
+    <p>Notre registre dit « +5 de Force par coup reçu ». En relisant la donnée jusqu'au bout ce
+    soir, les trois nombres du sort 26311 se lisent autrement :
+    <code>diceNum 138</code> désignerait la caractéristique visée — la Puissance — plutôt qu'un
+    jet de dés, <code>diceSide 300</code> le plafond du cumul et <code>value 2</code> le pas.
+    Soit <strong>+2 % de Puissance par coup encaissé, jusqu'à +300 %</strong>.</p>
+    <p>Les deux lectures ne peuvent pas être vraies ensemble. Je ne tranche pas ce soir : la mesure
+    demande un Sacrieur, et le personnage de banc n'en est pas un. <strong>C'est la première chose
+    à régler demain</strong>, avant de compter le 788 comme acquis.</p>
+  </div>
+
+  <h2>Ce qui attend</h2>
+
+  <div class="block">
+    <h3>Demain, dans cet ordre</h3>
+    <ul>
+      <li><strong>La Provocation</strong> — la moins chère : elle se prouve sans mesurer un seul
+      dégât, il suffit qu'un monstre change de cible et se déplace. Un seul sort d'Altéré la porte
+      dans tout Osatopia 2 : « Ondulation », chez l'Élémort.</li>
+      <li><strong>Le Châtiment</strong> — trancher la contradiction ci-dessus, puis mesurer.</li>
+      <li><strong>Le soin sur dégâts subis</strong>, puis les six modificateurs. Celui qui porte
+      le numéro 287 est probabiliste : 30 lancers sans, 30 avec, et on rend un intervalle, pas un
+      verdict.</li>
+      <li><strong>Les conditions d'état</strong> — passer en mode ombre pour de bon, et ne les
+      allumer que si le journal ne signale aucun refus abusif.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <h3>Ce qui ne dépend que de toi</h3>
+    <ul>
+      <li>jouer les douze scénarios dans le vrai client graphique — le robot ne voit pas les
+      interfaces ;</li>
+      <li>le verdict visuel sur la teinte Kroma ;</li>
+      <li>la Ligue d'Osatopia, « à construire à zéro » selon Gueks ;</li>
+      <li>les ~914 boîtes-cadeaux sans contenu : c'est du game design, pas de la technique.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>Journée arrêtée à 23 h. World vidé en base, sauvegarde
+    <code>manual-20260816-225830.sql.gz</code> (12 Mo), les six conteneurs éteints.</p>
+    <p>Reprise : <code>docker compose up -d</code> depuis <code>serveur-alteria\oneair\</code>.
+    Rien n'a été déployé chez Gueks — tout ce qui précède est local.</p>
+  </footer>
+
+</main>

@@ -1,0 +1,8 @@
+cookies.json
+cookies.json.*
+config.json
+etat.json
+jeton.txt
+historique.log*
+__pycache__/
+venv/

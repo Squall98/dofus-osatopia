@@ -1,0 +1,48 @@
+{
+  "effets_maison": [],
+  "objets": [
+    {
+      "id": 32432,
+      "modele": 9642,
+      "nom": "Bonbon du Prospecteur",
+      "description": "Un bonbon qui sent la bonne affaire.\n(Ce bonbon donne 100 Prospection pendant 20 combats.)",
+      "type": 42,
+      "niveau": 1,
+      "pods": 1,
+      "prix": 500,
+      "panoplie": -1,
+      "effets": [],
+      "utilisable": true,
+      "icone": 42043,
+      "criteres": "PO!32619",
+      "bonbon": {
+        "gout": 32619,
+        "combats": 20
+      }
+    },
+    {
+      "id": 32619,
+      "modele": 9633,
+      "nom": "Goût de Bonbon du Prospecteur",
+      "description": "Un bonbon qui sent la bonne affaire.",
+      "type": 28,
+      "niveau": 1,
+      "pods": 1,
+      "prix": 500,
+      "panoplie": -1,
+      "effets": [
+        [
+          176,
+          100
+        ],
+        [
+          811,
+          20
+        ]
+      ],
+      "utilisable": false,
+      "icone": 42043,
+      "cache": true
+    }
+  ]
+}

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recette 2 &mdash; après correctifs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=Commissioner:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+
+</head>
+<body>
+<style>
+  /* Même palette que le plan du chantier : c'est le même projet, et la page
+     décrit une interface qui n'existe qu'en sombre. Mono-thème assumé, tout
+     est peint explicitement. */
+  :root{
+    --ground:#050a13;
+    --surface:#0a1b2d;
+    --surface-hi:#0e2540;
+    --accent:#5fb6e9;
+    --accent-light:#82d4ee;
+    --accent-deep:#2e8ec4;
+    --accent-soft:rgba(95,182,233,.10);
+    --gold:#f4c34c;
+    --green:#6cd36a;
+    --red:#e0596b;
+    --fg:#eaf2f9;
+    --fg-dim:#b5c7d6;
+    --muted:#7e94a6;
+    --line:rgba(95,182,233,.22);
+    --line-soft:rgba(95,182,233,.11);
+    --display:"Oxanium",system-ui,sans-serif;
+    --body:"Commissioner",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Consolas",monospace;
+  }
+
+  body{
+    background:
+      radial-gradient(1000px 560px at 82% -10%, rgba(95,182,233,.08), transparent 60%),
+      var(--ground);
+    color:var(--fg);
+    font-family:var(--body);
+    font-weight:300;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px 90px;}
+
+  header.top{padding:64px 0 26px;}
+  .eyebrow{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 16px;
+  }
+  h1{
+    font-family:var(--display);font-weight:700;font-size:clamp(32px,5vw,46px);
+    line-height:1.05;letter-spacing:-.015em;margin:0 0 16px;color:var(--fg);text-wrap:balance;
+  }
+  .lede{font-size:18px;color:var(--fg-dim);max-width:62ch;margin:0 0 8px;}
+  .lede strong{color:var(--fg);font-weight:500;}
+
+  /* ---------- barre d'avancement, collante ---------- */
+  .progres{
+    position:sticky;top:0;z-index:10;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:14px 0;margin-bottom:8px;
+    background:linear-gradient(var(--ground) 70%, rgba(5,10,19,0));
+  }
+  .jauge{
+    flex:1;min-width:180px;height:6px;border-radius:99px;display:flex;
+    background:var(--surface-hi);overflow:hidden;
+  }
+  .jauge i{display:block;height:100%;width:0;transition:width .25s ease;}
+  #jauge-ok{background:var(--green);}
+  #jauge-ko{background:var(--red);}
+  .compte{
+    font-family:var(--mono);font-size:12.5px;color:var(--accent-light);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .raz{
+    background:none;border:1px solid var(--line-soft);color:var(--muted);
+    border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:var(--body);
+  }
+  .raz:hover{color:var(--fg-dim);border-color:var(--line);}
+  .raz:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  /* ---------- sections ---------- */
+  section{padding:30px 0 4px;border-top:1px solid var(--line-soft);}
+  section:first-of-type{border-top:none;}
+  h2{
+    font-family:var(--display);font-weight:700;font-size:23px;margin:0 0 4px;
+    color:var(--fg);letter-spacing:-.01em;
+  }
+  .ou{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 18px;
+  }
+  p{margin:0 0 14px;max-width:64ch;color:var(--fg-dim);}
+  code{
+    font-family:var(--mono);font-size:.85em;color:var(--accent-light);
+    background:var(--accent-soft);padding:1px 5px;border-radius:3px;
+    border:1px solid var(--line-soft);white-space:nowrap;
+  }
+
+  /* ---------- les lignes de recette ---------- */
+  ul.liste{list-style:none;margin:0 0 6px;padding:0;}
+
+  li.item{
+    border-bottom:1px solid var(--line-soft);
+    border-left:2px solid transparent;
+    padding:12px 4px 12px 12px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  li.item:last-child{border-bottom:none;}
+  li.item:hover{background:rgba(95,182,233,.04);}
+
+  li.item.ok{border-left-color:var(--green);}
+  li.item.ko{border-left-color:var(--red);background:rgba(224,89,107,.05);}
+
+  .tete{display:flex;align-items:flex-start;gap:14px;}
+  .quoi{color:var(--fg);font-size:15px;flex:1;}
+  li.item.ok .quoi{color:var(--fg-dim);}
+
+  .verdict{display:inline-flex;gap:6px;flex:none;}
+  .v{
+    background:none;border:1px solid var(--line-soft);color:var(--muted);
+    border-radius:999px;padding:3px 12px;font-size:12px;cursor:pointer;
+    font-family:var(--body);white-space:nowrap;
+  }
+  .v:hover{border-color:var(--line);color:var(--fg-dim);}
+  .v:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  li.item.ok .v-ok{
+    background:rgba(108,211,106,.16);border-color:rgba(108,211,106,.5);
+    color:var(--green);font-weight:500;
+  }
+  li.item.ko .v-ko{
+    background:rgba(224,89,107,.16);border-color:rgba(224,89,107,.5);
+    color:var(--red);font-weight:500;
+  }
+
+  .attendu{
+    color:var(--muted);font-size:13.5px;margin:3px 0 0;
+    max-width:70ch;padding-right:150px;
+  }
+  li.item.ok .attendu{color:#4d5f6e;}
+
+  .remarque{
+    display:block;width:100%;margin-top:9px;
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:6px;
+    color:var(--fg-dim);font-family:var(--body);font-size:13.5px;line-height:1.5;
+    padding:7px 10px;resize:vertical;min-height:34px;
+    opacity:.45;transition:opacity .15s ease, border-color .15s ease;
+  }
+  .remarque::placeholder{color:#4d5f6e;}
+  .remarque:hover{opacity:.8;}
+  .remarque:focus{opacity:1;outline:none;border-color:var(--accent-deep);color:var(--fg);}
+  li.item.ko .remarque{opacity:1;border-color:rgba(224,89,107,.35);}
+  li.item.remplie .remarque{opacity:1;}
+
+  @media (max-width:620px){
+    .tete{flex-direction:column;gap:8px;}
+    .attendu{padding-right:0;}
+  }
+
+  .cle{
+    font-family:var(--mono);font-size:12.5px;color:var(--accent-light);
+    background:var(--accent-soft);border:1px solid var(--line-soft);
+    padding:0 5px;border-radius:3px;
+  }
+
+  /* ---------- encarts ---------- */
+  .note{
+    border-left:2px solid var(--accent-deep);background:var(--surface);
+    padding:14px 18px;border-radius:0 8px 8px 0;margin:20px 0;
+  }
+  .note p:last-child{margin-bottom:0;}
+  .note .label{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);display:block;margin-bottom:6px;
+  }
+  .note.warn{border-left-color:var(--gold);}
+  .note.warn .label{color:var(--gold);}
+  .note ul{margin:8px 0 0;padding-left:18px;color:var(--fg-dim);font-size:14.5px;}
+  .note li{margin-bottom:5px;}
+  .note li b{color:var(--fg);font-weight:500;}
+
+  .bouton-clair{
+    background:var(--accent);border:1px solid var(--accent);color:#04121d;
+    border-radius:999px;padding:5px 16px;font-size:12.5px;font-weight:600;
+    cursor:pointer;font-family:var(--body);white-space:nowrap;
+  }
+  .bouton-clair:hover{background:var(--accent-light);border-color:var(--accent-light);}
+  .bouton-clair:focus-visible{outline:2px solid var(--accent-light);outline-offset:2px;}
+
+  .fin{
+    margin-top:42px;padding:24px;border:1px solid var(--line);
+    border-radius:12px;background:var(--surface);
+  }
+  .fin h2{margin-bottom:8px;}
+  .fin p{margin-bottom:18px;}
+  .fin-boutons{display:flex;gap:10px;flex-wrap:wrap;}
+  .grand{padding:10px 22px;font-size:14px;}
+
+  .sans-memoire{
+    background:rgba(244,195,76,.10);border:1px solid rgba(244,195,76,.35);
+    color:var(--gold);border-radius:8px;padding:10px 14px;
+    font-size:13.5px;margin:0 0 18px;
+  }
+
+  .repli{
+    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:min(680px,90vw);height:52vh;z-index:999;
+    background:var(--surface);color:var(--fg);border:1px solid var(--accent-deep);
+    border-radius:10px;padding:14px;font-family:var(--mono);font-size:12.5px;
+    box-shadow:0 24px 60px rgba(0,0,0,.7);
+  }
+
+  footer{
+    margin-top:44px;padding-top:20px;border-top:1px solid var(--line-soft);
+    color:var(--muted);font-size:13.5px;
+  }
+  footer p{color:var(--muted);}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">alterya.online /admin · après correctifs</p>
+  <h1>Recette 2 &mdash; après correctifs</h1>
+  <p class="lede">Inutile de refaire ce qui est déjà prouvé. Il reste <strong>la carte du monde</strong>, qui n'avait jamais pu être testée, <strong>onze points que je ne peux pas voir depuis le serveur</strong>, et <strong>un bug que je n'ai pas su reproduire</strong>.</p>
+</header>
+
+<div class="progres">
+  <span class="compte" id="compte">0 testé sur 0</span>
+  <span class="jauge"><i id="jauge-ok"></i><i id="jauge-ko"></i></span>
+  <button class="bouton-clair js-copier">Copier le rapport</button>
+  <button class="raz js-telecharger">Enregistrer (.md)</button>
+  <button class="raz" id="raz">Tout remettre à zéro</button>
+</div>
+
+<section>
+  <h2>1 · La carte du monde</h2>
+  <p class="ou">Elle était vide : les images n'arrivaient jamais jusqu'au navigateur. Huit points n'avaient donc jamais pu être testés.</p>
+  <ul class="liste">
+    <li class="item" data-i="0">
+      <div class="tete">
+        <span class="quoi">Les tuiles s'affichent</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Le Monde des Douze doit se lire d'un coup d'œil, sans trou ni décalage.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="1">
+      <div class="tete">
+        <span class="quoi">Molette : zoomer, dézoomer</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Le point sous le curseur reste sous le curseur — c'est le vrai test.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="2">
+      <div class="tete">
+        <span class="quoi">Clic gauche maintenu : se déplacer</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">La carte suit la souris, et rien n'est téléporté.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="3">
+      <div class="tete">
+        <span class="quoi">Clic droit : le menu</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Coordonnées puis liste des cartes du point ; cliquer l'une d'elles téléporte.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="4">
+      <div class="tete">
+        <span class="quoi">Les coordonnées au survol</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Astrub autour de [4,-19], Amakna autour de [-2,0].</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="5">
+      <div class="tete">
+        <span class="quoi">Grille et Coordonnées</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">La maille se pose sur les cases ; les numéros s'espacent quand tu dézoomes.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="6">
+      <div class="tete">
+        <span class="quoi">Les six catégories d'icônes</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Transports, Donjons, Ateliers, Hôtels de vente, Lieux de classes, Divers — plus Tout et Aucun.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="7">
+      <div class="tete">
+        <span class="quoi">Cliquer une icône téléporte</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Survole d'abord : le nom et les coordonnées s'affichent.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="8">
+      <div class="tete">
+        <span class="quoi">Changer de région</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Incarnam, Srambad, Xélorium… vingt-deux au total.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>2 · Ce que j'ai corrigé sans pouvoir le voir</h2>
+  <p class="ou">Le serveur me dit que c'est bon ; seul ton écran peut le confirmer.</p>
+  <ul class="liste">
+    <li class="item" data-i="9">
+      <div class="tete">
+        <span class="quoi">Grimoire : le texte est bien calé</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Plus de balises visibles, et un nom long ne déborde plus de sa vignette.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="10">
+      <div class="tete">
+        <span class="quoi">Grimoire : les icônes d'Osatopia 2</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">58 sur 60 sont servies en local ; regarde s'il en manque encore.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="11">
+      <div class="tete">
+        <span class="quoi">La fiche se met à jour toute seule</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Change les kamas ou un niveau : le chiffre affiché suit, sans fermer la fenêtre. Sinon, le bouton ↻.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="12">
+      <div class="tete">
+        <span class="quoi">Changer de classe : le corps suit</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Passe Cra → Osamodas : l'apparence change. <strong>Reconnecte-le</strong> ensuite pour ses sorts.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="13">
+      <div class="tete">
+        <span class="quoi">Déconnecter avec un message</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Le motif que tu tapes doit s'afficher au joueur.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="14">
+      <div class="tete">
+        <span class="quoi">Ouvrir son inventaire depuis Objets</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">L'éditeur complet s'ouvre sur le bon personnage, sans retaper d'identifiant.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="15">
+      <div class="tete">
+        <span class="quoi">Vider tout son inventaire</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Il demande de retaper le nom ; ensuite le sac ET l'équipement sont vides.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="16">
+      <div class="tete">
+        <span class="quoi">Poser un spectre</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">L'espèce se révèle au début du combat — et là, l'Altéré a de vraies statistiques.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="17">
+      <div class="tete">
+        <span class="quoi">Forge : ajouter une caractéristique</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Une ligne absente de l'objet peut être ajoutée, et elle tient après un relog.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="18">
+      <div class="tete">
+        <span class="quoi">Métiers : sur « tous »</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Monter de et Retirer sont grisés ; seul Fixer à agit.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="19">
+      <div class="tete">
+        <span class="quoi">L'autocomplétion de Chrome</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Ses contacts ne doivent plus recouvrir la liste, dans aucun champ de recherche.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>3 · Le bug que je n'ai pas trouvé</h2>
+  <p class="ou">Le personnage qui bugue après une téléportation. Mon hypothèse était fausse : les cartes en cause ont bien des cases marchables, et il atterrit sur l'une d'elles. Il me faut ta reproduction.</p>
+  <ul class="liste">
+    <li class="item" data-i="20">
+      <div class="tete">
+        <span class="quoi">Reproduire le blocage</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Note <strong>sur quelle carte</strong> (son identifiant), et par quel chemin tu y es allé : recherche par nom, par coordonnées, carte du monde, ou plan tactique.</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="21">
+      <div class="tete">
+        <span class="quoi">Décrire ce que « bugue » veut dire</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Il ne peut plus bouger ? l'écran reste noir ? il est déconnecté ? les monstres n'apparaissent pas ?</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+    <li class="item" data-i="22">
+      <div class="tete">
+        <span class="quoi">Dire si ça se répare</span>
+        <span class="verdict">
+          <button type="button" class="v v-ok" data-etat="ok">Ça marche</button>
+          <button type="button" class="v v-ko" data-etat="ko">Cassé</button>
+        </span>
+      </div>
+      <p class="attendu">Changer de carte suffit, ou il faut relancer le client ? Et est-ce que ça arrive à chaque fois sur la même carte ?</p>
+      <textarea class="remarque" rows="1" placeholder="Une remarque ? ce que tu as vu, ce qui manque…"></textarea>
+    </li>
+  </ul>
+</section>
+
+<div class="fin">
+  <h2>Quand tu as fini</h2>
+  <p>Le rapport reprend les cassés d'abord, avec tes remarques. Colle-le-moi tel quel.</p>
+  <div class="fin-boutons">
+    <button class="bouton-clair grand js-copier">Copier le rapport</button>
+    <button class="raz grand js-telecharger">Enregistrer dans un fichier (.md)</button>
+  </div>
+</div>
+
+<footer><p>23 points · la première recette garde ses verdicts de son côté</p></footer>
+
+</div>
+<script>
+  // L'état de la recette vit dans le navigateur : on peut fermer la page et
+  // reprendre plus tard. Rien ne remonte nulle part — d'où le bouton « Copier
+  // le rapport », qui est le seul chemin vers l'extérieur.
+  (function () {
+    var CLE = "recette-alteria-v3";
+    var lignes = Array.prototype.slice.call(document.querySelectorAll("li.item"));
+
+    function lire() {
+      try { return JSON.parse(localStorage.getItem(CLE) || "{}"); } catch (e) { return {}; }
+    }
+    function ecrire(v) {
+      try { localStorage.setItem(CLE, JSON.stringify(v)); } catch (e) { /* navigation privée */ }
+    }
+
+    // Un fichier ouvert en local n'a pas toujours droit au stockage du
+    // navigateur. Mieux vaut le dire que laisser perdre une heure de recette.
+    var memoire = (function () {
+      try {
+        localStorage.setItem(CLE + "-essai", "1");
+        localStorage.removeItem(CLE + "-essai");
+        return true;
+      } catch (e) { return false; }
+    })();
+
+    if (!memoire) {
+      var avis = document.createElement("div");
+      avis.className = "sans-memoire";
+      avis.textContent = "Ce navigateur ne garde pas l'avancement pour un fichier local : "
+                       + "copie le rapport avant de fermer la page.";
+      document.querySelector(".progres").insertAdjacentElement("afterend", avis);
+    }
+
+    var etat = lire();
+    if (!etat.verdicts) etat.verdicts = {};
+    if (!etat.remarques) etat.remarques = {};
+
+    function compter() {
+      var ok = 0, ko = 0;
+      lignes.forEach(function (li) {
+        if (li.classList.contains("ok")) ok++;
+        else if (li.classList.contains("ko")) ko++;
+      });
+      var total = lignes.length;
+      document.getElementById("compte").textContent =
+        ko > 0
+          ? (ok + ko) + " testé(s) sur " + total + " · " + ko + " cassé" + (ko > 1 ? "s" : "")
+          : (ok + ko) + " testé(s) sur " + total;
+      document.getElementById("jauge-ok").style.width = (ok / total) * 100 + "%";
+      document.getElementById("jauge-ko").style.width = (ko / total) * 100 + "%";
+    }
+
+    function appliquer(li, verdict) {
+      li.classList.remove("ok", "ko");
+      if (verdict) li.classList.add(verdict);
+    }
+
+    function ajuster(zone) {
+      zone.style.height = "auto";
+      zone.style.height = zone.scrollHeight + "px";
+    }
+
+    lignes.forEach(function (li) {
+      var i = li.dataset.i;
+      var zone = li.querySelector(".remarque");
+
+      appliquer(li, etat.verdicts[i]);
+      if (etat.remarques[i]) {
+        zone.value = etat.remarques[i];
+        li.classList.add("remplie");
+        ajuster(zone);
+      }
+
+      li.querySelectorAll(".v").forEach(function (bouton) {
+        bouton.addEventListener("click", function () {
+          var voulu = bouton.dataset.etat;
+          // Recliquer le même verdict l'annule : on peut revenir sur un test.
+          var nouveau = etat.verdicts[i] === voulu ? null : voulu;
+          if (nouveau) etat.verdicts[i] = nouveau;
+          else delete etat.verdicts[i];
+          appliquer(li, nouveau);
+          ecrire(etat);
+          compter();
+        });
+      });
+
+      zone.addEventListener("input", function () {
+        var texte = zone.value.trim();
+        if (texte) etat.remarques[i] = texte;
+        else delete etat.remarques[i];
+        li.classList.toggle("remplie", texte.length > 0);
+        ajuster(zone);
+        ecrire(etat);
+      });
+    });
+
+    compter();
+
+    document.getElementById("raz").addEventListener("click", function () {
+      if (!confirm("Effacer tous les verdicts et toutes les remarques ?")) return;
+      etat = { verdicts: {}, remarques: {} };
+      lignes.forEach(function (li) {
+        appliquer(li, null);
+        li.classList.remove("remplie");
+        li.querySelector(".remarque").value = "";
+      });
+      ecrire(etat);
+      compter();
+    });
+
+    // Le rapport ne liste QUE ce qui mérite une suite : les cassés d'abord,
+    // puis les remarques posées sur ce qui marche, puis ce qui reste à tester.
+    function construireRapport() {
+      var SAUT = String.fromCharCode(10);
+      var casses = [], remarques = [], restants = [];
+
+      lignes.forEach(function (li) {
+        var i = li.dataset.i;
+        var titre = li.querySelector(".quoi").textContent.trim();
+        var bloc = li.closest("section");
+        var section = bloc ? bloc.querySelector("h2").textContent.trim() : "";
+        var note = etat.remarques[i];
+        var suite = note ? SAUT + "  " + note : "";
+
+        if (etat.verdicts[i] === "ko") {
+          casses.push("- **" + section + " — " + titre + "**" + suite);
+        } else if (etat.verdicts[i] === "ok") {
+          if (note) remarques.push("- " + section + " — " + titre + suite);
+        } else {
+          restants.push("- " + section + " — " + titre + suite);
+        }
+      });
+
+      var t = "# Recette 2 - apres correctifs" + SAUT + SAUT;
+      t += casses.length + " cassé(s), " + remarques.length + " remarque(s), "
+         + restants.length + " non testé(s) sur " + lignes.length + "." + SAUT;
+
+      if (casses.length) {
+        t += SAUT + "## Cassé" + SAUT + SAUT + casses.join(SAUT) + SAUT;
+      }
+      if (remarques.length) {
+        t += SAUT + "## Marche, mais une remarque" + SAUT + SAUT + remarques.join(SAUT) + SAUT;
+      }
+      if (restants.length) {
+        t += SAUT + "## Pas encore testé" + SAUT + SAUT + restants.join(SAUT) + SAUT;
+      }
+      return t;
+    }
+
+    // Repli quand le presse-papier est refusé — c'est le cas d'un fichier
+    // ouvert en local sur certains navigateurs : on affiche le texte
+    // sélectionné, l'utilisateur fait Ctrl+C.
+    function repli(texte, fini) {
+      var zone = document.createElement("textarea");
+      zone.value = texte;
+      zone.className = "repli";
+      document.body.appendChild(zone);
+      zone.focus();
+      zone.select();
+      var copie = false;
+      try { copie = document.execCommand("copy"); } catch (e) { copie = false; }
+      if (copie) {
+        zone.remove();
+        fini("Copié");
+      } else {
+        fini("Fais Ctrl+C");
+        zone.addEventListener("blur", function () { zone.remove(); });
+      }
+    }
+
+    // Deux chemins vers l'extérieur, l'un et l'autre présents en haut ET en bas
+    // de page : on finit une recette au bas de la page, pas en haut.
+    function avecRetour(bouton, action) {
+      var avant = bouton.textContent;
+      bouton.addEventListener("click", function () {
+        action(function (message) {
+          bouton.textContent = message;
+          setTimeout(function () { bouton.textContent = avant; }, 2200);
+        });
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".js-copier"), function (b) {
+      avecRetour(b, function (fini) {
+        var texte = construireRapport();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texte).then(
+            function () { fini("Copié !"); },
+            function () { repli(texte, fini); }
+          );
+        } else {
+          repli(texte, fini);
+        }
+      });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".js-telecharger"), function (b) {
+      avecRetour(b, function (fini) {
+        try {
+          var blob = new Blob([construireRapport()], { type: "text/markdown;charset=utf-8" });
+          var lien = document.createElement("a");
+          lien.href = URL.createObjectURL(blob);
+          lien.download = "recette-panneau-alteria.md";
+          document.body.appendChild(lien);
+          lien.click();
+          setTimeout(function () {
+            URL.revokeObjectURL(lien.href);
+            lien.remove();
+          }, 1000);
+          fini("Enregistré");
+        } catch (e) {
+          fini("Échec — copie plutôt");
+        }
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

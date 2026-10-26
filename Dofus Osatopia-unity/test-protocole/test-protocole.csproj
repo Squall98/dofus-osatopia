@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>test-protocole</AssemblyName>
+    <RootNamespace>TestProtocole</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Le serveur crie des milliers d'avertissements de nullabilite qui ne
+         nous concernent pas : on les tait pour garder une sortie lisible. -->
+    <NoWarn>$(NoWarn);CS8618;CS8600;CS8601;CS8602;CS8603;CS8604;CS8625</NoWarn>
+  </PropertyGroup>
+
+  <!-- OU SE TROUVE LE SERVEUR.
+       A changer sur une autre machine, ou a passer en ligne de commande :
+           dotnet run -p:GinySources="C:\chemin\vers\alterya\server\giny\Sources" -->
+  <PropertyGroup>
+    <GinySources Condition="'$(GinySources)' == ''">D:\Dofus Osatopia\alterya\server\giny\Sources</GinySources>
+  </PropertyGroup>
+
+  <!-- LE TEST CONSISTE PRECISEMENT A REUTILISER LA COUCHE PROTOCOLE DU SERVEUR
+       telle quelle, sans la recopier. Si ce projet compile et dialogue avec le
+       serveur, alors un client Unity le peut aussi : Unity execute du C#, et
+       cette bibliotheque n'a aucune dependance exotique. C'est la reference
+       ci-dessous qui porte la demonstration, pas le code de Program.cs. -->
+  <ItemGroup>
+    <ProjectReference Include="$(GinySources)\Giny.Protocol\Giny.Protocol.csproj" />
+  </ItemGroup>
+
+</Project>

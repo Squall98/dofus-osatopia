@@ -1,0 +1,9 @@
+Voilà les refs. Ouvre LISEZ-MOI-EN-PREMIER.html dans le zip, tout y est expliqué en images, avec les vraies animations du jeu en GIF.
+
+En gros c'est pour Dofus : une petite créature qui suit le joueur sur la carte. Il lui faut 3 animations (immobile, marche, course) dans 5 directions, 8 images par cycle à 25 images/seconde, en PNG fond transparent, même cadre pour toutes les images, pieds au sol, pas d'ombre.
+
+Pour commencer, juste 1 créature de profil : 1 pose immobile + 8 images de marche, donc 9 images. On la met en jeu, on regarde, et on complète après si tu as le temps. La créature, c'est toi qui l'inventes (pas de perso d'un autre jeu, le serveur sera public).
+
+Dans le zip il y a aussi un exemple complet de livraison (le Wabbit officiel découpé image par image, nommé comme on aimerait recevoir les tiennes) et des gabarits vides.
+
+Ton logiciel et ta méthode, comme tu veux, tant que ça sort en PNG. Et si tu peux m'expliquer comment tu fais, ça m'aiderait à en faire d'autres moi-même après.

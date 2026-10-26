@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Alteria — créer un objet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --fond:#1b1d14; --panneau:#262a1c; --bord:#4a5230; --vert:#b6e23a; --texte:#e8e6d8; --gris:#9a9c8c; --rouge:#ff6b6b; --or:#e9c14a; --bleu:#7cc7ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:15px/1.4 "Segoe UI", system-ui, sans-serif; }
+  header { padding:12px 24px; border-bottom:2px solid var(--bord); display:flex; align-items:center; gap:16px; }
+  header h1 { margin:0; font-size:20px; color:var(--vert); }
+  header .etat { margin-left:auto; color:var(--gris); font-size:13px; }
+  header .etat b.ko { color:var(--rouge); } header .etat b.ok { color:var(--vert); }
+  .onglets { display:flex; gap:4px; padding:12px 24px 0; }
+  .onglet { padding:9px 18px; border:1px solid var(--bord); border-bottom:0; border-radius:8px 8px 0 0; background:#1f2318; color:var(--gris); cursor:pointer; font-weight:600; }
+  .onglet.on { background:var(--panneau); color:var(--vert); }
+  main { display:grid; grid-template-columns: 1.2fr 1fr; gap:20px; padding:0 24px 20px; max-width:1400px; }
+  section { background:var(--panneau); border:1px solid var(--bord); border-radius:0 10px 10px 10px; padding:16px 18px; }
+  section.droite { border-radius:10px; margin-top:0; }
+  .page { display:none; } .page.on { display:block; }
+  h2 { margin:0 0 12px; font-size:15px; color:var(--vert); text-transform:uppercase; letter-spacing:.5px; display:flex; align-items:center; gap:10px; }
+  h2 small { color:var(--gris); text-transform:none; letter-spacing:0; font-weight:normal; }
+  label { display:block; color:var(--gris); font-size:12px; margin:8px 0 3px; }
+  input, select, textarea { width:100%; background:#141610; color:var(--texte); border:1px solid var(--bord); border-radius:6px; padding:7px 9px; font:inherit; }
+  textarea { min-height:64px; resize:vertical; }
+  .ligne { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .drop { border:2px dashed var(--bord); border-radius:10px; padding:14px; text-align:center; color:var(--gris); cursor:pointer; display:flex; align-items:center; gap:14px; }
+  .drop.actif { border-color:var(--vert); color:var(--texte); }
+  .drop img { width:60px; height:60px; background:#0b0c08; border-radius:6px; }
+  .stat { display:grid; grid-template-columns: 1fr 70px 70px 32px; gap:6px; margin-bottom:6px; align-items:center; }
+  .stat .bonus input { border-left:4px solid #8ee05a; } .stat.libre .bonus input { border-left:4px solid #ff7b7b; } .stat.usage .bonus input { border-left:4px solid var(--bleu); }
+  .stat .bonus { position:relative; }
+  .stat .bonus .mode { position:absolute; right:8px; top:8px; font-size:11px; color:var(--gris); pointer-events:none; }
+  button { background:var(--vert); color:#111; border:0; border-radius:6px; padding:9px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  button.sec { background:#3a4126; color:var(--texte); } button:disabled { opacity:.5; cursor:default; }
+  button.x { background:transparent; color:var(--rouge); padding:4px; font-size:16px; }
+  button.mini { padding:3px 8px; font-size:12px; font-weight:normal; }
+  .mode-edit { background:#3d3417; border:1px solid var(--or); border-radius:8px; padding:8px 12px; margin:0 0 12px; font-size:13px; display:none; align-items:center; gap:10px; }
+  .mode-edit b { color:var(--or); }
+  .modele-actuel { font-size:13px; color:var(--gris); }
+  .tooltip { background:rgba(0,0,0,.86); border:1px solid #333; border-radius:8px; padding:16px 18px; color:#e8e8e8; font-family:"Trebuchet MS", "Segoe UI", sans-serif; position:relative; min-height:200px; }
+  .tooltip .icone { position:absolute; right:18px; top:18px; width:110px; height:110px; background:#2a2a2a; border-radius:4px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .tooltip .icone img { width:100%; height:100%; object-fit:contain; }
+  .tooltip .nom { font-size:20px; color:#fff; } .tooltip .niv { color:#bbb; margin-bottom:12px; }
+  .tooltip .titre { color:#fff; font-weight:600; margin:8px 0 4px; }
+  .tooltip .eff { color:#8ee05a; margin-left:10px; } .tooltip .eff.libre { color:#ff7b7b; } .tooltip .eff.usage { color:var(--bleu); }
+  .tooltip .pano { color:var(--or); margin-top:10px; }
+  .tooltip .meta { margin-top:14px; color:#bbb; } .tooltip .meta b { color:#fff; font-weight:600; }
+  .tooltip .desc { margin-top:12px; color:#bbb; font-style:italic; }
+  pre.journal { background:#0f110b; border:1px solid var(--bord); border-radius:8px; padding:10px; height:170px; overflow:auto; font:12px/1.4 Consolas, monospace; white-space:pre-wrap; margin:0; }
+  .objets { max-height:240px; overflow:auto; font-size:13px; }
+  .objets .row { display:flex; gap:8px; padding:5px 6px; border-bottom:1px solid #333a22; align-items:center; border-radius:4px; }
+  .objets .row:hover { background:#2f3620; }
+  .objets img { width:28px; height:28px; border-radius:4px; background:#0b0c08; }
+  .objets .nomobj { cursor:pointer; flex:1; } .objets .nomobj:hover { color:var(--vert); }
+  .objets code { color:var(--or); font-size:12px; }
+  .actions { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  .erreur { color:var(--rouge); font-size:13px; } .info { color:var(--bleu); font-size:13px; }
+  .aide { color:var(--gris); font-size:12px; margin-top:6px; }
+  .membres { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:6px; }
+  .membre { display:flex; align-items:center; gap:8px; background:#141610; border:1px solid var(--bord); border-radius:6px; padding:6px 8px; cursor:pointer; font-size:13px; }
+  .membre.on { border-color:var(--vert); background:#232b16; } .membre img { width:26px; height:26px; }
+  .membre input { width:auto; }
+  .bloc-bonus { border:1px solid var(--bord); border-radius:8px; padding:10px 12px; margin-top:10px; }
+  .bloc-bonus h4 { margin:0 0 8px; color:var(--or); font-size:14px; }
+  /* catalogue */
+  .voile { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:20; }
+  .voile.ouvert { display:flex; }
+  .cat { width:min(1040px, 94vw); height:min(780px, 92vh); background:#0d1420; border:1px solid #1f3a55; border-radius:12px; box-shadow:0 0 40px #1f6fb0aa; display:flex; flex-direction:column; padding:16px 18px; color:#dfe8f2; }
+  .cat h3 { margin:0 0 10px; color:var(--bleu); text-transform:uppercase; letter-spacing:1px; font-size:15px; display:flex; }
+  .cat h3 span { margin-left:auto; cursor:pointer; color:#aaa; }
+  .cat input, .cat select { background:#0a1018; border:1px solid #1f3a55; color:#dfe8f2; }
+  .cat .barre { display:grid; grid-template-columns:1fr 240px; gap:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:center; }
+  .chips .titre { font-size:11px; color:#7e93a8; text-transform:uppercase; letter-spacing:.5px; margin-right:4px; min-width:82px; }
+  .chip { background:#132131; border:1px solid #1f3a55; border-radius:14px; padding:3px 10px; font-size:12px; cursor:pointer; user-select:none; }
+  .chip.on { background:#1f6fb0; border-color:#5aa9e6; color:#fff; }
+  .chip.carac.on { background:#2a6b2a; border-color:#6fd66f; }
+  .grille { flex:1; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:8px; align-content:start; }
+  .carte { background:#0a1018; border:1px solid #1f3a55; border-radius:8px; padding:10px 6px; text-align:center; cursor:pointer; font-size:12px; }
+  .carte:hover { border-color:#5aa9e6; background:#132131; }
+  .carte button.mini { margin-top:6px; padding:2px 6px; font-size:11px; }
+  .carte img { width:44px; height:44px; display:block; margin:0 auto 6px; }
+  .carte b { display:block; font-weight:600; line-height:1.2; } .carte span { color:#7e93a8; font-size:11px; }
+  .cat .pied { display:flex; gap:10px; align-items:center; margin-top:8px; font-size:12px; color:#7e93a8; }
+  .caracs { max-height:118px; overflow:auto; border:1px solid #1f3a55; border-radius:8px; padding:4px 8px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alteria — créer un objet</h1>
+  <span>client <code>D:\OneAir-Local</code> + base locale</span>
+  <span class="etat" id="etat">…</span>
+</header>
+<div class="onglets">
+  <div class="onglet on" data-p="equipement" onclick="onglet('equipement')">⚔ Équipement</div>
+  <div class="onglet" data-p="consommable" onclick="onglet('consommable')">🧪 Objet à effet</div>
+  <div class="onglet" data-p="panoplie" onclick="onglet('panoplie')">👑 Panoplie</div>
+</div>
+<main>
+  <section>
+    <!-- ===== Équipement / consommable (même formulaire) ===== -->
+    <div class="page on" id="page-objet">
+      <div class="mode-edit" id="mode-edit">
+        <span>Modification de <b id="edit-nom"></b> (id <b id="edit-id"></b>) <span id="edit-quoi">— même id, mêmes effets maison, icône conservée.</span></span>
+        <button class="sec" onclick="nouveau()" style="margin-left:auto">Nouveau (vider)</button>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="sec" onclick="ouvrirCatalogue()">📖 Partir d'un objet du jeu (catalogue)</button>
+        <span class="modele-actuel" id="modele-actuel">aucun modèle : gabarit du même type</span>
+      </div>
+
+      <h2 style="margin-top:18px">L'objet</h2>
+      <label>Nom</label><input id="nom" placeholder="Gelano">
+      <label>Description</label><textarea id="description" placeholder="Inutile de vous ronger les ongles avec cet anneau…"></textarea>
+      <div class="ligne">
+        <div><label>Type</label><select id="type"></select></div>
+        <div><label>Niveau</label><input id="niveau" type="number" min="1" max="200" value="60"></div>
+        <div><label>Pods</label><input id="pods" type="number" min="0" value="5"></div>
+        <div><label>Prix moyen</label><input id="prix" type="number" min="0" value="1000"></div>
+      </div>
+
+      <h2 style="margin-top:18px">Icône</h2>
+      <div class="drop" id="drop">
+        <img id="apercu" alt="" style="display:none">
+        <span id="drop-txt">Glisse une image ici, ou clique (jpg, png, webp, gif…). Recadrée en carré : 60 px pour l'inventaire, 256 px pour l'infobulle.</span>
+        <input type="file" id="fichier" accept="image/*" style="display:none">
+      </div>
+
+      <h2 style="margin-top:18px"><span id="stats-titre">Stats</span> <small id="stats-aide">bonus du jeu (vert) ou ta propre ligne (vert, rouge si elle commence par « - »)</small></h2>
+      <datalist id="liste-bonus"></datalist>
+      <datalist id="liste-usages"></datalist>
+      <div id="stats"></div>
+      <div class="actions" style="margin-top:6px">
+        <button class="sec" id="btn-bonus" onclick="ajouterStat('bonus')">+ Bonus du jeu</button>
+        <button class="sec" id="btn-usage" onclick="ajouterStat('usage')" style="display:none">+ Effet à l'utilisation</button>
+        <button class="sec" onclick="ajouterStat('libre')">✎ + Texte libre</button>
+      </div>
+      <div class="aide" id="aide-stats"></div>
+
+      <div class="actions">
+        <button id="creer" onclick="creer()">Créer l'objet en local</button>
+        <span class="erreur" id="erreur"></span>
+      </div>
+    </div>
+
+    <!-- ===== Panoplie ===== -->
+    <div class="page" id="page-panoplie">
+      <div class="mode-edit" id="pano-edit">
+        <span>Modification de la panoplie <b id="pano-edit-nom"></b> (id <b id="pano-edit-id"></b>).</span>
+        <button class="sec" onclick="panoNouveau()" style="margin-left:auto">Nouvelle (vider)</button>
+      </div>
+      <h2>Panoplie <small>relie des objets créés ici, avec un bonus selon le nombre de pièces portées</small></h2>
+      <label>Nom de la panoplie</label><input id="pano-nom" placeholder="Panoplie du Squall">
+      <label>Objets membres <span style="color:var(--gris)">(équipements créés par l'outil, au moins 2)</span></label>
+      <div class="membres" id="pano-membres"></div>
+      <div id="pano-bonus"></div>
+      <div class="aide">Un bloc par nombre de pièces portées (2, 3, …). Les mêmes bonus que l'HDV, valeur ou fourchette. Les objets non listés ici doivent d'abord être créés dans l'onglet Équipement.</div>
+      <div class="actions">
+        <button id="pano-creer" onclick="creerPanoplie()">Créer la panoplie en local</button>
+        <span class="erreur" id="pano-erreur"></span>
+      </div>
+      <h2 style="margin-top:18px">Panoplies créées</h2>
+      <div class="objets" id="panoplies"></div>
+    </div>
+  </section>
+
+  <section class="droite">
+    <h2>Aperçu de l'infobulle</h2>
+    <div class="tooltip" id="tooltip"></div>
+
+    <h2 style="margin-top:18px">Journal</h2>
+    <pre class="journal" id="journal">Prêt.</pre>
+
+    <h2 style="margin-top:18px">Objets déjà créés <small>clic sur le nom = modifier</small></h2>
+    <div class="objets" id="objets"></div>
+    <div class="info" id="info"></div>
+  </section>
+</main>
+
+<!-- catalogue -->
+<div class="voile" id="voile" onclick="if(event.target===this)fermerCatalogue()">
+  <div class="cat">
+    <h3>Catalogue d'objets <span onclick="fermerCatalogue()">✕</span></h3>
+    <div class="barre">
+      <input id="cat-q" placeholder="Recherche par nom…" autocomplete="off">
+      <select id="cat-sous"><option value="">Toutes les sous-catégories</option></select>
+    </div>
+    <div class="chips" id="cat-familles"></div>
+    <div class="caracs" id="cat-caracs"></div>
+    <div class="grille" id="cat-grille"></div>
+    <div class="pied"><span id="cat-total"></span><span id="cat-sel" style="color:#6fd66f"></span><button class="sec mini" onclick="caracsChoisies.clear();dessinerCaracs();catPage=0;chargerCatalogue()">Effacer les caractéristiques</button><button class="sec mini" id="cat-plus" onclick="catPage++;chargerCatalogue(true)">Afficher plus</button></div>
+  </div>
+</div>
+
+<script src="/categories.js"></script>
+<script>
+let D = {effets:[], groupes:[], usages:[], types:[], objets:[], panoplies:[]};
+let icone = null, iconeExistante = null, editId = null, modeleId = null, mode = 'equipement', panoEditId = null;
+const $ = id => document.getElementById(id);
+const parNom = {}, parNomUsage = {};
+const typeNom = id => (D.types.find(t => t.id == id)?.nom || '');
+const TYPES_EQUIP = [16, 17, 1, 9, 10, 11, 82, 23, 18, 121, 169, 74, 2, 3, 4, 5, 6, 7, 8, 114, 19, 20, 21, 22];
+const TYPES_CONSO = [12, 33, 13, 76, 14, 43, 42, 28, 29];
+
+function onglet(p) {
+  document.querySelectorAll('.onglet').forEach(o => o.classList.toggle('on', o.dataset.p === p));
+  $('page-objet').classList.toggle('on', p !== 'panoplie');
+  $('page-panoplie').classList.toggle('on', p === 'panoplie');
+  if (p !== 'panoplie' && p !== mode) { mode = p; nouveau(); }
+  if (p === 'panoplie') { dessinerPanoplie(); apercuPanoplie(); } else apercu();
+}
+function appliquerMode() {
+  const conso = mode === 'consommable';
+  $('btn-usage').style.display = conso ? '' : 'none';
+  $('btn-bonus').style.display = conso ? 'none' : '';
+  $('stats-titre').textContent = conso ? 'Effets à l\'utilisation' : 'Stats';
+  $('stats-aide').textContent = conso ? 'ce qui se passe quand on l\'utilise (bleu), ou ta propre ligne (vert, rouge si elle commence par « - »)' : 'bonus du jeu (vert) ou ta propre ligne (vert, rouge si elle commence par « - »)';
+  $('aide-stats').innerHTML = conso
+    ? 'Effets gérés par le serveur : points de vie, expérience, kamas, caractéristique permanente, téléport au point de sauvegarde. La valeur est la quantité (PV, XP, kamas…). L\'objet est consommé à l\'usage.<br>Texte libre : <code>#1</code> = la valeur, jamais négative ; sans <code>#1</code>, texte seul sans chiffre.'
+    : 'Bonus : commence à taper (« PA », « vita », « rési… ») et choisis dans la liste. Valeur seule, ou min + max pour une fourchette.<br>Texte libre : <code>#1</code> est remplacé par la valeur (ex. « -#1 cm de teub » avec 20 → « -20 cm de teub »). Sans <code>#1</code> : texte seul, sans chiffre (ex. « Rend irrésistible »). Jamais de valeur négative.';
+  const prio = new Set(conso ? TYPES_CONSO : TYPES_EQUIP);
+  const types = [...D.types].sort((a, b) => (prio.has(a.id) ? 0 : 1) - (prio.has(b.id) ? 0 : 1) || a.nom.localeCompare(b.nom));
+  const cur = $('type').value;
+  $('type').innerHTML = types.map(t => `<option value="${t.id}">${t.nom}</option>`).join('');
+  $('type').value = cur && [...$('type').options].some(o => o.value == cur) ? cur : (conso ? 12 : 9);
+}
+
+async function charger() {
+  D = await (await fetch('/api/donnees')).json();
+  $('liste-bonus').innerHTML = D.effets.map(e => { parNom[e.nom] = e.id; return `<option value="${e.nom}">`; }).join('');
+  $('liste-usages').innerHTML = D.usages.map(e => { parNomUsage[e.nom] = e.id; return `<option value="${e.nom}">`; }).join('');
+  $('etat').innerHTML = D.jeu_ouvert ? 'jeu : <b class="ko">ouvert — ferme-le avant de créer</b>' : 'jeu : <b class="ok">fermé</b>';
+  $('objets').innerHTML = D.objets.map(o =>
+    `<div class="row"><img src="${o.icone_png ? '/icones/' + o.icone_png : '/icone-jeu/' + o.icone + '.png'}" onerror="this.style.visibility='hidden'">
+     <span class="nomobj" onclick="chargerObjet(${o.id})" title="modifier">${o.nom} <span style="color:var(--gris)">niv. ${o.niveau ?? '?'}${o.utilisable ? ' · à effet' : ''}${o.panoplie > 0 ? ' · pano ' + o.panoplie : ''}</span></span>
+     <code>.item ${o.id} 1</code>
+     <button class="sec mini" onclick="chargerObjet(${o.id}, true)">Dupliquer</button>
+     <button class="sec mini" onclick="prod(${o.id})" title="préparer le lot pour la VM (rien n'est déployé)">Prod</button>
+     <button class="sec mini" style="color:var(--rouge)" onclick="supprimer(${o.id}, '${o.nom.replace(/'/g, "\\'")}')">Suppr.</button></div>`).join('') || '<span style="color:var(--gris)">aucun</span>';
+  $('panoplies').innerHTML = D.panoplies.map(p =>
+    `<div class="row"><span class="nomobj" onclick="chargerPanoplie(${p.id})">${p.nom} <span style="color:var(--gris)">${p.objets.length} pièces · id ${p.id}</span></span>
+     <button class="sec mini" style="color:var(--rouge)" onclick="supprimerPanoplie(${p.id}, '${p.nom.replace(/'/g, "\\'")}')">Suppr.</button></div>`).join('') || '<span style="color:var(--gris)">aucune</span>';
+  appliquerMode();
+  if (!$('stats').children.length) ajouterStat(mode === 'consommable' ? 'usage' : 'bonus');
+  construireFamilles(); dessinerCaracs();
+  if ($('page-panoplie').classList.contains('on')) dessinerPanoplie();
+  apercu();
+}
+const labelDe = id => D.effets.find(e => e.id == id)?.nom || D.usages.find(e => e.id == id)?.nom || `effet ${id}`;
+const estUsage = id => D.usages.some(u => u.id == id);
+
+function ajouterStat(genre, s, conteneur) {
+  const div = document.createElement('div');
+  div.className = 'stat' + (genre === 'libre' ? ' libre' : genre === 'usage' ? ' usage' : '');
+  div.dataset.effet = s?.effet || '';
+  const liste = genre === 'usage' ? 'liste-usages' : 'liste-bonus';
+  const ph = genre === 'libre' ? 'ex. -#1 cm de teub' : genre === 'usage' ? 'ex. Rend des points de vie' : 'tape un bonus : PA, vitalité, force…';
+  div.innerHTML = `
+    <div class="bonus"><input type="text" ${genre !== 'libre' ? `list="${liste}"` : ''} placeholder="${ph}" oninput="apercuTout()"><span class="mode">${genre === 'libre' ? 'texte libre' : genre === 'usage' ? 'à l\'usage' : 'bonus'}</span></div>
+    <input type="number" min="0" value="${s?.min ?? 1}" placeholder="min" oninput="apercuTout()">
+    <input type="number" min="0" value="${s?.max ?? 0}" placeholder="max" oninput="apercuTout()">
+    <button class="x" title="retirer" onclick="this.parentNode.remove();apercuTout()">×</button>`;
+  if (s) div.querySelector('input[type=text]').value = genre === 'libre' ? (s.texte || '') : labelDe(s.effet);
+  (conteneur || $('stats')).appendChild(div);
+  apercuTout();
+}
+function lireStats(conteneur) {
+  return [...(conteneur || $('stats')).querySelectorAll('.stat')].map(s => {
+    const [txt, mn, mx] = s.querySelectorAll('input');
+    const libre = s.classList.contains('libre'), usage = s.classList.contains('usage');
+    const lbl = txt.value.trim();
+    return {libre, usage, effet: libre ? s.dataset.effet : (usage ? parNomUsage[lbl] : parNom[lbl]) || '', texte: txt.value, min: mn.value, max: mx.value, label: lbl};
+  });
+}
+function lignesHtml(stats) {
+  return stats.map(s => {
+    const a = +s.min || 0, b = +s.max || 0;
+    const val = b > a ? `${a} à ${b}` : `${a}`;
+    if (s.libre) { if (!s.texte.trim()) return ''; const t = s.texte; return `<div class="eff" style="color:${t.trim().startsWith('-') ? '#ff7b7b' : '#8ee05a'}">${t.replace('#1', `<b>${val}</b>`)}</div>`; }
+    if (!s.effet) return s.label ? `<div class="eff" style="color:#c77">? ${s.label} (choisis dans la liste)</div>` : '';
+    if (s.usage) return `<div class="eff usage">${s.label} : ${val}</div>`;
+    if (s.label.startsWith('- ')) return `<div class="eff" style="color:#ff7b7b">-${val.replace(' à ', ' à -')} ${s.label.slice(2)}</div>`;
+    return `<div class="eff">${val} ${s.label}</div>`;
+  }).join('');
+}
+function apercuTout() { document.querySelectorAll('.stat.libre').forEach(st => { const sans = !st.querySelector('.bonus input').value.includes('#1'); st.querySelectorAll('input[type=number]').forEach(n => { n.disabled = sans; n.style.opacity = sans ? .35 : 1; }); }); document.querySelectorAll('.stat.libre .bonus input').forEach(i => i.style.borderLeftColor = i.value.trim().startsWith('-') ? '#ff7b7b' : '#8ee05a'); if ($('page-panoplie').classList.contains('on')) apercuPanoplie(); else apercu(); }
+function apercu() {
+  const nom = $('nom').value || 'Nom de l\'objet';
+  const lignes = lignesHtml(lireStats());
+  const img = icone ? `<img src="${icone.url}">` : (iconeExistante ? `<img src="/icone-jeu/${iconeExistante}.png" onerror="this.style.display='none'">` : '');
+  const pano = editId ? D.objets.find(o => o.id == editId)?.panoplie : 0;
+  const panoNom = pano > 0 ? D.panoplies.find(p => p.id == pano)?.nom : '';
+  $('tooltip').innerHTML = `
+    <div class="icone">${img}</div>
+    <div class="nom">${nom}</div><div class="niv">Niveau ${$('niveau').value || 1}</div>
+    <div class="titre">Effets</div>${lignes || '<div class="eff" style="color:#777">(aucun)</div>'}
+    ${panoNom ? `<div class="pano">${panoNom}</div>` : ''}
+    <div class="meta">Catégorie <b>${typeNom($('type').value)}</b><br>Poids <b>${$('pods').value || 0} pods</b><br>Prix moyen <b>${(+$('prix').value || 0).toLocaleString('fr-FR')} K</b></div>
+    <div class="desc">${$('description').value || ''}</div>`;
+}
+['nom','description','type','niveau','pods','prix'].forEach(id => $(id).addEventListener('input', apercu));
+
+// ---- catalogue
+let catFamille = 'all', catPage = 0, catTimer = null;
+const caracsChoisies = new Set();
+function construireFamilles() {
+  $('cat-familles').innerHTML = '<span class="titre">Famille</span>' + ITEM_CATEGORIES.map(c => `<span class="chip ${c.key === catFamille ? 'on' : ''}" onclick="choisirFamille('${c.key}')">${c.icon} ${c.label}</span>`).join('');
+  const fam = ITEM_CATEGORIES.find(c => c.key === catFamille);
+  $('cat-sous').innerHTML = '<option value="">Toutes les sous-catégories</option>' + (fam?.subcats || []).map(s => `<option value="${s.types.join(',')}">${s.label}</option>`).join('');
+}
+function dessinerCaracs() {
+  $('cat-caracs').innerHTML = D.groupes.map(g => `<div class="chips"><span class="titre">${g.nom}</span>` +
+    g.effets.map(e => `<span class="chip carac ${caracsChoisies.has(e.id) ? 'on' : ''}" onclick="basculerCarac(${e.id})">${e.nom}</span>`).join('') + '</div>').join('');
+  $('cat-sel').textContent = caracsChoisies.size ? `· ${caracsChoisies.size} caractéristique(s) : l'objet doit toutes les avoir` : '';
+}
+function basculerCarac(id) { caracsChoisies.has(id) ? caracsChoisies.delete(id) : caracsChoisies.add(id); dessinerCaracs(); catPage = 0; chargerCatalogue(); }
+function choisirFamille(k) { catFamille = k; construireFamilles(); catPage = 0; chargerCatalogue(); }
+function typesCatalogue() {
+  if ($('cat-sous').value) return $('cat-sous').value;
+  const fam = ITEM_CATEGORIES.find(c => c.key === catFamille);
+  return (fam?.subcats || []).flatMap(s => s.types).join(',');
+}
+async function chargerCatalogue(ajout) {
+  const q = $('cat-q').value.trim();
+  const r = await (await fetch(`/api/catalogue?q=${encodeURIComponent(q)}&types=${typesCatalogue()}&effet=${[...caracsChoisies].join(',')}&page=${catPage}`)).json();
+  const html = r.objets.map(o => `<div class="carte" onclick="chargerObjet(${o.id}, true);fermerCatalogue()" title="clic : modèle pour un nouvel objet"><img src="/icone-jeu/${o.icone}.png" loading="lazy" onerror="this.style.visibility='hidden'"><b>${o.nom}</b><span>#${o.id} · ${typeNom(o.type)} · niv ${o.niveau}</span><button class="sec mini" title="modifier cet objet du jeu en place (il garde son id)" onclick="event.stopPropagation();chargerObjet(${o.id});fermerCatalogue()">✎ modifier</button></div>`).join('');
+  if (ajout) $('cat-grille').insertAdjacentHTML('beforeend', html); else { $('cat-grille').innerHTML = html || '<span style="color:#7e93a8">aucun objet</span>'; $('cat-grille').scrollTop = 0; }
+  $('cat-total').textContent = `${r.total} objet(s)`;
+  $('cat-plus').style.display = (catPage + 1) * 60 < r.total ? '' : 'none';
+}
+function ouvrirCatalogue() { $('voile').classList.add('ouvert'); catPage = 0; chargerCatalogue(); setTimeout(() => $('cat-q').focus(), 50); }
+function fermerCatalogue() { $('voile').classList.remove('ouvert'); }
+$('cat-q').addEventListener('input', () => { clearTimeout(catTimer); catTimer = setTimeout(() => { catPage = 0; chargerCatalogue(); }, 200); });
+$('cat-sous').addEventListener('change', () => { catPage = 0; chargerCatalogue(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerCatalogue(); });
+
+// ---- charger un objet
+async function chargerObjet(id, commeModele) {
+  const o = await (await fetch('/api/objet/' + id)).json();
+  if (o.erreur) { $('erreur').textContent = o.erreur; return; }
+  const nouveauMode = o.utilisable ? 'consommable' : 'equipement';
+  if (nouveauMode !== mode) { mode = nouveauMode; }
+  onglet(mode); appliquerMode();
+  $('nom').value = o.nom; $('description').value = o.description; $('type').value = o.type;
+  $('niveau').value = o.niveau; $('pods').value = o.pods; $('prix').value = o.prix;
+  $('stats').innerHTML = '';
+  o.stats.forEach(s => ajouterStat(s.libre ? 'libre' : (estUsage(s.effet) ? 'usage' : 'bonus'), s));
+  icone = null; iconeExistante = null;
+  $('apercu').style.display = 'none';
+  if (o.icone_png) { icone = {fichier: o.icone_png, url: '/icones/' + o.icone_png}; $('apercu').src = icone.url; $('apercu').style.display = ''; $('drop-txt').textContent = 'icône actuelle conservée (glisse une image pour la changer)'; }
+  else { iconeExistante = o.icone; $('apercu').src = `/icone-jeu/${o.icone}.png`; $('apercu').style.display = ''; $('drop-txt').textContent = 'icône de l\'objet du jeu réutilisée (glisse une image pour la changer)'; }
+  modeleId = o.modele || o.id;
+  const ign = (o.effets_ignores || []).length;
+  $('modele-actuel').textContent = `modèle : ${o.nom} (#${o.id})` + (ign ? ` — ${ign} effet(s) non gérés par l'outil laissés de côté` : '');
+  if (!commeModele) {
+    editId = o.id; $('edit-id').textContent = o.id; $('edit-nom').textContent = o.nom;
+    $('edit-quoi').textContent = o.cree
+      ? "— même id, mêmes effets maison, icône conservée."
+      : "— objet du jeu modifié en place : il garde son id." + (ign ? " Attention : ses " + ign + " effet(s) non gérés par l'outil seront perdus." : "") + " L'original est sauvegardé dans fiches/originaux/.";
+    $('mode-edit').style.display = 'flex'; $('creer').textContent = 'Enregistrer les modifications';
+  } else {
+    editId = null; $('mode-edit').style.display = 'none';
+    $('creer').textContent = 'Créer l\'objet en local'; $('nom').value = o.nom + ' (copie)';
+  }
+  $('erreur').textContent = '';
+  apercu();
+}
+function nouveau() {
+  editId = null; icone = null; iconeExistante = null; modeleId = null;
+  $('mode-edit').style.display = 'none'; $('creer').textContent = 'Créer l\'objet en local';
+  $('modele-actuel').textContent = 'aucun modèle : gabarit du même type';
+  ['nom','description'].forEach(id => $(id).value = ''); $('niveau').value = mode === 'consommable' ? 1 : 60; $('pods').value = mode === 'consommable' ? 1 : 5; $('prix').value = mode === 'consommable' ? 100 : 1000;
+  appliquerMode(); $('type').value = mode === 'consommable' ? 12 : 9;
+  $('apercu').style.display = 'none'; $('drop-txt').textContent = 'Glisse une image ici, ou clique.';
+  $('stats').innerHTML = ''; ajouterStat(mode === 'consommable' ? 'usage' : 'bonus'); apercu();
+}
+
+// ---- image
+const drop = $('drop');
+drop.addEventListener('click', () => $('fichier').click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('actif'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('actif'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('actif'); if (e.dataTransfer.files[0]) envoyerImage(e.dataTransfer.files[0]); });
+$('fichier').addEventListener('change', e => { if (e.target.files[0]) envoyerImage(e.target.files[0]); });
+async function envoyerImage(f) {
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
+  const rep = await (await fetch('/api/image', {method:'POST', body: JSON.stringify({nom: f.name, data: b64})})).json();
+  if (rep.erreur) { $('erreur').textContent = rep.erreur; return; }
+  icone = rep; iconeExistante = null;
+  $('apercu').src = rep.url + '?' + Date.now(); $('apercu').style.display = '';
+  $('drop-txt').textContent = f.name + ' → carré, prêt (60 px inventaire, 256 px infobulle)';
+  apercu();
+}
+
+// ---- création / modification / suppression / prod
+async function creer() {
+  $('erreur').textContent = '';
+  const stats = lireStats();
+  const mauvais = stats.find(s => !s.libre && s.label && !s.effet);
+  if (mauvais) { $('erreur').textContent = `« ${mauvais.label} » n'est pas dans la liste.`; return; }
+  const fiche = {id: editId, modele: modeleId, nom: $('nom').value, description: $('description').value, type: $('type').value,
+                 niveau: $('niveau').value, pods: $('pods').value, prix: $('prix').value, utilisable: mode === 'consommable',
+                 icone_png: icone ? icone.fichier : null, icone: iconeExistante, stats};
+  const rep = await (await fetch('/api/creer', {method:'POST', body: JSON.stringify(fiche)})).json();
+  if (rep.erreur) { $('erreur').textContent = rep.erreur; return; }
+  $('creer').disabled = true; $('pano-creer').disabled = true;
+  suivre();
+}
+async function suivre() {
+  const j = await (await fetch('/api/journal')).json();
+  $('journal').textContent = j.lignes.join('\n');
+  $('journal').scrollTop = 1e9;
+  if (j.en_cours) return setTimeout(suivre, 1000);
+  $('creer').disabled = false; $('pano-creer').disabled = false;
+  charger();
+}
+async function supprimer(id, nom) {
+  if (!confirm(`Supprimer « ${nom} » (id ${id}) de la base locale ?\nRetire-le d'abord des inventaires (.videinv) et ferme le jeu.`)) return;
+  const rep = await (await fetch('/api/supprimer', {method:'POST', body: JSON.stringify({id})})).json();
+  if (rep.erreur) { $('info').textContent = rep.erreur; $('info').className = 'erreur'; return; }
+  $('info').className = 'info'; $('info').textContent = `Objet ${id} retiré de la base et de la liste. En jeu : .items`;
+  charger();
+}
+async function prod(id) {
+  const rep = await (await fetch('/api/prod', {method:'POST', body: JSON.stringify({id})})).json();
+  $('info').className = rep.erreur ? 'erreur' : 'info';
+  $('info').textContent = rep.erreur || `Lot préparé (rien n'est déployé) : ${rep.dossier}`;
+}
+
+// ---- panoplies
+const panoChoix = new Set();
+function dessinerPanoplie() {
+  const eq = D.objets.filter(o => !o.utilisable);
+  $('pano-membres').innerHTML = eq.map(o => `<label class="membre ${panoChoix.has(o.id) ? 'on' : ''}" onclick="event.preventDefault();basculerMembre(${o.id})">
+    <img src="${o.icone_png ? '/icones/' + o.icone_png : '/icone-jeu/' + o.icone + '.png'}" onerror="this.style.visibility='hidden'">${o.nom} <span style="color:var(--gris)">niv. ${o.niveau}${o.panoplie > 0 && o.panoplie != panoEditId ? ' · déjà pano ' + o.panoplie : ''}</span></label>`).join('')
+    || '<span style="color:var(--gris)">crée d\'abord des équipements dans l\'onglet Équipement</span>';
+  dessinerBlocsBonus();
+}
+function basculerMembre(id) { panoChoix.has(id) ? panoChoix.delete(id) : panoChoix.add(id); dessinerPanoplie(); }
+function dessinerBlocsBonus(bonusInit) {
+  const n = panoChoix.size;
+  const anciens = bonusInit || [...document.querySelectorAll('.bloc-bonus')].map(b => lireStats(b));
+  $('pano-bonus').innerHTML = '';
+  for (let k = 2; k <= n; k++) {
+    const bloc = document.createElement('div');
+    bloc.className = 'bloc-bonus'; bloc.dataset.k = k;
+    bloc.innerHTML = `<h4>Bonus à ${k} pièce${k > 1 ? 's' : ''} portées</h4><div class="lignes"></div>
+      <button class="sec mini" onclick="ajouterStat('bonus', null, this.previousElementSibling)">+ Bonus</button>`;
+    $('pano-bonus').appendChild(bloc);
+    (anciens[k - 2] || []).forEach(s => { if (s.effet || s.label) ajouterStat('bonus', s, bloc.querySelector('.lignes')); });
+    if (!bloc.querySelector('.stat')) ajouterStat('bonus', null, bloc.querySelector('.lignes'));
+  }
+  apercuPanoplie();
+}
+function lireBonus() { return [...document.querySelectorAll('.bloc-bonus')].map(b => lireStats(b)); }
+function apercuPanoplie() {
+  const nom = $('pano-nom').value || 'Nom de la panoplie';
+  const membres = D.objets.filter(o => panoChoix.has(o.id));
+  const blocs = lireBonus().map((st, i) => `<div class="titre">${i + 2} pièces</div>${lignesHtml(st) || '<div class="eff" style="color:#777">(rien)</div>'}`).join('');
+  $('tooltip').innerHTML = `<div class="nom" style="color:var(--or)">${nom}</div>
+    <div class="niv">${membres.length} pièce(s)</div>
+    ${membres.map(m => `<div class="eff" style="color:#ddd">• ${m.nom}</div>`).join('')}
+    <div style="margin-top:10px">${blocs}</div>`;
+}
+$('pano-nom').addEventListener('input', apercuPanoplie);
+async function creerPanoplie() {
+  $('pano-erreur').textContent = '';
+  const bonus = lireBonus();
+  const mauvais = bonus.flat().find(s => s.label && !s.effet);
+  if (mauvais) { $('pano-erreur').textContent = `« ${mauvais.label} » n'est pas un bonus de la liste.`; return; }
+  const rep = await (await fetch('/api/panoplie', {method:'POST', body: JSON.stringify({id: panoEditId, nom: $('pano-nom').value, objets: [...panoChoix], bonus})})).json();
+  if (rep.erreur) { $('pano-erreur').textContent = rep.erreur; return; }
+  $('creer').disabled = true; $('pano-creer').disabled = true;
+  suivre();
+}
+function chargerPanoplie(id) {
+  const p = D.panoplies.find(x => x.id == id); if (!p) return;
+  onglet('panoplie');
+  panoEditId = p.id; $('pano-nom').value = p.nom; panoChoix.clear(); p.objets.forEach(g => panoChoix.add(g));
+  $('pano-edit-id').textContent = p.id; $('pano-edit-nom').textContent = p.nom; $('pano-edit').style.display = 'flex';
+  $('pano-creer').textContent = 'Enregistrer la panoplie';
+  dessinerPanoplie();
+  dessinerBlocsBonus(p.bonus.map(col => col.map(e => ({effet: e[0], min: e[1], max: e[2] || 0, label: labelDe(e[0])}))));
+}
+function panoNouveau() {
+  panoEditId = null; panoChoix.clear(); $('pano-nom').value = ''; $('pano-edit').style.display = 'none';
+  $('pano-creer').textContent = 'Créer la panoplie en local'; dessinerPanoplie();
+}
+async function supprimerPanoplie(id, nom) {
+  if (!confirm(`Supprimer la panoplie « ${nom} » (id ${id}) ? Les objets restent, ils ne sont plus liés.`)) return;
+  const rep = await (await fetch('/api/supprimer-panoplie', {method:'POST', body: JSON.stringify({id})})).json();
+  if (rep.erreur) { $('pano-erreur').textContent = rep.erreur; return; }
+  panoNouveau(); suivre();
+}
+
+charger();
+</script>
+</body>
+</html>

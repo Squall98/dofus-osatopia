@@ -1,0 +1,449 @@
+<title>Console d'Alteria</title>
+<style>
+  :root {
+    --ground: #f2f4f1;
+    --surface: #ffffff;
+    --sunk: #e8ebe6;
+    --ink: #141b17;
+    --soft: #55635a;
+    --faint: #7f8b83;
+    --line: #d9dfd8;
+    --line2: #bcc6bd;
+    --accent: #0b6b50;
+    --accent-soft: #dbeae3;
+    --admin: #8a4a12;
+    --admin-soft: #f4e7d5;
+    --gm: #1f5f8a;
+    --gm-soft: #dce9f2;
+    --joueur: #1c6b45;
+    --joueur-soft: #dbecdf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0e1311; --surface: #161d1a; --sunk: #121917;
+      --ink: #e3e9e4; --soft: #98a69e; --faint: #76837b;
+      --line: #253029; --line2: #384439;
+      --accent: #4cc79c; --accent-soft: #16302a;
+      --admin: #d4a15c; --admin-soft: #2b2416;
+      --gm: #6fb2dd; --gm-soft: #16252e;
+      --joueur: #5cc98c; --joueur-soft: #14291d;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0e1311; --surface: #161d1a; --sunk: #121917;
+    --ink: #e3e9e4; --soft: #98a69e; --faint: #76837b;
+    --line: #253029; --line2: #384439;
+    --accent: #4cc79c; --accent-soft: #16302a;
+    --admin: #d4a15c; --admin-soft: #2b2416;
+    --gm: #6fb2dd; --gm-soft: #16252e;
+    --joueur: #5cc98c; --joueur-soft: #14291d;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground); color: var(--ink);
+    font: 16px/1.6 "Segoe UI", -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    margin: 0; padding: 2.5rem 1.1rem 6rem;
+  }
+  main { max-width: 58rem; margin: 0 auto; }
+
+  .eyebrow {
+    font: 600 .72rem/1.4 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin: 0 0 .8rem;
+  }
+  h1 {
+    font-family: Georgia, "Iowan Old Style", serif; font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 400; line-height: 1.1; letter-spacing: -.015em; margin: 0 0 .8rem;
+  }
+  .standfirst { color: var(--soft); font-size: 1.05rem; max-width: 40rem; margin: 0 0 1.6rem; }
+
+  /* ---- mode d'emploi ---- */
+  .howto {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+    padding: 1.1rem 1.3rem; margin: 0 0 1.8rem;
+  }
+  .howto h2 { font-size: .95rem; font-weight: 650; margin: 0 0 .6rem; }
+  .howto p { margin: 0 0 .6rem; }
+  .howto p:last-child { margin: 0; }
+
+  /* ---- barre de recherche collante ---- */
+  .controls {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--ground); padding: .8rem 0 .7rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1.2rem;
+  }
+  .search {
+    width: 100%; padding: .7rem .9rem; font-size: 1rem;
+    font-family: "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line2); border-radius: 4px;
+  }
+  .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .7rem; }
+  .chip {
+    font: 600 .78rem/1 "Segoe UI", sans-serif;
+    padding: .45em .75em; border-radius: 3px; cursor: pointer;
+    background: var(--surface); color: var(--soft);
+    border: 1px solid var(--line2);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ground); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .count { color: var(--faint); font-size: .82rem; margin-top: .6rem; font-variant-numeric: tabular-nums; }
+
+  /* ---- sections ---- */
+  h2.cat {
+    font-family: Georgia, serif; font-size: 1.3rem; font-weight: 400;
+    margin: 2.6rem 0 .9rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line2);
+  }
+  h2.cat small { font-family: "Segoe UI", sans-serif; font-size: .78rem; color: var(--faint); margin-left: .5rem; }
+
+  /* ---- carte de commande ---- */
+  .cmd {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 4px; padding: .85rem 1rem; margin-bottom: .6rem;
+  }
+  .cmd-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+  .cmd-name {
+    font: 650 1rem/1.3 "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    color: var(--accent); cursor: pointer; border: 0; background: none; padding: 0;
+    text-align: left;
+  }
+  .cmd-name:hover { text-decoration: underline; }
+  .cmd-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .args { font: .85rem/1.3 "Consolas", ui-monospace, monospace; color: var(--faint); }
+  .role {
+    font: 650 .64rem/1 "Consolas", ui-monospace, monospace; letter-spacing: .08em;
+    text-transform: uppercase; padding: .32em .55em .28em; border-radius: 2px; margin-left: auto;
+  }
+  .r-admin { background: var(--admin-soft); color: var(--admin); }
+  .r-gm    { background: var(--gm-soft);    color: var(--gm); }
+  .r-joueur{ background: var(--joueur-soft);color: var(--joueur); }
+  .cmd-desc { margin: .45rem 0 0; color: var(--ink); font-size: .93rem; }
+  .cmd-desc.vide { color: var(--faint); font-style: italic; }
+  .cmd-ex {
+    margin: .5rem 0 0; padding: .45rem .7rem; background: var(--sunk);
+    border-left: 2px solid var(--line2); border-radius: 0 3px 3px 0;
+    font: .84rem/1.5 "Consolas", ui-monospace, monospace; color: var(--soft);
+    cursor: pointer;
+  }
+  .cmd-ex:hover { border-left-color: var(--accent); color: var(--ink); }
+  .cmd-ex b { color: var(--accent); font-weight: 600; }
+
+  .vide-msg { color: var(--faint); padding: 2rem 0; text-align: center; }
+
+  /* ---- toast de copie ---- */
+  #toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(2rem);
+    background: var(--accent); color: var(--ground); padding: .6rem 1.1rem;
+    border-radius: 4px; font: 600 .88rem/1 "Segoe UI", sans-serif;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+    z-index: 50;
+  }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+  footer { margin-top: 3.5rem; padding-top: 1.1rem; border-top: 1px solid var(--line2); color: var(--faint); font-size: .85rem; }
+  code { font: .88em "Consolas", ui-monospace, monospace; background: var(--sunk); padding: .1em .35em; border-radius: 2px; }
+</style>
+
+<main>
+  <p class="eyebrow">Alteria · Dofus 2.69 · Osatopia 2</p>
+  <h1>Console d'Alteria</h1>
+  <p class="standfirst">Les 145 commandes de chat du serveur, extraites du code. Cherche, filtre,
+  clique pour copier.</p>
+
+  <div class="howto">
+    <h2>Comment ça marche</h2>
+    <p>Tape la commande <strong>dans le chat du jeu</strong>, précédée d'un <strong>point</strong> :
+    <code>.alteregive 7410</code>. Le point est obligatoire, c'est lui qui distingue une commande
+    d'un message.</p>
+    <p>Tes comptes de test sont tous <strong>administrateurs</strong>, donc tout ce qui suit
+    fonctionne pour toi. <code>.help</code> en jeu redonne la liste à tout moment.</p>
+    <p><strong>Clique sur un nom ou un exemple pour le copier.</strong> Les paramètres entre
+    chevrons sont à remplacer par une valeur.</p>
+  </div>
+
+  <div class="controls">
+    <input class="search" id="q" type="search" autocomplete="off"
+           placeholder="Chercher : altéré, téléport, combat, donjon…" aria-label="Chercher une commande">
+    <div class="chips" id="chips"></div>
+    <p class="count" id="count"></p>
+  </div>
+
+  <div id="liste"></div>
+
+  <footer>
+    <p>Extrait automatiquement des 145 attributs <code>[ChatCommand]</code> du code serveur, le
+    18 août 2026. Les descriptions sont écrites à la main ; celles marquées « non documentée »
+    ne le sont pas encore — la commande existe, son effet exact n'a pas été vérifié.</p>
+  </footer>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const CATEGORIES = {
+  deplacement: "Se déplacer",
+  objets:      "Se donner de quoi jouer",
+  alteres:     "Les Altérés",
+  elevage:     "Couveuse et élevage",
+  combat:      "Combat",
+  quetes:      "Quêtes et frise",
+  havresac:    "Havre-sac et enclos",
+  economie:    "Osatons, Dofus, saison",
+  metiers:     "Métiers et ateliers",
+  songes:      "La Tour des Songes",
+  alterations: "Altérations",
+  inspection:  "Inspecter les objets",
+  carte:       "La carte et les PNJ",
+  social:      "Social",
+  apparence:   "Apparence",
+  divers:      "Divers",
+  autres:      "Le reste"
+};
+
+const C = [
+["gotomap","deplacement","A","mapId","Va sur une carte précise, par son identifiant. C'est LA commande de déplacement d'administrateur.","gotomap 189792258"],
+["go","deplacement","G","mapId","Même chose, accessible dès le rang Gamemaster.","go 189792258"],
+["goto","deplacement","G","nom","Te téléporte auprès d'un autre joueur, par son nom.","goto Nykaro"],
+["gocell","deplacement","A","cellId","Te déplace sur une cellule précise de la carte courante.","gocell 314"],
+["rdmap","deplacement","A","subareaId","Te jette sur une carte au hasard d'une sous-zone. Pour explorer, pas pour viser.","rdmap 98"],
+["map","deplacement","A","","Affiche l'identifiant et les infos de la carte où tu es. À taper en premier quand tu explores.",""],
+["cell","deplacement","A","","Donne le numéro de la cellule sous tes pieds.",""],
+["nocollide","deplacement","A","","Traverse les obstacles. Retape-la pour revenir à la normale.",""],
+["oneairgoto","deplacement","J","mapId","Voyage vers une des salles d'Alteria. Liste fermée, refusée en combat.","oneairgoto 218103808"],
+["oneairtravel","deplacement","J","","Liste les salles d'Alteria avec leur identifiant.",""],
+["dj","deplacement","J","","Liste les donjons avec leur identifiant.",""],
+["djgo","deplacement","J","dungeonId","Te téléporte à l'entrée d'un donjon.","djgo 42"],
+["djsalles","deplacement","A","donjonId","Liste les salles d'un donjon, dans l'ordre de progression.","djsalles 42"],
+
+["item","objets","G","itemId quantite","Te donne un objet. La commande la plus utile du lot.","item 25779 1"],
+["kamas","objets","G","montant","Te crédite des kamas.","kamas 1000000"],
+["level","objets","G","niveau","Monte ton niveau. Ne peut que monter, jamais descendre.","level 200"],
+["exp","objets","G","montant","Ajoute de l'expérience.","exp 500000"],
+["jobxp","objets","A","montant","Ajoute de l'expérience de métier.","jobxp 100000"],
+["spell","objets","G","spellId","Apprend un sort.","spell 26497"],
+["itemset","objets","A","id","Te donne une panoplie entière.","itemset 505"],
+["title","objets","G","id","Débloque un titre.","title 372"],
+["ornament","objets","G","id","Débloque un ornement.","ornament 1"],
+["carac","objets","A","nom valeur","Force une caractéristique. Indispensable pour mesurer un effet — c'est ainsi qu'on a prouvé que les dégâts suivent la Force.","carac force 1000"],
+["caracs","objets","A","","Affiche toutes tes caractéristiques telles que le SERVEUR les voit.",""],
+["pv","objets","A","valeur","Fixe tes points de vie.","pv 5000"],
+["restore","objets","A","nom","REMET UN JOUEUR À ZÉRO : déséquipe tout son équipement et vide ses caractéristiques. Ce n'est pas un soin — c'est une remise à neuf, destructrice.","restore Nykaro"],
+
+["alteres","alteres","J","","Liste tes Altérés possédés, avec leurs valeurs individuelles.",""],
+["alteregive","alteres","A","templateId","Te donne le certificat d'adoption d'un Altéré. Double-clique-le ensuite pour l'apprendre.","alteregive 7410"],
+["alteregivekroma","alteres","A","templateId","Pareil, en variante Kroma — grades 4 à 6, avec aura et teinte.","alteregivekroma 7410"],
+["alteredex","alteres","A","","Ouvre le Mobédex, la collection des 150 Altérés.",""],
+["altereivs","alteres","A","tpl for int cha agi vit","Force les cinq valeurs individuelles. LE seul moyen de vérifier qu'elles agissent, puisqu'elles sont tirées au hasard.","altereivs 7410 20 20 20 20 20"],
+["alterezone","alteres","A","","Montre quels Altérés apparaissent dans la zone où tu es.",""],
+["alterespawn","alteres","A","","Fait apparaître un spectre d'Altéré sur ta carte, pour tester la révélation sans attendre.",""],
+["capturerate","alteres","A","templateId","Affiche le taux de capture d'un Altéré.","capturerate 7410"],
+["capturerateset","alteres","A","templateId valeur","Règle le taux de capture (0-100). Avec -1, s'applique à TOUS. La règle d'Osatopia est 50.","capturerateset -1 50"],
+["croquette","alteres","A","palier","Te donne une croquette de capture du palier voulu.","croquette 3"],
+["altereevent","alteres","A","templateId minutes","Lance un événement d'apparition : un Altéré donné se met à sortir dans ta sous-zone. Le seul chemin vers les cinq Altérés « ??? ».","altereevent 7433 60"],
+["altereevents","alteres","A","","Liste les événements d'apparition en cours.",""],
+["altereeventstop","alteres","A","","Arrête l'événement en cours.",""],
+["mobedexrewardreset","alteres","A","","Remet à zéro les récompenses du Mobédex déjà réclamées.",""],
+["tuerinvocations","alteres","A","","Tue toutes tes invocations. Sert à tester ce qui se déclenche à la mort d'un Altéré.",""],
+["oneairawaken","alteres","J","altereId","Éveille un Altéré de forme finale : +2 % sur les cinq stats, dix fois au plus.","oneairawaken 7410"],
+["oneairdex","alteres","J","","Ouvre la fenêtre Mobédex du launcher.",""],
+["oneairdexsel","alteres","J","monsterId","Sélectionne un Altéré dans le Mobédex du launcher.","oneairdexsel 7410"],
+
+["breed","elevage","J","templateId","Met deux certificats de la même espèce en couveuse. Douze heures d'incubation.","breed 7410"],
+["breedstate","elevage","J","","Où en est la couveuse.",""],
+["breedcollect","elevage","J","","Récupère l'œuf éclos.",""],
+["breedrush","elevage","A","","Fait éclore sur-le-champ. Sans ça, chaque essai coûte douze heures.",""],
+["oneairbreed","elevage","J","uidA uidB","Met en couveuse par identifiants d'exemplaires — le chemin qu'utilise le launcher.","oneairbreed 12 13"],
+["oneaircollect","elevage","J","","Récupère l'éclosion, côté launcher.",""],
+["oneaircerts","elevage","J","","Liste tes certificats d'adoption.",""],
+["oneairreroll","elevage","J","altereId statIdx","Médite : relance UN indice contre 100 Osatons.","oneairreroll 7410 0"],
+
+["nuke","combat","A","","Tue d'un coup toute l'équipe adverse, par le vrai chemin de la mort — butin, XP et écran de fin compris. Pour traverser un donjon sans jouer cinq salles.",""],
+["buffs","combat","A","","Liste tous les effets que tu portes en combat. LA commande de diagnostic : c'est elle qui dit si un état est posé ou non.",""],
+["fight","combat","A","","Te PRÉPARE au combat : passe niveau 200 et crédite 20 millions de kamas si tu es en dessous. Ne lance aucun combat.",""],
+["fights","combat","A","","Liste les combats en cours sur le serveur.",""],
+["monsters","combat","A","liste","Pose un groupe FIXE de monstres sur ta cellule, par identifiants séparés de virgules. Il ne bouge pas et ne se renouvelle pas.","monsters 48,48,78"],
+["spawn","deplacement","J","","Te téléporte à TON point de réapparition. Le nom trompe : elle ne fait rien apparaître.",""],
+["repop","combat","A","","Repeuple TOUT le monde, pas seulement ta carte : chaque carte extérieure voit ses groupes effacés puis recréés. Long, et à éviter avec des joueurs connectés.",""],
+["doom","combat","A","","Tue l'équipe adverse en combat, puis vérifie la fin. La version vanilla de .nuke — préfère .nuke, qui passe par le vrai chemin de la mort.",""],
+["copymonsterspell","combat","A","monsterId","Te donne les sorts d'un monstre.","copymonsterspell 7410"],
+["removespells","combat","A","","Retire tous tes sorts.",""],
+["spellAnim","combat","M","spellId","Joue l'animation d'un sort, sans son effet.","spellAnim 26815"],
+
+["quest","quetes","A","id","Démarre une quête.","quest 2492"],
+["queststate","quetes","A","questId","État d'une quête, objectif par objectif. Le point ● marque celui qui bloque.","queststate 2492"],
+["questreset","quetes","A","questId","Oublie une quête pour la rejouer. Sans ça, une quête ne se teste qu'une fois par personnage.","questreset 2492"],
+["frisestate","quetes","A","","État complet de la frise des Tempotons : réclamé, réclamable, ou désynchronisé.",""],
+["frisereset","quetes","A","","Rend réclamables tous les paliers atteints de la frise.",""],
+
+["hbdeco","havresac","J","","Remeuble ton havre-sac avec la décoration de départ.",""],
+["hbclear","havresac","J","","Vide entièrement le havre-sac.",""],
+["hbfurn","havresac","A","typeId","Pose un meuble précis sur ta cellule. L'outil d'essai visuel.","hbfurn 1000001"],
+["oneairpen","havresac","J","","État de l'enclos d'Altérés : qui produit, combien, depuis quand.",""],
+["oneairpenset","havresac","J","slot altereId","Place un Altéré dans un emplacement de l'enclos.","oneairpenset 1 7410"],
+["oneairpenclear","havresac","J","slot","Retire l'Altéré d'un emplacement — sa production est encaissée avant.","oneairpenclear 1"],
+["oneairpencollect","havresac","J","","Encaisse la production de l'enclos.",""],
+["oneairpenup","havresac","J","","Améliore l'enclos : une place et quatre heures de plafond en plus.",""],
+["oneairhbshop","havresac","J","","Ouvre la boutique de thèmes de havre-sac.",""],
+["oneairhbbuy","havresac","J","themeId","Achète un thème.","oneairhbbuy 3"],
+["oneairhbuse","havresac","J","themeId","Applique un thème déjà possédé.","oneairhbuse 3"],
+["oneairspin","havresac","J","","Tourne la roulette du havre — une fois par jour, gratuite.",""],
+
+["oneairstate","economie","J","","L'état complet de ton compte Osatopia : Osatons, Tempotons, Altérés.",""],
+["oneairdofus","economie","J","","Liste les six Dofus d'Alteria et leur palier d'ascension.",""],
+["oneairdofusbuy","economie","J","itemId","Achète un Dofus d'Alteria en Osatons.","oneairdofusbuy 20833"],
+["oneairascup","economie","J","gid","Monte un Dofus d'un palier. Coûte des Osatons et des certificats.","oneairascup 20833"],
+["oneairseason","economie","J","","Ton rang dans la saison en cours et tes points.",""],
+["oneairseasonclaim","economie","J","","Réclame les récompenses de la saison passée.",""],
+
+["bestiologue","metiers","J","","Ouvre l'atelier du Bestiologue.",""],
+["bestiomat","metiers","J","","Ouvre l'établi de fabrication des croquettes.",""],
+["megaltere","metiers","J","","Ouvre l'atelier de mégaltération, celui des évolutions.",""],
+["mega","metiers","J","","Liste les évolutions accessibles avec tes certificats, et ce qui manque.",""],
+["atelier","metiers","A","skillId","Ouvre l'atelier de n'importe quel métier, par son identifiant de compétence.","atelier 402"],
+["craft","metiers","A","elemId skillType","Pose un atelier de craft sur un élément de la carte.","craft 12345 402"],
+["smith","metiers","A","elemId skillType","Pose un atelier de forgemagie.","smith 12345 402"],
+
+["songes","songes","J","","État de ta course dans la Tour des Songes.",""],
+["songesgo","songes","J","","Entre dans la Tour des Songes.",""],
+["songesstop","songes","J","","Abandonne la course en cours.",""],
+["songesfloor","songes","A","etage","Saute directement à un étage.","songesfloor 5"],
+["songesperk","songes","J","perkId","Choisit un bonus proposé entre deux étages.","songesperk 3"],
+["songesopen","songes","J","palier","Ouvre un Coffre des Songes du palier voulu.","songesopen 2"],
+
+["alterations","alterations","A","","Liste les altérations que tu portes.",""],
+["altcat","alterations","A","categoryId","Liste les altérations d'une catégorie du client.","altcat 9"],
+["altgrant","alterations","A","alterationId","Te pose une altération.","altgrant 32"],
+["altgrantfights","alterations","A","altId combats","Te pose une altération pour un nombre de combats donné.","altgrantfights 22 3"],
+["altrevoke","alterations","A","alterationId","Retire une altération.","altrevoke 32"],
+["alterationclear","alterations","A","","Retire TOUTES les altérations portées.",""],
+["alterationremove","alterations","A","alterationId","Retire une altération précise.","alterationremove 32"],
+
+["iteminfo","inspection","A","uid","Tout ce que le serveur sait d'un exemplaire, par son identifiant unique.","iteminfo 1234"],
+["invlist","inspection","A","","Liste ton inventaire avec les identifiants uniques.",""],
+["itemdump","inspection","A","","Ouvre l'éditeur d'inventaire du launcher.",""],
+["itemlist","inspection","A","typeId","Liste tous les objets d'un TYPE, triés par niveau. C'est un type qu'elle attend, pas un identifiant d'objet — 9 pour les anneaux, 291 pour les croquettes.","itemlist 9"],
+["items","inspection","A","","RECHARGE les objets depuis la base, à chaud. À taper après avoir modifié la table en SQL — sans elle, le serveur garde son ancienne version en mémoire.",""],
+["iteffadd","inspection","A","uid effet valeur","Ajoute un effet à un exemplaire précis.","iteffadd 1234 118 50"],
+["iteffset","inspection","A","uid index valeur","Change la valeur d'un effet d'un exemplaire.","iteffset 1234 0 50"],
+["iteffdel","inspection","A","uid index","Retire un effet d'un exemplaire.","iteffdel 1234 0"],
+
+["npclist","carte","A","","Liste les PNJ de la carte avec leur identifiant de pose — la donnée qu'il faut pour les déplacer.",""],
+["addnpc","carte","A","templateId","Pose un PNJ sur ta cellule.","addnpc 7123"],
+["mvnpc","carte","A","spawnId","Déplace un PNJ sur ta cellule et ta direction. La pose est écrite en base et survit au redémarrage.","mvnpc 4521"],
+["unpinnpc","carte","A","spawnId","Libère un PNJ fixé, pour que le code puisse le replacer.","unpinnpc 4521"],
+["rmnpc","carte","A","spawnId","Retire un PNJ.","rmnpc 4521"],
+["addnpcshop","carte","A","templateId type","Ajoute une boutique à un PNJ.","addnpcshop 6771 291"],
+["npcs","carte","A","","RECHARGE les PNJ depuis la base, à chaud. Même usage que .items après une modification SQL.",""],
+["elems","carte","A","","Liste les éléments interactifs de la carte, tels que le serveur les envoie.",""],
+["doors","carte","A","","Liste les portes et sorties, avec le compte de compétences actives et désactivées — c'est ce qui décide si le client accepte le clic.",""],
+["elements","carte","A","","SURLIGNE en couleurs les cellules de tous les éléments interactifs de la carte. Un repérage visuel, pas une liste.",""],
+["rmin","carte","A","elemId","Retire un élément interactif.","rmin 515990"],
+["sun","carte","A","elem map cell","Pose un élément interactif.","sun 515990 189792258 314"],
+["addzaap","carte","A","elemId zoneId","Ajoute un zaap.","addzaap 515990 98"],
+["addzaapi","carte","A","elemId","Ajoute un zaap par son élément.","addzaapi 515990"],
+["hbset","carte","A","type elemId","Associe un élément interactif à un type de havre-sac.","hbset 1 3507"],
+
+["who","social","J","","Liste les joueurs connectés.",""],
+["online_data","social","J","","Les données des connectés, pour le panneau du launcher.",""],
+["guildcreate","social","A","","Ouvre la fenêtre de création de guilde, sans le Guildalogemme.",""],
+["alliancecreate","social","A","","Ouvre la fenêtre de création d'alliance, sans le Pacte.",""],
+["guild","social","A","","Te donne un Guildalogemme ET ouvre la fenêtre de création de guilde — l'objet et le dialogue en une seule commande.",""],
+["party","social","A","","Téléporte TOUS les membres de ton groupe vers toi. Rien à voir avec de la gestion : c'est un rassemblement.",""],
+["notif","social","A","message","Affiche une notification préfixée « Serveur : » à tous les joueurs connectés. Le canal d'annonce officiel.","notif Redémarrage dans 5 minutes"],
+["event","deplacement","J","","Te téléporte à la carte des événements (196086788).",""],
+["shop","deplacement","A","","Te téléporte à la carte de la boutique (224920584). C'est un déplacement, pas une fenêtre.",""],
+
+["look","apparence","A","look","Change ton apparence.","look {7410|||100}"],
+["unlook","apparence","A","","Rend ton apparence normale.",""],
+
+["help","divers","J","","Liste toutes les commandes disponibles pour ton rang.",""],
+["infos","divers","A","","Liste les joueurs connectés, le nombre d'adresses distinctes et le maximum atteint. Le tableau de bord du serveur en une ligne.",""],
+["start","deplacement","J","","Te téléporte au point de départ du serveur, celui des personnages neufs.",""],
+["relative","deplacement","A","","Passe à la carte SUIVANTE qui partage les mêmes coordonnées. Sert à visiter les intérieurs d'un même point de la carte du monde.",""],
+["test","divers","A","","Lance le sort 13437 sur chaque ennemi du combat, avec une pause entre chacun. Bac à sable du développeur : son contenu change au gré des essais, ne pas s'y fier.",""],
+];
+
+const ROLES = { A: ["ADMIN","r-admin"], G: ["GAMEMASTER","r-gm"], M: ["MODÉRATEUR","r-gm"], J: ["JOUEUR","r-joueur"] };
+
+let filtreCat = null;
+const liste = document.getElementById("liste");
+const champ = document.getElementById("q");
+const compteur = document.getElementById("count");
+
+// puces de catégorie
+const chips = document.getElementById("chips");
+const cats = [...new Set(C.map(c => c[1]))].filter(c => CATEGORIES[c]);
+chips.innerHTML = cats.map(c =>
+  `<button class="chip" data-cat="${c}" aria-pressed="false">${CATEGORIES[c]}</button>`).join("");
+chips.addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  const c = b.dataset.cat;
+  filtreCat = (filtreCat === c) ? null : c;
+  chips.querySelectorAll(".chip").forEach(x =>
+    x.setAttribute("aria-pressed", x.dataset.cat === filtreCat ? "true" : "false"));
+  rendre();
+});
+
+function copier(txt) {
+  navigator.clipboard?.writeText("." + txt).then(() => {
+    const t = document.getElementById("toast");
+    t.textContent = "Copié : ." + txt;
+    t.classList.add("on");
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove("on"), 1600);
+  });
+}
+
+function rendre() {
+  const q = champ.value.trim().toLowerCase();
+  const vus = C.filter(c => {
+    if (filtreCat && c[1] !== filtreCat) return false;
+    if (!q) return true;
+    return (c[0] + " " + c[4] + " " + CATEGORIES[c[1]]).toLowerCase().includes(q);
+  });
+
+  compteur.textContent = vus.length + " commande" + (vus.length > 1 ? "s" : "")
+    + (q || filtreCat ? " sur " + C.length : "");
+
+  if (!vus.length) {
+    liste.innerHTML = '<p class="vide-msg">Rien ne correspond. Essaie « altéré », « donjon », « objet »…</p>';
+    return;
+  }
+
+  let html = "", cat = null;
+  for (const c of vus) {
+    if (c[1] !== cat) {
+      cat = c[1];
+      const n = vus.filter(x => x[1] === cat).length;
+      html += `<h2 class="cat">${CATEGORIES[cat] || cat}<small>${n}</small></h2>`;
+    }
+    const [role, cls] = ROLES[c[2]] || ["?", "r-joueur"];
+    const args = c[3] ? c[3].split(" ").map(a => "&lt;" + a + "&gt;").join(" ") : "";
+    html += `<div class="cmd">
+      <div class="cmd-head">
+        <button class="cmd-name" data-copy="${c[0]}">.${c[0]}</button>
+        <span class="args">${args}</span>
+        <span class="role ${cls}">${role}</span>
+      </div>
+      <p class="cmd-desc${c[4] ? "" : " vide"}">${c[4] || "Non documentée — la commande existe, son effet exact n'a pas été vérifié."}</p>
+      ${c[5] ? `<p class="cmd-ex" data-copy="${c[5]}"><b>exemple</b> &nbsp;.${c[5]}</p>` : ""}
+    </div>`;
+  }
+  liste.innerHTML = html;
+}
+
+liste.addEventListener("click", e => {
+  const el = e.target.closest("[data-copy]");
+  if (el) copier(el.dataset.copy);
+});
+champ.addEventListener("input", rendre);
+rendre();
+</script>

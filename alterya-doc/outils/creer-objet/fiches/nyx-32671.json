@@ -1,0 +1,85 @@
+{
+  "effets_maison": [
+    {
+      "id": 3128,
+      "texte": "+100% d'Aura.",
+      "priorite": 7000
+    },
+    {
+      "id": 3390,
+      "texte": "+#1{~1~2 à }#200% All Caracteristiques",
+      "priorite": 7001
+    },
+    {
+      "id": 3354,
+      "texte": "-#1{~1~2 à }#200% de Dégâts (regarde, juge, mais ne frappe pas)",
+      "priorite": 7002
+    },
+    {
+      "id": 3177,
+      "texte": "+#1{~1~2 à }#200% de Taille",
+      "priorite": 7003
+    },
+    {
+      "id": 3262,
+      "texte": "Immunité aux vannes",
+      "priorite": 7004
+    },
+    {
+      "id": 3270,
+      "texte": "Ne peut pas être échangé (comme son violet)",
+      "priorite": 7005
+    },
+    {
+      "id": 3669,
+      "texte": "Appelle Miaou en cas de problème",
+      "priorite": 7006
+    }
+  ],
+  "objets": [
+    {
+      "id": 32671,
+      "modele": 103,
+      "nom": "Nyx",
+      "description": "Nyx n’a jamais eu besoin de frapper fort pour se faire remarquer : entre son aura, sa taille et sa grande gueule, il prend déjà assez de place.\nInsensible aux vannes, impossible à échanger et légèrement casse-couilles, il peut tout de même appeler Miaou quand ça commence à sentir le sapin.",
+      "type": 9,
+      "niveau": 69,
+      "pods": 69,
+      "prix": 69,
+      "panoplie": -1,
+      "effets": [
+        [
+          3128,
+          0
+        ],
+        [
+          3390,
+          1
+        ],
+        [
+          3354,
+          1
+        ],
+        [
+          3177,
+          1
+        ],
+        [
+          3262,
+          0
+        ],
+        [
+          3270,
+          0
+        ],
+        [
+          3669,
+          0
+        ]
+      ],
+      "utilisable": false,
+      "icone": 99476,
+      "icone_png": "D:\\Dofus Osatopia\\alterya-doc\\outils\\creer-objet\\icones\\46b13a2b-eed8-4346-8853-012598a768bb-1789677646.png"
+    }
+  ]
+}

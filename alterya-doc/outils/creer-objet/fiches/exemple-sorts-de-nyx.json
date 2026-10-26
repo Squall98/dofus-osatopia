@@ -1,0 +1,109 @@
+{
+  "_lisez_moi": [
+    "EXEMPLE de sorts de combat maison — ce sont les trois sorts de Nyx,",
+    "refaits avec l'outil. Ils existent déjà : cette fiche sert de MODÈLE et",
+    "de contrôle (l'outil doit reproduire exactement ce qui est en base).",
+    "",
+    "  py -3 creer-objet.py fiches/exemple-sorts-de-nyx.json --controle",
+    "",
+    "Champs d'un sort :",
+    "  id, nom, description        l'identité (id <= 32767)",
+    "  donneur                     le sort vanilla dont on recopie la structure",
+    "  rangs                       les ids de rang ; un seul suffit (GetLevel",
+    "                              retombe sur le dernier pour tout grade",
+    "                              supérieur, Kroma compris)",
+    "  pa, portee, critique, par_tour, portee_boostable",
+    "  zone                        « P1 » = la cible seule, « C2 » = cercle de 2",
+    "  cible_obligatoire           faux pour un sort de ZONE (sinon viser une",
+    "                              case vide est refusé EN SILENCE)",
+    "  cache                       un sous-sort que le joueur ne voit jamais",
+    "  icone, icone_png            l'icône (128x128), posée dans le d2p",
+    "  effet_visuel                le targetGfxId : l'animation d'impact",
+    "  anim_lanceur                l'animId : le geste du lanceur ; 0 = aucun",
+    "  effets / effets_critiques   [{id, min, max, valeur, duree, ordre, zone}]",
+    "",
+    "TOUT effet doit porter une zone. Une zone vide fait rendre null à",
+    "ZoneManager.BuildZone, que GetAffectedCells() déréférence : le sort part",
+    "et NI animation NI dégât n'arrivent, sans la moindre erreur à l'écran."
+  ],
+
+  "sorts": [
+    {
+      "id": 28601, "nom": "Croissant de Nyx",
+      "description": "Frappe la cible avec un croissant astral et lui applique l'état Éclipse.",
+      "donneur": 27198, "rangs": [21200010],
+      "pa": 3, "portee": [1, 7], "portee_boostable": true,
+      "critique": 15, "par_tour": 2, "zone": "P1",
+      "icone": 12300, "effet_visuel": 905, "anim_lanceur": 0,
+      "effets": [
+        {"id": 2822, "min": 22, "max": 24},
+        {"id": 950, "valeur": 563, "duree": 2, "ordre": 1}
+      ],
+      "effets_critiques": [
+        {"id": 2822, "min": 26, "max": 28},
+        {"id": 950, "valeur": 563, "duree": 2, "ordre": 1}
+      ]
+    },
+    {
+      "id": 28602, "nom": "Traque Astrale",
+      "description": "Nyx fond sur sa proie et lui occasionne des dommages. Les cibles sous Éclipse permettent à Nyx de se rapprocher d'elles.",
+      "donneur": 27198, "rangs": [21200011],
+      "pa": 4, "portee": [2, 9], "portee_boostable": true,
+      "critique": 15, "par_tour": 2, "zone": "P1",
+      "icone": 12301, "effet_visuel": 3206, "anim_lanceur": 0,
+      "effets": [
+        {"id": 2822, "min": 31, "max": 34},
+        {"id": 2886, "min": 28603, "max": 1, "valeur": 563, "ordre": 1}
+      ],
+      "effets_critiques": [
+        {"id": 2822, "min": 37, "max": 40},
+        {"id": 2886, "min": 28603, "max": 1, "valeur": 563, "ordre": 1}
+      ]
+    },
+    {
+      "id": 28603, "nom": "Bond de Nyx", "description": "Rapproche Nyx de sa proie.",
+      "donneur": 27198, "rangs": [21200012], "cache": true,
+      "pa": 0, "portee": [0, 63], "portee_boostable": false,
+      "critique": 0, "par_tour": 0, "zone": "P1",
+      "effet_visuel": 0, "anim_lanceur": 0,
+      "effets": [{"id": 1042, "min": 2}]
+    },
+    {
+      "id": 28604, "nom": "Éclipse Totale",
+      "description": "Libère l'énergie accumulée par Nyx dans une zone. Les ennemis sous Éclipse subissent une détonation astrale supplémentaire.",
+      "donneur": 27198, "rangs": [21200013],
+      "pa": 3, "portee": [1, 8], "portee_boostable": true,
+      "critique": 10, "par_tour": 1, "zone": "C2",
+      "cible_obligatoire": false,
+      "icone": 12302, "effet_visuel": 4600, "anim_lanceur": 0,
+      "effets": [
+        {"id": 2822, "min": 17, "max": 19},
+        {"id": 2886, "min": 28605, "max": 1, "valeur": 563, "ordre": 1}
+      ],
+      "effets_critiques": [
+        {"id": 2822, "min": 21, "max": 21},
+        {"id": 2886, "min": 28605, "max": 2, "valeur": 563, "ordre": 1}
+      ]
+    },
+    {
+      "id": 28605, "nom": "Détonation astrale",
+      "description": "Détonation sur une cible sous Éclipse.",
+      "donneur": 27198, "rangs": [21200014, 21200015], "cache": true,
+      "pa": 0, "portee": [0, 63], "portee_boostable": false,
+      "critique": 0, "par_tour": 0, "zone": "P1",
+      "effet_visuel": 20506, "anim_lanceur": 0,
+      "rangs_effets": [
+        {"effets": [
+          {"id": 2822, "min": 8, "max": 10},
+          {"id": 116, "min": 2, "max": 2, "duree": 1, "ordre": 1},
+          {"id": 951, "valeur": 563, "ordre": 2}
+        ]},
+        {"effets": [
+          {"id": 2822, "min": 12, "max": 12},
+          {"id": 116, "min": 2, "max": 2, "duree": 1, "ordre": 1},
+          {"id": 951, "valeur": 563, "ordre": 2}
+        ]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Alteria — créer un objet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --fond:#1b1d14; --panneau:#262a1c; --bord:#4a5230; --vert:#b6e23a; --texte:#e8e6d8; --gris:#9a9c8c; --rouge:#ff6b6b; --or:#e9c14a; --bleu:#7cc7ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fond); color:var(--texte); font:15px/1.4 "Segoe UI", system-ui, sans-serif; }
+  header { padding:12px 24px; border-bottom:2px solid var(--bord); display:flex; align-items:center; gap:16px; }
+  header h1 { margin:0; font-size:20px; color:var(--vert); }
+  header .etat { margin-left:auto; color:var(--gris); font-size:13px; }
+  header .etat b.ko { color:var(--rouge); } header .etat b.ok { color:var(--vert); }
+  .onglets { display:flex; gap:4px; padding:12px 24px 0; }
+  .onglet { padding:9px 18px; border:1px solid var(--bord); border-bottom:0; border-radius:8px 8px 0 0; background:#1f2318; color:var(--gris); cursor:pointer; font-weight:600; }
+  .onglet.on { background:var(--panneau); color:var(--vert); }
+  main { display:grid; grid-template-columns: 1.2fr 1fr; gap:20px; padding:0 24px 20px; max-width:1400px; }
+  section { background:var(--panneau); border:1px solid var(--bord); border-radius:0 10px 10px 10px; padding:16px 18px; }
+  section.droite { border-radius:10px; margin-top:0; }
+  .page { display:none; } .page.on { display:block; }
+  h2 { margin:0 0 12px; font-size:15px; color:var(--vert); text-transform:uppercase; letter-spacing:.5px; display:flex; align-items:center; gap:10px; }
+  h2 small { color:var(--gris); text-transform:none; letter-spacing:0; font-weight:normal; }
+  label { display:block; color:var(--gris); font-size:12px; margin:8px 0 3px; }
+  input, select, textarea { width:100%; background:#141610; color:var(--texte); border:1px solid var(--bord); border-radius:6px; padding:7px 9px; font:inherit; }
+  textarea { min-height:64px; resize:vertical; }
+  .ligne { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .drop { border:2px dashed var(--bord); border-radius:10px; padding:14px; text-align:center; color:var(--gris); cursor:pointer; display:flex; align-items:center; gap:14px; }
+  .drop.actif { border-color:var(--vert); color:var(--texte); }
+  .drop img { width:60px; height:60px; background:#0b0c08; border-radius:6px; }
+  .stat { display:grid; grid-template-columns: 1fr 70px 70px 32px; gap:6px; margin-bottom:6px; align-items:center; }
+  .stat .bonus input { border-left:4px solid #8ee05a; } .stat.libre .bonus input { border-left:4px solid #ff7b7b; } .stat.usage .bonus input { border-left:4px solid var(--bleu); }
+  .stat .bonus { position:relative; }
+  .stat .bonus .mode { position:absolute; right:8px; top:8px; font-size:11px; color:var(--gris); pointer-events:none; }
+  button { background:var(--vert); color:#111; border:0; border-radius:6px; padding:9px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  button.sec { background:#3a4126; color:var(--texte); } button:disabled { opacity:.5; cursor:default; }
+  button.x { background:transparent; color:var(--rouge); padding:4px; font-size:16px; }
+  button.mini { padding:3px 8px; font-size:12px; font-weight:normal; }
+  .mode-edit { background:#3d3417; border:1px solid var(--or); border-radius:8px; padding:8px 12px; margin:0 0 12px; font-size:13px; display:none; align-items:center; gap:10px; }
+  .mode-edit b { color:var(--or); }
+  .modele-actuel { font-size:13px; color:var(--gris); }
+  .tooltip { background:rgba(0,0,0,.86); border:1px solid #333; border-radius:8px; padding:16px 18px; color:#e8e8e8; font-family:"Trebuchet MS", "Segoe UI", sans-serif; position:relative; min-height:200px; }
+  .tooltip .icone { position:absolute; right:18px; top:18px; width:110px; height:110px; background:#2a2a2a; border-radius:4px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .tooltip .icone img { width:100%; height:100%; object-fit:contain; }
+  .tooltip .nom { font-size:20px; color:#fff; } .tooltip .niv { color:#bbb; margin-bottom:12px; }
+  .tooltip .titre { color:#fff; font-weight:600; margin:8px 0 4px; }
+  .tooltip .eff { color:#8ee05a; margin-left:10px; } .tooltip .eff.libre { color:#ff7b7b; } .tooltip .eff.usage { color:var(--bleu); }
+  .tooltip .pano { color:var(--or); margin-top:10px; }
+  .tooltip .meta { margin-top:14px; color:#bbb; } .tooltip .meta b { color:#fff; font-weight:600; }
+  .tooltip .desc { margin-top:12px; color:#bbb; font-style:italic; }
+  pre.journal { background:#0f110b; border:1px solid var(--bord); border-radius:8px; padding:10px; height:170px; overflow:auto; font:12px/1.4 Consolas, monospace; white-space:pre-wrap; margin:0; }
+  .objets { max-height:240px; overflow:auto; font-size:13px; }
+  .objets .row { display:flex; gap:8px; padding:5px 6px; border-bottom:1px solid #333a22; align-items:center; border-radius:4px; }
+  .objets .row:hover { background:#2f3620; }
+  .objets img { width:28px; height:28px; border-radius:4px; background:#0b0c08; }
+  .objets .nomobj { cursor:pointer; flex:1; } .objets .nomobj:hover { color:var(--vert); }
+  .objets code { color:var(--or); font-size:12px; }
+  .actions { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  .erreur { color:var(--rouge); font-size:13px; } .info { color:var(--bleu); font-size:13px; }
+  .aide { color:var(--gris); font-size:12px; margin-top:6px; }
+  .membres { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:6px; }
+  .membre { display:flex; align-items:center; gap:8px; background:#141610; border:1px solid var(--bord); border-radius:6px; padding:6px 8px; cursor:pointer; font-size:13px; }
+  .membre.on { border-color:var(--vert); background:#232b16; } .membre img { width:26px; height:26px; }
+  .membre input { width:auto; }
+  .bloc-bonus { border:1px solid var(--bord); border-radius:8px; padding:10px 12px; margin-top:10px; }
+  .bloc-bonus h4 { margin:0 0 8px; color:var(--or); font-size:14px; }
+  .presets { display:none; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
+  .presets.on { display:flex; }
+  .presets .titre { color:var(--gris); font-size:12px; align-self:center; margin-right:4px; }
+  .stat select.choix { grid-column: 2 / span 2; }
+  .choisis { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
+  .choisi { display:flex; align-items:center; gap:8px; background:#141610; border:1px solid var(--bord); border-radius:6px; padding:5px 8px; font-size:13px; }
+  .choisi img { width:26px; height:26px; } .choisi .tag { font-size:11px; color:var(--gris); }
+  .choisi .tag.jeu { color:var(--bleu); } .choisi .tag.alerte { color:var(--or); }
+  .choisi button { margin-left:auto; }
+  .resultats-pano { max-height:180px; overflow:auto; border:1px solid var(--bord); border-radius:6px; margin-top:4px; display:none; }
+  .resultats-pano div { padding:5px 9px; cursor:pointer; font-size:13px; display:flex; gap:8px; }
+  .resultats-pano div:hover { background:#2f3620; } .resultats-pano span { color:var(--gris); margin-left:auto; }
+  .carte.pris { border-color:#6fd66f; background:#16301a; }
+  .genre { display:none; gap:8px; margin:12px 0 0; }
+  .genre.on { display:flex; }
+  .genre label { margin:0; display:flex; align-items:center; gap:6px; background:#141610; border:1px solid var(--bord); border-radius:8px; padding:7px 12px; cursor:pointer; color:var(--texte); font-size:14px; }
+  .genre label.on { border-color:var(--vert); background:#232b16; }
+  .genre input { width:auto; }
+  .set { display:flex; align-items:center; gap:10px; padding:7px 10px; border:1px solid #1f3a55; border-radius:8px; background:#0a1018; cursor:pointer; font-size:13px; }
+  .set:hover { border-color:#5aa9e6; background:#132131; }
+  .set img { width:30px; height:30px; } .set .info { margin-left:auto; color:#7e93a8; font-size:12px; white-space:nowrap; }
+  .liste-sets { flex:1; overflow:auto; display:flex; flex-direction:column; gap:6px; }
+  .bloc-apparence { display:none; border:1px solid var(--bord); border-radius:10px; padding:12px 14px; margin-top:14px; }
+  .bloc-apparence.on { display:block; }
+  .apparence-choisie { background:#141610; border:1px solid var(--bord); border-radius:8px; padding:8px 12px; margin-top:8px; font-size:13px; }
+  .apparence-choisie b { color:var(--or); } .apparence-choisie code { color:var(--gris); }
+  .resultats-app { max-height:210px; overflow:auto; border:1px solid var(--bord); border-radius:6px; margin-top:4px; display:none; }
+  .resultats-app div { padding:5px 9px; cursor:pointer; font-size:13px; display:flex; gap:8px; align-items:center; }
+  .resultats-app div:hover { background:#2f3620; } .resultats-app span { color:var(--gris); margin-left:auto; font-size:12px; }
+  .resultats-app .src { margin-left:0; font-size:11px; border:1px solid var(--bord); border-radius:10px; padding:0 7px; }
+  .reponse { border:1px solid var(--bord); border-radius:8px; padding:8px 10px; margin-bottom:8px; display:grid; grid-template-columns:1fr 220px 32px; gap:6px; align-items:center; }
+  .reponse .extra { grid-column:1 / span 3; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .reponse .extra textarea { grid-column:1 / span 2; min-height:48px; }
+  .bulle { background:#f3ecd6; color:#2a2418; border-radius:10px; padding:12px 14px; font-family:"Trebuchet MS","Segoe UI",sans-serif; }
+  .bulle .qui { font-weight:700; color:#7a3b10; margin-bottom:6px; }
+  .bulle .rep { margin-top:6px; padding:5px 8px; border-radius:6px; background:#e2d6b3; font-size:14px; }
+  .bulle .rep small { color:#7a6a40; }
+  /* catalogue */
+  .voile { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:20; }
+  .voile.ouvert { display:flex; }
+  .cat { width:min(1040px, 94vw); height:min(780px, 92vh); background:#0d1420; border:1px solid #1f3a55; border-radius:12px; box-shadow:0 0 40px #1f6fb0aa; display:flex; flex-direction:column; padding:16px 18px; color:#dfe8f2; }
+  .cat h3 { margin:0 0 10px; color:var(--bleu); text-transform:uppercase; letter-spacing:1px; font-size:15px; display:flex; }
+  .cat h3 span { margin-left:auto; cursor:pointer; color:#aaa; }
+  .cat input, .cat select { background:#0a1018; border:1px solid #1f3a55; color:#dfe8f2; }
+  .cat .barre { display:grid; grid-template-columns:1fr 240px; gap:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:center; }
+  .chips .titre { font-size:11px; color:#7e93a8; text-transform:uppercase; letter-spacing:.5px; margin-right:4px; min-width:82px; }
+  .chip { background:#132131; border:1px solid #1f3a55; border-radius:14px; padding:3px 10px; font-size:12px; cursor:pointer; user-select:none; }
+  .chip.on { background:#1f6fb0; border-color:#5aa9e6; color:#fff; }
+  .chip.carac.on { background:#2a6b2a; border-color:#6fd66f; }
+  .grille { flex:1; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:8px; align-content:start; }
+  .carte { background:#0a1018; border:1px solid #1f3a55; border-radius:8px; padding:10px 6px; text-align:center; cursor:pointer; font-size:12px; }
+  .carte:hover { border-color:#5aa9e6; background:#132131; }
+  .carte button.mini { margin-top:6px; padding:2px 6px; font-size:11px; }
+  .carte img { width:44px; height:44px; display:block; margin:0 auto 6px; }
+  .carte b { display:block; font-weight:600; line-height:1.2; } .carte span { color:#7e93a8; font-size:11px; }
+  .cat .pied { display:flex; gap:10px; align-items:center; margin-top:8px; font-size:12px; color:#7e93a8; }
+  .caracs { max-height:118px; overflow:auto; border:1px solid #1f3a55; border-radius:8px; padding:4px 8px; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alteria — créer un objet</h1>
+  <span>client <code>D:\OneAir-Local</code> + base locale</span>
+  <span class="etat" id="etat">…</span>
+</header>
+<div class="onglets">
+  <div class="onglet on" data-p="equipement" onclick="onglet('equipement')">⚔ Équipement</div>
+  <div class="onglet" data-p="consommable" onclick="onglet('consommable')">🧪 Objet à effet</div>
+  <div class="onglet" data-p="familier" onclick="onglet('familier')">🐾 Familier / Monture</div>
+  <div class="onglet" data-p="panoplie" onclick="onglet('panoplie')">👑 Panoplie</div>
+  <div class="onglet" data-p="pnj" onclick="onglet('pnj')">🧙 PNJ</div>
+</div>
+<main>
+  <section>
+    <!-- ===== Équipement / consommable (même formulaire) ===== -->
+    <div class="page on" id="page-objet">
+      <div class="mode-edit" id="mode-edit">
+        <span>Modification de <b id="edit-nom"></b> (id <b id="edit-id"></b>) <span id="edit-quoi">— même id, mêmes effets maison, icône conservée.</span></span>
+        <button class="sec" onclick="nouveau()" style="margin-left:auto">Nouveau (vider)</button>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="sec" onclick="ouvrirCatalogue()">📖 Partir d'un objet du jeu (catalogue)</button>
+        <span class="modele-actuel" id="modele-actuel">aucun modèle : gabarit du même type</span>
+      </div>
+
+      <div class="bloc-apparence" id="bloc-apparence">
+        <h2>Compagnon <small>un familier suit le joueur, un montilier se monte</small></h2>
+        <div class="genre on" style="margin:0 0 10px">
+          <label id="comp-familier" class="on"><input type="radio" name="compagnon" value="familier" checked onchange="choisirCompagnon('familier')"> 🐾 Familier <span style="color:var(--gris)">(apparence de n'importe quel monstre)</span></label>
+          <label id="comp-montilier"><input type="radio" name="compagnon" value="montilier" onchange="choisirCompagnon('montilier')"> 🐎 Montilier <span style="color:var(--gris)">(apparence d'un montilier existant)</span></label>
+        </div>
+        <label>Apparence <span style="color:var(--gris)">(tape un nom : Bouftou, Tofu, Dragouf, Léviator…)</span></label>
+        <input id="app-q" placeholder="Rechercher une apparence…" autocomplete="off">
+        <div class="resultats-app" id="app-resultats"></div>
+        <label>Ou mon propre squelette <span style="color:var(--gris)">(créature fabriquée avec ton outil : un numéro déjà installé, ou un fichier .swl à installer)</span></label>
+        <div style="display:grid;grid-template-columns:150px auto auto 1fr;gap:8px;align-items:center">
+          <input id="bones-num" type="number" min="1" placeholder="n° de squelette">
+          <button class="sec" onclick="utiliserBones()">Utiliser ce numéro</button>
+          <button class="sec" onclick="$('fichier-swl').click()">📁 Installer un .swl…</button>
+          <span class="erreur" id="swl-erreur"></span>
+          <input type="file" id="fichier-swl" accept=".swl" style="display:none">
+        </div>
+        <div class="ligne" style="margin-top:8px">
+          <div><label>Taille (%) <span style="color:var(--gris)">0 = d'origine</span></label><input id="echelle" type="number" min="0" max="400" value="0" oninput="majApparence()"></div>
+          <div style="grid-column:span 3"><div class="apparence-choisie" id="app-choisie">aucune apparence choisie</div></div>
+        </div>
+        <div class="aide">L'apparence est envoyée par le serveur : rien à dessiner, le squelette du monstre existe déjà dans le client. Un familier prend les couleurs du personnage quand le squelette est colorable. Un montilier doit réutiliser un squelette prévu pour être monté, sinon le cavalier ne s'affiche pas.</div>
+      </div>
+      <div class="genre" id="genre">
+        <label id="genre-immediat" class="on"><input type="radio" name="genre" value="immediat" checked onchange="choisirGenre('immediat')"> Effet immédiat <span style="color:var(--gris)">(potion, pain, parchemin…)</span></label>
+        <label id="genre-bonbon"><input type="radio" name="genre" value="bonbon" onchange="choisirGenre('bonbon')"> 🍬 Bonbon : bonus pendant N combats</label>
+      </div>
+      <div class="presets" id="presets">
+        <span class="titre">Partir d'un modèle :</span>
+        <button class="sec mini" onclick="preset('soin')">Potion de soin</button>
+        <button class="sec mini" onclick="preset('pain')">Pain</button>
+        <button class="sec mini" onclick="preset('xp')">Parchemin d'expérience</button>
+        <button class="sec mini" onclick="preset('carac')">Parchemin de caractéristique</button>
+        <button class="sec mini" onclick="preset('kamas')">Bourse de kamas</button>
+        <button class="sec mini" onclick="preset('rappel')">Potion de rappel</button>
+        <button class="sec mini" onclick="preset('titre')">Parchemin de titre</button>
+        <button class="sec mini" onclick="preset('emote')">Parchemin d'émote</button>
+      </div>
+
+      <h2 style="margin-top:18px">L'objet</h2>
+      <label>Nom</label><input id="nom" placeholder="Gelano">
+      <label>Description</label><textarea id="description" placeholder="Inutile de vous ronger les ongles avec cet anneau…"></textarea>
+      <div class="ligne">
+        <div><label>Type</label><select id="type"></select></div>
+        <div><label>Niveau</label><input id="niveau" type="number" min="1" max="200" value="60"></div>
+        <div><label>Pods</label><input id="pods" type="number" min="0" value="5"></div>
+        <div><label>Prix moyen</label><input id="prix" type="number" min="0" value="1000"></div>
+      </div>
+
+      <div class="ligne" id="ligne-conso" style="display:none">
+        <div id="bloc-combats" style="display:none"><label>Nombre de combats</label><input id="combats" type="number" min="1" max="1000" value="20" oninput="apercu()"></div>
+        <div style="grid-column:span 2"><label>Niveau minimum pour l'utiliser <span style="color:var(--gris)">(0 = aucun)</span></label><input id="niveau-min" type="number" min="0" max="200" value="0"></div>
+        <div style="grid-column:span 2;align-self:end;color:var(--gris);font-size:12px">L'objet est consommé quand on l'utilise. Pour en recevoir plusieurs : <code>.item &lt;id&gt; 10</code>.</div>
+      </div>
+
+      <h2 style="margin-top:18px">Icône</h2>
+      <div class="drop" id="drop">
+        <img id="apercu" alt="" style="display:none">
+        <span id="drop-txt">Glisse une image ici, ou clique (jpg, png, webp, gif…). Recadrée en carré : 60 px pour l'inventaire, 256 px pour l'infobulle.</span>
+        <input type="file" id="fichier" accept="image/*" style="display:none">
+      </div>
+
+      <h2 style="margin-top:18px"><span id="stats-titre">Stats</span> <small id="stats-aide">bonus du jeu (vert) ou ta propre ligne (vert, rouge si elle commence par « - »)</small></h2>
+      <datalist id="liste-bonus"></datalist>
+      <datalist id="liste-usages"></datalist>
+      <div id="stats"></div>
+      <div class="actions" style="margin-top:6px">
+        <button class="sec" id="btn-bonus" onclick="ajouterStat('bonus')">+ Bonus du jeu</button>
+        <button class="sec" id="btn-usage" onclick="ajouterStat('usage')" style="display:none">+ Effet à l'utilisation</button>
+        <button class="sec" onclick="ajouterStat('libre')">✎ + Texte libre</button>
+      </div>
+      <div class="aide" id="aide-stats"></div>
+
+      <div class="actions">
+        <button id="creer" onclick="creer()">Créer l'objet en local</button>
+        <span class="erreur" id="erreur"></span>
+      </div>
+    </div>
+
+    <!-- ===== PNJ ===== -->
+    <div class="page" id="page-pnj">
+      <div class="mode-edit" id="pnj-edit">
+        <span>Modification du PNJ <b id="pnj-edit-nom"></b> (id <b id="pnj-edit-id"></b>).</span>
+        <button class="sec" onclick="pnjNouveau()" style="margin-left:auto">Nouveau (vider)</button>
+      </div>
+      <h2>Personnage non joueur <small>il parle, il vend tes objets, ou les deux</small></h2>
+      <div class="ligne">
+        <div style="grid-column:span 3"><label>Nom</label><input id="pnj-nom" placeholder="Squall le Colporteur" oninput="apercuPnj()"></div>
+        <div><label>Sexe</label><select id="pnj-sexe"><option value="0">Homme</option><option value="1">Femme</option></select></div>
+      </div>
+      <label>Apparence <span style="color:var(--gris)">(celle d'un PNJ du jeu ou d'un monstre : tape un nom)</span></label>
+      <input id="pnj-app-q" placeholder="Soukawa, Kelog, Bouftou…" autocomplete="off">
+      <div class="resultats-app" id="pnj-app-resultats"></div>
+      <div class="apparence-choisie" id="pnj-app-choisie">aucune apparence choisie</div>
+
+      <h2 style="margin-top:18px">Dialogue <small><label style="display:inline-flex;gap:6px;margin:0;color:var(--texte)"><input type="checkbox" id="pnj-parle" checked style="width:auto" onchange="apercuPnj()"> ce PNJ parle</label></small></h2>
+      <div id="pnj-dialogue">
+        <label>Message d'accueil</label><textarea id="pnj-accueil" placeholder="Salut l'ami ! J'ai ce qu'il te faut." oninput="apercuPnj()"></textarea>
+        <label>Réponses du joueur</label>
+        <div id="pnj-reponses"></div>
+        <button class="sec mini" onclick="ajouterReponse()">+ Réponse</button>
+        <div class="aide">Chaque réponse fait quelque chose : fermer, afficher un autre message, donner un objet ou des kamas, téléporter, ouvrir la banque. Sans réponse, le jeu affiche « Au revoir. ».</div>
+      </div>
+
+      <h2 style="margin-top:18px">Boutique <small>objets vendus, au prix de l'objet, en kamas</small></h2>
+      <div class="choisis" id="pnj-boutique"></div>
+      <div class="actions" style="margin-top:0">
+        <button class="sec" onclick="ouvrirCatalogue('boutique')">📖 + Objets du jeu (catalogue)</button>
+        <button class="sec" onclick="$('pnj-crees').style.display = $('pnj-crees').style.display === 'none' ? 'grid' : 'none'">+ Objets créés ici</button>
+      </div>
+      <div class="membres" id="pnj-crees" style="display:none;margin-top:8px"></div>
+
+      <h2 style="margin-top:18px">Où le poser</h2>
+      <div class="ligne">
+        <div style="grid-column:span 2"><label>Là où ce personnage s'est déconnecté</label><select id="pnj-perso" onchange="prendrePosition()"><option value="">— choisir un personnage —</option></select></div>
+        <div><label>Carte (id)</label><input id="pnj-map" type="number" min="1"></div>
+        <div><label>Cellule (0-559)</label><input id="pnj-cell" type="number" min="0" max="559"></div>
+      </div>
+      <label>Orientation</label>
+      <select id="pnj-dir">
+        <option value="DIRECTION_SOUTH_EAST">Sud-est (face à l'écran, à droite)</option><option value="DIRECTION_SOUTH_WEST">Sud-ouest (face à l'écran, à gauche)</option>
+        <option value="DIRECTION_NORTH_EAST">Nord-est (de dos, à droite)</option><option value="DIRECTION_NORTH_WEST">Nord-ouest (de dos, à gauche)</option>
+      </select>
+      <div class="aide">Le plus simple : place ton personnage à l'endroit voulu, déconnecte-toi, puis choisis-le ici. Sinon <code>.map</code> et <code>.cell</code> en jeu donnent la carte et la cellule. Après création, <code>.mvnpc &lt;n° de pose&gt;</code> le déplace là où tu te tiens.</div>
+      <div class="actions">
+        <button id="pnj-creer" onclick="creerPnj()">Créer le PNJ en local</button>
+        <span class="erreur" id="pnj-erreur"></span>
+      </div>
+      <h2 style="margin-top:18px">PNJ créés</h2>
+      <div class="objets" id="pnjs"></div>
+    </div>
+
+    <!-- ===== Panoplie ===== -->
+    <div class="page" id="page-panoplie">
+      <div class="mode-edit" id="pano-edit">
+        <span>Modification de la panoplie <b id="pano-edit-nom"></b> (id <b id="pano-edit-id"></b>).</span>
+        <button class="sec" onclick="panoNouveau()" style="margin-left:auto">Nouvelle (vider)</button>
+      </div>
+      <h2>Panoplie <small>objets créés ici ou objets du jeu, avec un bonus selon le nombre de pièces portées</small></h2>
+      <label>Modifier une panoplie du jeu <span style="color:var(--gris)">(facultatif : tape son nom, elle est chargée avec ses pièces et ses bonus)</span></label>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+        <input id="pano-cherche" placeholder="Bouftou, Gelax, Aventurier…" autocomplete="off">
+        <button class="sec" onclick="ouvrirSets()">📖 Parcourir les panoplies du jeu</button>
+      </div>
+      <div class="resultats-pano" id="pano-resultats"></div>
+
+      <label>Nom de la panoplie</label><input id="pano-nom" placeholder="Panoplie du Squall">
+      <label>Pièces de la panoplie <span style="color:var(--gris)">(2 à 12)</span></label>
+      <div class="choisis" id="pano-choisis"></div>
+      <div class="actions" style="margin-top:0">
+        <button class="sec" onclick="ouvrirCatalogue('panoplie')">📖 + Objets du jeu (catalogue)</button>
+        <button class="sec" onclick="$('pano-membres').style.display = $('pano-membres').style.display === 'none' ? 'grid' : 'none'">+ Objets créés ici</button>
+      </div>
+      <div class="membres" id="pano-membres" style="display:none;margin-top:8px"></div>
+      <div id="pano-bonus"></div>
+      <div class="aide">Un bloc par nombre de pièces portées (2, 3, …), comme toute panoplie du jeu. Bonus : tape son nom et choisis dans la liste ; un malus se choisit aussi (« - Force »). Un objet ne peut appartenir qu'à une seule panoplie : s'il en avait déjà une, il la quitte.</div>
+      <div class="actions">
+        <button id="pano-creer" onclick="creerPanoplie()">Créer la panoplie en local</button>
+        <span class="erreur" id="pano-erreur"></span>
+      </div>
+      <h2 style="margin-top:18px">Panoplies créées ou modifiées</h2>
+      <div class="objets" id="panoplies"></div>
+    </div>
+  </section>
+
+  <section class="droite">
+    <h2>Aperçu de l'infobulle</h2>
+    <div class="tooltip" id="tooltip"></div>
+
+    <h2 style="margin-top:18px">Journal</h2>
+    <pre class="journal" id="journal">Prêt.</pre>
+
+    <h2 style="margin-top:18px">Objets déjà créés <small>clic sur le nom = modifier</small></h2>
+    <div class="objets" id="objets"></div>
+    <div class="info" id="info"></div>
+  </section>
+</main>
+
+<!-- catalogue -->
+<div class="voile" id="voile" onclick="if(event.target===this)fermerCatalogue()">
+  <div class="cat">
+    <h3>Catalogue d'objets <span onclick="fermerCatalogue()">✕</span></h3>
+    <div class="barre">
+      <input id="cat-q" placeholder="Recherche par nom…" autocomplete="off">
+      <select id="cat-sous"><option value="">Toutes les sous-catégories</option></select>
+    </div>
+    <div class="chips" id="cat-familles"></div>
+    <div class="caracs" id="cat-caracs"></div>
+    <div class="grille" id="cat-grille"></div>
+    <div class="pied"><span id="cat-total"></span><span id="cat-sel" style="color:#6fd66f"></span><button class="sec mini" onclick="caracsChoisies.clear();dessinerCaracs();catPage=0;chargerCatalogue()">Effacer les caractéristiques</button><button class="sec mini" id="cat-plus" onclick="catPage++;chargerCatalogue(true)">Afficher plus</button></div>
+  </div>
+</div>
+
+<!-- panoplies du jeu -->
+<div class="voile" id="voile-sets" onclick="if(event.target===this)fermerSets()">
+  <div class="cat">
+    <h3>Panoplies du jeu <span onclick="fermerSets()">✕</span></h3>
+    <input id="sets-q" placeholder="Recherche par nom…" autocomplete="off">
+    <div class="pied" style="margin:8px 0"><span id="sets-total"></span><span>clic = importer la panoplie dans le formulaire pour la modifier</span></div>
+    <div class="liste-sets" id="sets-liste"></div>
+    <div class="pied"><button class="sec mini" id="sets-plus" onclick="setsPage++;chargerSets(true)">Afficher plus</button></div>
+  </div>
+</div>
+
+<script src="/categories.js"></script>
+<script>
+let D = {effets:[], groupes:[], usages:[], types:[], objets:[], panoplies:[]};
+let icone = null, iconeExistante = null, editId = null, modeleId = null, mode = 'equipement', panoEditId = null;
+const $ = id => document.getElementById(id);
+const parNom = {}, parNomUsage = {};
+const typeNom = id => (D.types.find(t => t.id == id)?.nom || '');
+const TYPES_EQUIP = [16, 17, 1, 9, 10, 11, 82, 23, 18, 121, 169, 74, 2, 3, 4, 5, 6, 7, 8, 114, 19, 20, 21, 22];
+const TYPES_CONSO = [12, 33, 13, 76, 14, 43, 42, 28, 29];
+
+function onglet(p) {
+  document.querySelectorAll('.onglet').forEach(o => o.classList.toggle('on', o.dataset.p === p));
+  const objet = !['panoplie', 'pnj'].includes(p);
+  $('page-objet').classList.toggle('on', objet);
+  $('page-panoplie').classList.toggle('on', p === 'panoplie');
+  $('page-pnj').classList.toggle('on', p === 'pnj');
+  if (objet && p !== mode) { mode = p; nouveau(); }
+  if (p === 'panoplie') { dessinerPanoplie(); apercuPanoplie(); } else if (p === 'pnj') { dessinerPnj(); apercuPnj(); } else apercu();
+}
+let bonbon = false;
+function choisirGenre(g) {
+  bonbon = g === 'bonbon';
+  document.querySelector(`input[name=genre][value=${g}]`).checked = true;
+  $('stats').innerHTML = '';
+  appliquerMode();
+  if (bonbon) {
+    $('type').value = 42;
+    if (!icone && !iconeExistante) { iconeExistante = 42043; $('apercu').src = '/icone-jeu/42043.png'; $('apercu').style.display = ''; $('drop-txt').textContent = 'icône de bonbon du jeu proposée (glisse une image pour la changer)'; }
+    ajouterStat('bonus', {effet: 176, min: 100, max: 0});
+  } else ajouterStat('usage');
+  apercu();
+}
+let compagnon = 'familier', look = '', lookNom = '';
+function choisirCompagnon(c) {
+  compagnon = c;
+  $('comp-familier').classList.toggle('on', c === 'familier'); $('comp-montilier').classList.toggle('on', c === 'montilier');
+  document.querySelector(`input[name=compagnon][value=${c}]`).checked = true;
+  $('type').value = c === 'montilier' ? 121 : 18;
+  look = ''; lookNom = ''; $('app-q').value = ''; $('app-resultats').style.display = 'none';
+  majApparence(); apercu();
+}
+function majApparence() {
+  if (!look) { $('app-choisie').innerHTML = 'aucune apparence choisie'; return; }
+  const e = +$('echelle').value || 0;
+  let l = look;
+  if (e) { const m = look.slice(1, -1).split('|'); while (m.length < 4) m.push(''); m[3] = e; l = '{' + m.join('|') + '}'; }
+  $('app-choisie').innerHTML = `apparence : <b>${lookNom}</b> <code>${l}</code>`;
+}
+function choisirApparence(a) {
+  look = a.look; lookNom = a.nom; $('app-resultats').style.display = 'none'; $('app-q').value = '';
+  if (!$('nom').value.trim()) $('nom').value = a.nom;
+  majApparence(); apercu();
+}
+function utiliserBones() {
+  const n = +$('bones-num').value;
+  if (!n) { $('swl-erreur').textContent = 'Donne un numéro de squelette.'; return; }
+  $('swl-erreur').textContent = '';
+  choisirApparence({look: `{${n}|||100}`, nom: 'squelette ' + n});
+}
+async function installerSwl(f) {
+  $('swl-erreur').textContent = 'installation…';
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
+  const rep = await (await fetch('/api/squelette', {method:'POST', body: JSON.stringify({nom: f.name, data: b64, bones: +$('bones-num').value || 0})})).json();
+  if (rep.erreur) { $('swl-erreur').textContent = rep.erreur; return; }
+  $('swl-erreur').textContent = ''; $('bones-num').value = rep.bones;
+  choisirApparence({look: rep.look, nom: rep.nom + ' (squelette ' + rep.bones + ')'});
+}
+let appTimer = null, appHits = [];
+function brancherApparences() {
+  $('fichier-swl').addEventListener('change', e => { if (e.target.files[0]) installerSwl(e.target.files[0]); e.target.value = ''; });
+  $('app-q').addEventListener('input', () => {
+    clearTimeout(appTimer);
+    appTimer = setTimeout(async () => {
+      const q = $('app-q').value.trim(), res = $('app-resultats');
+      if (q.length < 2) { res.style.display = 'none'; return; }
+      const r = await (await fetch(`/api/apparences?q=${encodeURIComponent(q)}&genre=${compagnon}`)).json();
+      appHits = r.apparences;
+      res.innerHTML = appHits.map((a, n) => `<div onclick="choisirApparence(appHits[${n}])"><span class="src">${a.source}</span>${a.nom}${a.boss ? ' 👑' : ''}<span>${a.niveau ? 'niv. ' + a.niveau + ' · ' : ''}${a.look}</span></div>`).join('') || '<div><span>aucune apparence</span></div>';
+      res.style.display = 'block';
+    }, 200);
+  });
+}
+function appliquerMode() {
+  const conso = mode === 'consommable', fam = mode === 'familier';
+  if (!conso) bonbon = false;
+  $('bloc-apparence').classList.toggle('on', fam);
+  $('btn-usage').style.display = conso && !bonbon ? '' : 'none';
+  $('btn-bonus').style.display = conso && !bonbon ? 'none' : '';
+  $('presets').classList.toggle('on', conso && !bonbon);
+  $('genre').classList.toggle('on', conso);
+  $('bloc-combats').style.display = conso && bonbon ? '' : 'none';
+  $('genre-immediat').classList.toggle('on', !bonbon); $('genre-bonbon').classList.toggle('on', bonbon);
+  $('type').disabled = (conso && bonbon) || fam;
+  $('ligne-conso').style.display = conso ? 'grid' : 'none';
+  $('stats-titre').textContent = conso ? 'Effets à l\'utilisation' : 'Stats';
+  $('stats-aide').textContent = conso ? 'ce qui se passe quand on l\'utilise (bleu), ou ta propre ligne (vert, rouge si elle commence par « - »)' : 'bonus du jeu (vert) ou ta propre ligne (vert, rouge si elle commence par « - »)';
+  $('aide-stats').innerHTML = conso
+    ? (bonbon ? 'Bonbon : en le mangeant, le joueur reçoit les bonus choisis ici pendant le nombre de combats indiqué, puis ils disparaissent. Même mécanisme que les Shigekax du jeu : un seul exemplaire du même bonbon actif à la fois, impossible à manger en combat. Bonus : tape son nom et choisis dans la liste.<br>Texte libre : <code>#1</code> = la valeur ; sans <code>#1</code>, texte seul.' : 'Effets gérés par le serveur : points de vie, expérience, kamas, caractéristique permanente, téléport au point de sauvegarde, titre, émote. La valeur est la quantité (PV, XP, kamas…) ; pour un titre ou une émote, on choisit dans la liste. Plusieurs effets possibles sur le même objet.<br>Texte libre : <code>#1</code> = la valeur, jamais négative ; sans <code>#1</code>, texte seul sans chiffre.')
+    : 'Bonus : commence à taper (« PA », « vita », « rési… ») et choisis dans la liste. Valeur seule, ou min + max pour une fourchette.<br>Texte libre : <code>#1</code> est remplacé par la valeur (ex. « -#1 cm de teub » avec 20 → « -20 cm de teub »). Sans <code>#1</code> : texte seul, sans chiffre (ex. « Rend irrésistible »). Jamais de valeur négative.';
+  const prio = new Set(conso ? TYPES_CONSO : TYPES_EQUIP);
+  const types = [...D.types].sort((a, b) => (prio.has(a.id) ? 0 : 1) - (prio.has(b.id) ? 0 : 1) || a.nom.localeCompare(b.nom));
+  const cur = $('type').value;
+  $('type').innerHTML = types.map(t => `<option value="${t.id}">${t.nom}</option>`).join('');
+  $('type').value = fam ? (compagnon === 'montilier' ? 121 : 18) : (cur && [...$('type').options].some(o => o.value == cur) ? cur : (conso ? 12 : 9));
+}
+
+async function charger() {
+  D = await (await fetch('/api/donnees')).json();
+  $('liste-bonus').innerHTML = D.effets.map(e => { parNom[e.nom] = e.id; return `<option value="${e.nom}">`; }).join('');
+  $('liste-usages').innerHTML = D.usages.map(e => { parNomUsage[e.nom] = e.id; return `<option value="${e.nom}">`; }).join('');
+  $('etat').innerHTML = D.jeu_ouvert ? 'jeu : <b class="ko">ouvert — ferme-le avant de créer</b>' : 'jeu : <b class="ok">fermé</b>';
+  $('objets').innerHTML = D.objets.map(o =>
+    `<div class="row"><img src="${o.icone_png ? '/icones/' + o.icone_png : '/icone-jeu/' + o.icone + '.png'}" onerror="this.style.visibility='hidden'">
+     <span class="nomobj" onclick="chargerObjet(${o.id})" title="modifier">${o.nom} <span style="color:var(--gris)">niv. ${o.niveau ?? '?'}${o.look ? ' · compagnon' : o.bonbon ? ' · bonbon' : o.utilisable ? ' · à effet' : ''}${o.panoplie > 0 ? ' · pano ' + o.panoplie : ''}</span></span>
+     <code>.item ${o.id} 1</code>
+     <button class="sec mini" onclick="chargerObjet(${o.id}, true)">Dupliquer</button>
+     <button class="sec mini" onclick="prod(${o.id})" title="préparer le lot pour la VM (rien n'est déployé)">Prod</button>
+     <button class="sec mini" style="color:var(--rouge)" onclick="supprimer(${o.id}, '${o.nom.replace(/'/g, "\\'")}')">Suppr.</button></div>`).join('') || '<span style="color:var(--gris)">aucun</span>';
+  $('panoplies').innerHTML = D.panoplies.map(p =>
+    `<div class="row"><span class="nomobj" onclick="chargerPanoplie(${p.id})">${p.nom} <span style="color:var(--gris)">${p.objets.length} pièces · id ${p.id}</span></span>
+     ${p.du_jeu ? '<span style="color:var(--bleu);font-size:12px">panoplie du jeu modifiée</span>' : `<button class="sec mini" style="color:var(--rouge)" onclick="supprimerPanoplie(${p.id}, '${p.nom.replace(/'/g, "\\'")}')">Suppr.</button>`}</div>`).join('') || '<span style="color:var(--gris)">aucune</span>';
+  $('pnjs').innerHTML = (D.pnjs || []).map(x =>
+    `<div class="row"><span class="nomobj" onclick="chargerPnj(${x.id})">${x.nom} <span style="color:var(--gris)">id ${x.id}${x.parle ? ' · parle' : ''}${x.vend ? ' · vend ' + x.vend + ' objet(s)' : ''}</span></span>
+     <code>.gotomap ${x.poses[0]?.map ?? ''}</code><code>.mvnpc ${x.poses[0]?.spawn ?? ''}</code>
+     <button class="sec mini" style="color:var(--rouge)" onclick="supprimerPnj(${x.id}, '${x.nom.replace(/'/g, "\\'")}')">Suppr.</button></div>`).join('') || '<span style="color:var(--gris)">aucun</span>';
+  appliquerMode();
+  if (!$('stats').children.length) ajouterStat(mode === 'consommable' ? 'usage' : 'bonus');
+  construireFamilles(); dessinerCaracs();
+  if ($('page-panoplie').classList.contains('on')) dessinerPanoplie();
+  apercu();
+}
+const labelDe = id => D.effets.find(e => e.id == id)?.nom || D.usages.find(e => e.id == id)?.nom || `effet ${id}`;
+const estUsage = id => D.usages.some(u => u.id == id);
+
+function ajouterStat(genre, s, conteneur) {
+  const div = document.createElement('div');
+  div.className = 'stat' + (genre === 'libre' ? ' libre' : genre === 'usage' ? ' usage' : '');
+  div.dataset.effet = s?.effet || '';
+  const liste = genre === 'usage' ? 'liste-usages' : 'liste-bonus';
+  const ph = genre === 'libre' ? 'ex. -#1 cm de teub' : genre === 'usage' ? 'ex. Rend des points de vie' : 'tape un bonus : PA, vitalité, force…';
+  div.innerHTML = `
+    <div class="bonus"><input type="text" ${genre !== 'libre' ? `list="${liste}"` : ''} placeholder="${ph}" oninput="apercuTout()"><span class="mode">${genre === 'libre' ? 'texte libre' : genre === 'usage' ? 'à l\'usage' : 'bonus'}</span></div>
+    <input type="number" min="0" value="${s?.min ?? 1}" placeholder="min" oninput="apercuTout()">
+    <input type="number" min="0" value="${s?.max ?? 0}" placeholder="max" oninput="apercuTout()">
+    <button class="x" title="retirer" onclick="this.parentNode.remove();apercuTout()">×</button>`;
+  if (s) div.querySelector('input[type=text]').value = genre === 'libre' ? (s.texte || '') : (s.label || labelDe(s.effet));
+  if (s && genre !== 'libre') div.dataset.label0 = s.label || labelDe(s.effet);
+  if (s && genre === 'usage') div.dataset.choix0 = s.min;
+  (conteneur || $('stats')).appendChild(div);
+  apercuTout();
+}
+function lireStats(conteneur) {
+  return [...(conteneur || $('stats')).querySelectorAll('.stat')].map(s => {
+    const [txt, mn, mx] = s.querySelectorAll('input');
+    const libre = s.classList.contains('libre'), usage = s.classList.contains('usage');
+    const lbl = txt.value.trim();
+    const sel = s.querySelector('select.choix');
+    const effet = libre ? s.dataset.effet : ((usage ? parNomUsage[lbl] : parNom[lbl]) || (lbl && lbl === s.dataset.label0 ? s.dataset.effet : ''));
+    return {libre, usage, effet, texte: txt.value, min: sel ? sel.value : mn.value, max: sel ? 0 : mx.value, label: lbl,
+            choixNom: sel ? sel.selectedOptions[0]?.text : ''};
+  });
+}
+function lignesHtml(stats) {
+  return stats.map(s => {
+    const a = +s.min || 0, b = +s.max || 0;
+    const val = b > a ? `${a} à ${b}` : `${a}`;
+    if (s.libre) { if (!s.texte.trim()) return ''; const t = s.texte; return `<div class="eff" style="color:${t.trim().startsWith('-') ? '#ff7b7b' : '#8ee05a'}">${t.replace('#1', `<b>${val}</b>`)}</div>`; }
+    if (!s.effet) return s.label ? `<div class="eff" style="color:#c77">? ${s.label} (choisis dans la liste)</div>` : '';
+    if (s.usage) { const u = D.usages.find(x => x.id == s.effet); return `<div class="eff usage">${s.label}${u?.choix === 'aucun' ? '' : ' : ' + (s.choixNom || val + (u?.unite ? ' ' + u.unite : ''))}</div>`; }
+    if (s.label.startsWith('- ')) return `<div class="eff" style="color:#ff7b7b">-${val.replace(' à ', ' à -')} ${s.label.slice(2)}</div>`;
+    return `<div class="eff">${val} ${s.label}</div>`;
+  }).join('');
+}
+function ajusterUsages() {
+  document.querySelectorAll('.stat.usage').forEach(st => {
+    const [txt, mn, mx] = st.querySelectorAll('input');
+    const u = D.usages.find(x => x.nom === txt.value.trim());
+    let sel = st.querySelector('select.choix');
+    const liste = u && (u.choix === 'titres' ? D.titres : u.choix === 'emotes' ? D.emotes : null);
+    if (liste) {
+      if (!sel || sel.dataset.liste !== u.choix) {
+        sel?.remove();
+        sel = document.createElement('select'); sel.className = 'choix'; sel.dataset.liste = u.choix;
+        sel.innerHTML = liste.map(o => `<option value="${o.id}">${o.nom}</option>`).join('');
+        sel.onchange = apercuTout;
+        if (st.dataset.choix0) sel.value = st.dataset.choix0;
+        mn.after(sel);
+      }
+      mn.style.display = 'none'; mx.style.display = 'none';
+    } else {
+      sel?.remove(); mn.style.display = ''; mx.style.display = '';
+      const sans = u?.choix === 'aucun';
+      [mn, mx].forEach(n => { n.disabled = sans; n.style.opacity = sans ? .35 : 1; });
+    }
+  });
+}
+function apercuTout() { if ($('page-pnj').classList.contains('on')) { apercuPnj(); return; } ajusterUsages(); document.querySelectorAll('.stat.libre').forEach(st => { const sans = !st.querySelector('.bonus input').value.includes('#1'); st.querySelectorAll('input[type=number]').forEach(n => { n.disabled = sans; n.style.opacity = sans ? .35 : 1; }); }); document.querySelectorAll('.stat.libre .bonus input').forEach(i => i.style.borderLeftColor = i.value.trim().startsWith('-') ? '#ff7b7b' : '#8ee05a'); if ($('page-panoplie').classList.contains('on')) apercuPanoplie(); else apercu(); }
+function apercu() {
+  const nom = $('nom').value || 'Nom de l\'objet';
+  const lignes = lignesHtml(lireStats());
+  const img = icone ? `<img src="${icone.url}">` : (iconeExistante ? `<img src="/icone-jeu/${iconeExistante}.png" onerror="this.style.display='none'">` : '');
+  const pano = editId ? D.objets.find(o => o.id == editId)?.panoplie : 0;
+  const panoNom = pano > 0 ? D.panoplies.find(p => p.id == pano)?.nom : '';
+  $('tooltip').innerHTML = `
+    <div class="icone">${img}</div>
+    <div class="nom">${nom}</div><div class="niv">Niveau ${$('niveau').value || 1}</div>
+    <div class="titre">Effets</div>${lignes || '<div class="eff" style="color:#777">(aucun)</div>'}
+    ${mode === 'familier' && look ? `<div class="eff" style="color:var(--or)">Apparence : ${lookNom}</div>` : ''}
+    ${bonbon ? `<div class="eff" style="color:#ddd">Combats restants : ${$('combats').value || 0}</div>` : ''}
+    ${panoNom ? `<div class="pano">${panoNom}</div>` : ''}
+    <div class="meta">Catégorie <b>${typeNom($('type').value)}</b><br>Poids <b>${$('pods').value || 0} pods</b><br>Prix moyen <b>${(+$('prix').value || 0).toLocaleString('fr-FR')} K</b></div>
+    <div class="desc">${$('description').value || ''}</div>`;
+}
+['nom','description','type','niveau','pods','prix'].forEach(id => $(id).addEventListener('input', apercu));
+
+// ---- catalogue
+let catFamille = 'all', catPage = 0, catTimer = null;
+const caracsChoisies = new Set();
+function construireFamilles() {
+  $('cat-familles').innerHTML = '<span class="titre">Famille</span>' + ITEM_CATEGORIES.map(c => `<span class="chip ${c.key === catFamille ? 'on' : ''}" onclick="choisirFamille('${c.key}')">${c.icon} ${c.label}</span>`).join('');
+  const fam = ITEM_CATEGORIES.find(c => c.key === catFamille);
+  $('cat-sous').innerHTML = '<option value="">Toutes les sous-catégories</option>' + (fam?.subcats || []).map(s => `<option value="${s.types.join(',')}">${s.label}</option>`).join('');
+}
+function dessinerCaracs() {
+  $('cat-caracs').innerHTML = D.groupes.map(g => `<div class="chips"><span class="titre">${g.nom}</span>` +
+    g.effets.map(e => `<span class="chip carac ${caracsChoisies.has(e.id) ? 'on' : ''}" onclick="basculerCarac(${e.id})">${e.nom}</span>`).join('') + '</div>').join('');
+  $('cat-sel').textContent = caracsChoisies.size ? `· ${caracsChoisies.size} caractéristique(s) : l'objet doit toutes les avoir` : '';
+}
+function basculerCarac(id) { caracsChoisies.has(id) ? caracsChoisies.delete(id) : caracsChoisies.add(id); dessinerCaracs(); catPage = 0; chargerCatalogue(); }
+function choisirFamille(k) { catFamille = k; construireFamilles(); catPage = 0; chargerCatalogue(); }
+function typesCatalogue() {
+  if ($('cat-sous').value) return $('cat-sous').value;
+  const fam = ITEM_CATEGORIES.find(c => c.key === catFamille);
+  return (fam?.subcats || []).flatMap(s => s.types).join(',');
+}
+let catMode = 'modele';
+function carteHtml(o) {
+  if (catMode === 'boutique') {
+    const pris = pnjBoutique.includes(o.id);
+    return `<div class="carte ${pris ? 'pris' : ''}" onclick="basculerVente(${o.id}, this)"><img src="/icone-jeu/${o.icone}.png" loading="lazy" onerror="this.style.visibility='hidden'"><b>${pris ? '✓ ' : ''}${o.nom}</b><span>#${o.id} · ${typeNom(o.type)} · niv ${o.niveau}</span></div>`;
+  }
+  if (catMode === 'panoplie') {
+    const pris = panoChoix.includes(o.id);
+    const deja = o.panoplie > 0 && o.panoplie != panoEditId ? `<span style="color:var(--or)">déjà dans la panoplie ${o.panoplie}</span>` : '';
+    return `<div class="carte ${pris ? 'pris' : ''}" id="carte-${o.id}" onclick="basculerMembreJeu(${o.id}, this)"><img src="/icone-jeu/${o.icone}.png" loading="lazy" onerror="this.style.visibility='hidden'"><b>${pris ? '✓ ' : ''}${o.nom}</b><span>#${o.id} · ${typeNom(o.type)} · niv ${o.niveau}</span>${deja}</div>`;
+  }
+  return `<div class="carte" onclick="chargerObjet(${o.id}, true);fermerCatalogue()" title="clic : modèle pour un nouvel objet"><img src="/icone-jeu/${o.icone}.png" loading="lazy" onerror="this.style.visibility='hidden'"><b>${o.nom}</b><span>#${o.id} · ${typeNom(o.type)} · niv ${o.niveau}</span><button class="sec mini" title="modifier cet objet du jeu en place (il garde son id)" onclick="event.stopPropagation();chargerObjet(${o.id});fermerCatalogue()">✎ modifier</button></div>`;
+}
+async function chargerCatalogue(ajout) {
+  const q = $('cat-q').value.trim();
+  const r = await (await fetch(`/api/catalogue?q=${encodeURIComponent(q)}&types=${typesCatalogue()}&effet=${[...caracsChoisies].join(',')}&page=${catPage}`)).json();
+  const html = r.objets.map(carteHtml).join('');
+  if (ajout) $('cat-grille').insertAdjacentHTML('beforeend', html); else { $('cat-grille').innerHTML = html || '<span style="color:#7e93a8">aucun objet</span>'; $('cat-grille').scrollTop = 0; }
+  $('cat-total').textContent = `${r.total} objet(s)` + (catMode === 'panoplie' ? ` — clic = ajouter ou retirer de la panoplie (${panoChoix.length} pièce(s))` : '');
+  $('cat-plus').style.display = (catPage + 1) * 60 < r.total ? '' : 'none';
+}
+function ouvrirCatalogue(m) {
+  catMode = ['panoplie', 'boutique'].includes(m) ? m : 'modele';
+  if (catMode === 'panoplie' && catFamille === 'all') { catFamille = 'equipement'; construireFamilles(); }
+  $('voile').classList.add('ouvert'); catPage = 0; chargerCatalogue(); setTimeout(() => $('cat-q').focus(), 50);
+}
+function fermerCatalogue() { $('voile').classList.remove('ouvert'); }
+$('cat-q').addEventListener('input', () => { clearTimeout(catTimer); catTimer = setTimeout(() => { catPage = 0; chargerCatalogue(); }, 200); });
+$('cat-sous').addEventListener('change', () => { catPage = 0; chargerCatalogue(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerCatalogue(); });
+
+// ---- charger un objet
+async function chargerObjet(id, commeModele) {
+  const o = await (await fetch('/api/objet/' + id)).json();
+  if (o.erreur) { $('erreur').textContent = o.erreur; return; }
+  const nouveauMode = o.compagnon ? 'familier' : o.utilisable ? 'consommable' : 'equipement';
+  if (nouveauMode !== mode) { mode = nouveauMode; }
+  onglet(mode); bonbon = !!o.bonbon;
+  if (o.compagnon) { compagnon = o.compagnon; look = o.look; lookNom = o.look_nom || 'apparence enregistrée'; $('echelle').value = 0;
+    document.querySelector(`input[name=compagnon][value=${compagnon}]`).checked = true;
+    $('comp-familier').classList.toggle('on', compagnon === 'familier'); $('comp-montilier').classList.toggle('on', compagnon === 'montilier'); }
+  appliquerMode(); majApparence();
+  document.querySelector(`input[name=genre][value=${bonbon ? 'bonbon' : 'immediat'}]`).checked = true;
+  if (o.bonbon) { $('combats').value = o.combats || 20; o.description = (o.description || '').replace(/\n?\((Ce bonbon donne|Effet pendant)[^)]*\)\s*$/, ''); }
+  $('nom').value = o.nom; $('description').value = o.description; $('type').value = o.type;
+  $('niveau').value = o.niveau; $('pods').value = o.pods; $('prix').value = o.prix; $('niveau-min').value = o.niveau_min || 0;
+  $('stats').innerHTML = '';
+  o.stats.forEach(s => ajouterStat(s.libre ? 'libre' : (estUsage(s.effet) ? 'usage' : 'bonus'), s));
+  icone = null; iconeExistante = null;
+  $('apercu').style.display = 'none';
+  if (o.icone_png) { icone = {fichier: o.icone_png, url: '/icones/' + o.icone_png}; $('apercu').src = icone.url; $('apercu').style.display = ''; $('drop-txt').textContent = 'icône actuelle conservée (glisse une image pour la changer)'; }
+  else { iconeExistante = o.icone; $('apercu').src = `/icone-jeu/${o.icone}.png`; $('apercu').style.display = ''; $('drop-txt').textContent = 'icône de l\'objet du jeu réutilisée (glisse une image pour la changer)'; }
+  modeleId = o.modele || o.id;
+  const ign = (o.effets_ignores || []).length;
+  $('modele-actuel').textContent = `modèle : ${o.nom} (#${o.id})` + (ign ? ` — ${ign} effet(s) non gérés par l'outil laissés de côté` : '');
+  if (!commeModele) {
+    editId = o.id; $('edit-id').textContent = o.id; $('edit-nom').textContent = o.nom;
+    $('edit-quoi').textContent = o.cree
+      ? "— même id, mêmes effets maison, icône conservée."
+      : "— objet du jeu modifié en place : il garde son id." + (ign ? " Attention : ses " + ign + " effet(s) non gérés par l'outil seront perdus." : "") + " L'original est sauvegardé dans fiches/originaux/.";
+    $('mode-edit').style.display = 'flex'; $('creer').textContent = 'Enregistrer les modifications';
+  } else {
+    editId = null; $('mode-edit').style.display = 'none';
+    $('creer').textContent = 'Créer l\'objet en local'; $('nom').value = o.nom + ' (copie)';
+  }
+  $('erreur').textContent = '';
+  apercuTout();
+}
+function nouveau() {
+  editId = null; icone = null; iconeExistante = null; modeleId = null; bonbon = false;
+  look = ''; lookNom = ''; compagnon = 'familier'; $('echelle').value = 0;
+  document.querySelector('input[name=compagnon][value=familier]').checked = true;
+  $('comp-familier').classList.add('on'); $('comp-montilier').classList.remove('on'); majApparence();
+  document.querySelector('input[name=genre][value=immediat]').checked = true;
+  $('mode-edit').style.display = 'none'; $('creer').textContent = 'Créer l\'objet en local';
+  $('modele-actuel').textContent = 'aucun modèle : gabarit du même type';
+  ['nom','description'].forEach(id => $(id).value = ''); $('niveau').value = mode === 'consommable' ? 1 : 60; $('pods').value = mode === 'consommable' ? 1 : 5; $('prix').value = mode === 'consommable' ? 100 : 1000;
+  appliquerMode(); $('type').value = mode === 'consommable' ? 12 : mode === 'familier' ? 18 : 9;
+  if (mode === 'familier') { $('niveau').value = 1; $('pods').value = 1; }
+  $('apercu').style.display = 'none'; $('drop-txt').textContent = 'Glisse une image ici, ou clique.';
+  $('stats').innerHTML = ''; ajouterStat(mode === 'consommable' ? 'usage' : 'bonus'); apercu();
+}
+
+// ---- préréglages de consommables (type, icône et effet d'un objet du jeu équivalent)
+const PRESETS = {
+  soin:   {nom: 'Potion de soin', type: 12, icone: 12003, niveau: 40, pods: 2, prix: 100, stats: [{effet: 110, min: 50}]},
+  pain:   {nom: 'Pain', type: 33, icone: 33013, niveau: 1, pods: 2, prix: 20, stats: [{effet: 110, min: 30}]},
+  xp:     {nom: 'Parchemin d\'expérience', type: 13, icone: 13026, niveau: 25, pods: 1, prix: 1000, stats: [{effet: 605, min: 2000}]},
+  carac:  {nom: 'Parchemin de caractéristique', type: 76, icone: 76029, niveau: 1, pods: 1, prix: 1000, stats: [{effet: 607, min: 1}]},
+  kamas:  {nom: 'Bourse de kamas', type: 216, icone: 100056, niveau: 1, pods: 10, prix: 0, stats: [{effet: 194, min: 20000}]},
+  rappel: {nom: 'Potion de rappel', type: 43, icone: 12017, niveau: 10, pods: 2, prix: 100, stats: [{effet: 600, min: 0}]},
+  titre:  {nom: 'Parchemin de titre', type: 13, icone: 13026, niveau: 1, pods: 1, prix: 0, stats: [{effet: 724, min: 0}]},
+  emote:  {nom: 'Parchemin d\'émote', type: 13, icone: 13026, niveau: 1, pods: 1, prix: 0, stats: [{effet: 10, min: 0}]},
+};
+function preset(k) {
+  const p = PRESETS[k]; if (!p) return;
+  if (!$('nom').value.trim() || Object.values(PRESETS).some(x => x.nom === $('nom').value)) $('nom').value = p.nom;
+  $('type').value = p.type; $('niveau').value = p.niveau; $('pods').value = p.pods; $('prix').value = p.prix;
+  if (!icone) { iconeExistante = p.icone; $('apercu').src = `/icone-jeu/${p.icone}.png`; $('apercu').style.display = ''; $('drop-txt').textContent = 'icône du jeu proposée (glisse une image pour la changer)'; }
+  $('stats').innerHTML = '';
+  p.stats.forEach(s => ajouterStat('usage', {...s, label: labelDe(s.effet)}));
+  apercuTout();
+}
+
+// ---- image
+const drop = $('drop');
+drop.addEventListener('click', () => $('fichier').click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('actif'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('actif'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('actif'); if (e.dataTransfer.files[0]) envoyerImage(e.dataTransfer.files[0]); });
+$('fichier').addEventListener('change', e => { if (e.target.files[0]) envoyerImage(e.target.files[0]); });
+async function envoyerImage(f) {
+  const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
+  const rep = await (await fetch('/api/image', {method:'POST', body: JSON.stringify({nom: f.name, data: b64})})).json();
+  if (rep.erreur) { $('erreur').textContent = rep.erreur; return; }
+  icone = rep; iconeExistante = null;
+  $('apercu').src = rep.url + '?' + Date.now(); $('apercu').style.display = '';
+  $('drop-txt').textContent = f.name + ' → carré, prêt (60 px inventaire, 256 px infobulle)';
+  apercu();
+}
+
+// ---- création / modification / suppression / prod
+async function creer() {
+  $('erreur').textContent = '';
+  const stats = lireStats();
+  const mauvais = stats.find(s => !s.libre && s.label && !s.effet);
+  if (mauvais) { $('erreur').textContent = `« ${mauvais.label} » n'est pas dans la liste.`; return; }
+  if (mode === 'familier' && !look) { $('erreur').textContent = 'Choisis une apparence pour le compagnon.'; return; }
+  const fiche = {id: editId, modele: modeleId, nom: $('nom').value, description: $('description').value, type: $('type').value,
+                 niveau: $('niveau').value, pods: $('pods').value, prix: $('prix').value, utilisable: mode === 'consommable',
+                 niveau_min: mode === 'consommable' ? $('niveau-min').value : 0,
+                 bonbon: mode === 'consommable' && bonbon, combats: $('combats').value,
+                 compagnon: mode === 'familier' ? compagnon : '', look, look_nom: lookNom, echelle: $('echelle').value,
+                 icone_png: icone ? icone.fichier : null, icone: iconeExistante, stats};
+  const rep = await (await fetch('/api/creer', {method:'POST', body: JSON.stringify(fiche)})).json();
+  if (rep.erreur) { $('erreur').textContent = rep.erreur; return; }
+  $('creer').disabled = true; $('pano-creer').disabled = true;
+  suivre();
+}
+async function suivre() {
+  const j = await (await fetch('/api/journal')).json();
+  $('journal').textContent = j.lignes.join('\n');
+  $('journal').scrollTop = 1e9;
+  if (j.en_cours) return setTimeout(suivre, 1000);
+  $('creer').disabled = false; $('pano-creer').disabled = false; $('pnj-creer').disabled = false;
+  charger();
+}
+async function supprimer(id, nom) {
+  if (!confirm(`Supprimer « ${nom} » (id ${id}) de la base locale ?\nRetire-le d'abord des inventaires (.videinv) et ferme le jeu.`)) return;
+  const rep = await (await fetch('/api/supprimer', {method:'POST', body: JSON.stringify({id})})).json();
+  if (rep.erreur) { $('info').textContent = rep.erreur; $('info').className = 'erreur'; return; }
+  $('info').className = 'info'; $('info').textContent = `Objet ${id} retiré de la base et de la liste. En jeu : .items`;
+  charger();
+}
+async function prod(id) {
+  const rep = await (await fetch('/api/prod', {method:'POST', body: JSON.stringify({id})})).json();
+  $('info').className = rep.erreur ? 'erreur' : 'info';
+  $('info').textContent = rep.erreur || `Lot préparé (rien n'est déployé) : ${rep.dossier}`;
+}
+
+// ---- panoplies : pièces créées ici ou objets du jeu, panoplies du jeu modifiables
+let panoChoix = [];            // ids dans l'ordre
+const panoInfos = {};          // id -> {nom, icone, icone_png, niveau, cree, panoplie}
+async function infoMembre(id) {
+  if (!panoInfos[id]) panoInfos[id] = await (await fetch('/api/membre/' + id)).json();
+  return panoInfos[id];
+}
+function dessinerPanoplie() {
+  const eq = D.objets.filter(o => !o.utilisable);
+  $('pano-membres').innerHTML = eq.map(o => `<label class="membre ${panoChoix.includes(o.id) ? 'on' : ''}" onclick="event.preventDefault();basculerMembre(${o.id})">
+    <img src="${o.icone_png ? '/icones/' + o.icone_png : '/icone-jeu/' + o.icone + '.png'}" onerror="this.style.visibility='hidden'">${o.nom} <span style="color:var(--gris)">niv. ${o.niveau}</span></label>`).join('')
+    || '<span style="color:var(--gris)">aucun équipement créé ici pour le moment</span>';
+  $('pano-choisis').innerHTML = panoChoix.map(id => {
+    const m = panoInfos[id] || {nom: 'objet ' + id};
+    const ailleurs = m.panoplie > 0 && m.panoplie != panoEditId;
+    return `<div class="choisi"><img src="${m.icone_png ? '/icones/' + m.icone_png : '/icone-jeu/' + m.icone + '.png'}" onerror="this.style.visibility='hidden'">
+      <span>${m.nom} <span style="color:var(--gris)">niv. ${m.niveau ?? '?'} · #${id}</span></span>
+      <span class="tag ${m.cree ? '' : 'jeu'}">${m.cree ? 'créé ici' : 'objet du jeu'}</span>
+      ${ailleurs ? `<span class="tag alerte">quitte la panoplie ${m.panoplie}</span>` : ''}
+      <button class="x" title="retirer" onclick="basculerMembre(${id})">×</button></div>`;
+  }).join('') || '<span style="color:var(--gris);font-size:13px">aucune pièce : ajoute des objets du jeu ou des objets créés ici</span>';
+  dessinerBlocsBonus();
+}
+async function basculerMembre(id) {
+  if (panoChoix.includes(id)) panoChoix = panoChoix.filter(x => x !== id);
+  else { await infoMembre(id); panoChoix.push(id); }
+  dessinerPanoplie();
+}
+async function basculerMembreJeu(id, carte) {
+  await basculerMembre(id);
+  const pris = panoChoix.includes(id);
+  carte.classList.toggle('pris', pris);
+  const b = carte.querySelector('b'); b.textContent = (pris ? '✓ ' : '') + b.textContent.replace(/^✓ /, '');
+  $('cat-total').textContent = $('cat-total').textContent.replace(/\(\d+ pièce\(s\)\)/, `(${panoChoix.length} pièce(s))`);
+}
+function dessinerBlocsBonus(bonusInit) {
+  const n = panoChoix.length;
+  const anciens = bonusInit || [...document.querySelectorAll('.bloc-bonus')].map(b => lireStats(b));
+  $('pano-bonus').innerHTML = '';
+  for (let k = 2; k <= n; k++) {
+    const bloc = document.createElement('div');
+    bloc.className = 'bloc-bonus'; bloc.dataset.k = k;
+    bloc.innerHTML = `<h4>Bonus à ${k} pièces portées</h4><div class="lignes"></div>
+      <button class="sec mini" onclick="ajouterStat('bonus', null, this.previousElementSibling)">+ Bonus</button>
+      ${k > 2 ? `<button class="sec mini" onclick="copierBlocPrecedent(${k})" title="recopie les lignes du palier précédent">↑ Reprendre le palier ${k - 1}</button>` : ''}`;
+    $('pano-bonus').appendChild(bloc);
+    (anciens[k - 2] || []).forEach(s => { if (s.effet || s.label) ajouterStat('bonus', s, bloc.querySelector('.lignes')); });
+    if (!bloc.querySelector('.stat')) ajouterStat('bonus', null, bloc.querySelector('.lignes'));
+  }
+  apercuPanoplie();
+}
+function copierBlocPrecedent(k) {
+  const blocs = [...document.querySelectorAll('.bloc-bonus')];
+  const src = blocs.find(b => b.dataset.k == k - 1), dst = blocs.find(b => b.dataset.k == k);
+  if (!src || !dst) return;
+  dst.querySelector('.lignes').innerHTML = '';
+  lireStats(src).forEach(s => { if (s.effet) ajouterStat('bonus', s, dst.querySelector('.lignes')); });
+  apercuPanoplie();
+}
+function lireBonus() { return [...document.querySelectorAll('.bloc-bonus')].map(b => lireStats(b)); }
+function apercuPanoplie() {
+  const nom = $('pano-nom').value || 'Nom de la panoplie';
+  const blocs = lireBonus().map((st, i) => `<div class="titre">${i + 2} pièces</div>${lignesHtml(st) || '<div class="eff" style="color:#777">(rien)</div>'}`).join('');
+  $('tooltip').innerHTML = `<div class="nom" style="color:var(--or)">${nom}</div>
+    <div class="niv">${panoChoix.length} pièce(s)</div>
+    ${panoChoix.map(id => `<div class="eff" style="color:#ddd">• ${panoInfos[id]?.nom || 'objet ' + id}</div>`).join('')}
+    <div style="margin-top:10px">${blocs}</div>`;
+}
+$('pano-nom').addEventListener('input', apercuPanoplie);
+async function creerPanoplie() {
+  $('pano-erreur').textContent = '';
+  const bonus = lireBonus();
+  const mauvais = bonus.flat().find(s => s.label && !s.effet);
+  if (mauvais) { $('pano-erreur').textContent = `« ${mauvais.label} » n'est pas un bonus de la liste.`; return; }
+  const rep = await (await fetch('/api/panoplie', {method:'POST', body: JSON.stringify({id: panoEditId, nom: $('pano-nom').value, objets: panoChoix, bonus})})).json();
+  if (rep.erreur) { $('pano-erreur').textContent = rep.erreur; return; }
+  $('creer').disabled = true; $('pano-creer').disabled = true;
+  suivre();
+}
+async function chargerPanoplie(id) {
+  const p = await (await fetch('/api/panoplie/' + id)).json();
+  if (p.erreur) { $('pano-erreur').textContent = p.erreur; return; }
+  onglet('panoplie');
+  panoEditId = p.id; $('pano-nom').value = p.nom;
+  p.objets.forEach(m => panoInfos[m.id] = m);
+  panoChoix = p.objets.map(m => m.id);
+  $('pano-edit-id').textContent = p.id + (p.du_jeu ? ' — panoplie du jeu, original sauvegardé dans fiches/originaux/' : '');
+  $('pano-edit-nom').textContent = p.nom; $('pano-edit').style.display = 'flex';
+  $('pano-creer').textContent = 'Enregistrer la panoplie';
+  $('pano-resultats').style.display = 'none'; $('pano-cherche').value = '';
+  dessinerPanoplie();
+  dessinerBlocsBonus(p.bonus);
+}
+function panoNouveau() {
+  panoEditId = null; panoChoix = []; $('pano-nom').value = ''; $('pano-edit').style.display = 'none';
+  $('pano-creer').textContent = 'Créer la panoplie en local'; dessinerPanoplie();
+}
+async function supprimerPanoplie(id, nom) {
+  if (!confirm(`Supprimer la panoplie « ${nom} » (id ${id}) ? Les objets restent, ils ne sont plus liés.`)) return;
+  const rep = await (await fetch('/api/supprimer-panoplie', {method:'POST', body: JSON.stringify({id})})).json();
+  if (rep.erreur) { $('pano-erreur').textContent = rep.erreur; return; }
+  panoNouveau(); suivre();
+}
+// ---- PNJ
+let pnjEditId = null, pnjLook = null, pnjBoutique = [], pnjHits = [], pnjTimer = null, persos = [];
+const ACTIONS_REP = [['fermer', 'Fermer le dialogue'], ['suite', 'Afficher un autre message'], ['objet', 'Donner un objet'],
+                     ['kamas', 'Donner des kamas'], ['teleport', 'Téléporter'], ['banque', 'Ouvrir la banque']];
+function ajouterReponse(r) {
+  const div = document.createElement('div');
+  div.className = 'reponse';
+  div.innerHTML = `<input type="text" class="r-texte" placeholder="ce que dit le joueur" oninput="apercuPnj()">
+    <select class="r-action" onchange="majReponse(this.parentNode);apercuPnj()">${ACTIONS_REP.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+    <button class="x" onclick="this.parentNode.remove();apercuPnj()">×</button><div class="extra"></div>`;
+  $('pnj-reponses').appendChild(div);
+  if (r) { div.querySelector('.r-texte').value = r.texte || ''; div.querySelector('.r-action').value = r.action || 'fermer'; }
+  majReponse(div, r);
+  apercuPnj();
+}
+function majReponse(div, r) {
+  const a = div.querySelector('.r-action').value, x = div.querySelector('.extra');
+  r = r || {};
+  if (a === 'suite') x.innerHTML = `<textarea class="r-suite" placeholder="le message que le PNJ affiche ensuite" oninput="apercuPnj()"></textarea><input type="text" class="r-fin" placeholder="réponse de fin (Au revoir.)" oninput="apercuPnj()">`;
+  else if (a === 'objet') x.innerHTML = `<input type="number" class="r-p1" min="1" placeholder="id de l'objet (liste « objets créés » ou catalogue)"><input type="number" class="r-p2" min="1" value="1" placeholder="quantité">`;
+  else if (a === 'kamas') x.innerHTML = `<input type="number" class="r-p1" min="1" placeholder="montant en kamas">`;
+  else if (a === 'teleport') x.innerHTML = `<input type="number" class="r-p1" min="1" placeholder="id de la carte"><input type="number" class="r-p2" min="0" max="559" placeholder="cellule d'arrivée">`;
+  else x.innerHTML = '';
+  const set = (c, v) => { const e = x.querySelector(c); if (e && v != null && v !== '') e.value = v; };
+  set('.r-suite', r.suite); set('.r-fin', r.fin); set('.r-p1', r.p1); set('.r-p2', r.p2);
+}
+function lireReponses() {
+  return [...document.querySelectorAll('#pnj-reponses .reponse')].map(d => ({
+    texte: d.querySelector('.r-texte').value, action: d.querySelector('.r-action').value,
+    suite: d.querySelector('.r-suite')?.value || '', fin: d.querySelector('.r-fin')?.value || '',
+    p1: d.querySelector('.r-p1')?.value || '', p2: d.querySelector('.r-p2')?.value || ''}));
+}
+function dessinerPnj() {
+  $('pnj-crees').innerHTML = D.objets.map(o => `<label class="membre ${pnjBoutique.includes(o.id) ? 'on' : ''}" onclick="event.preventDefault();basculerVente(${o.id})">
+    <img src="${o.icone_png ? '/icones/' + o.icone_png : '/icone-jeu/' + o.icone + '.png'}" onerror="this.style.visibility='hidden'">${o.nom} <span style="color:var(--gris)">#${o.id}</span></label>`).join('')
+    || '<span style="color:var(--gris)">aucun objet créé ici</span>';
+  $('pnj-boutique').innerHTML = pnjBoutique.map(id => { const m = panoInfos[id] || {nom: 'objet ' + id};
+    return `<div class="choisi"><img src="${m.icone_png ? '/icones/' + m.icone_png : '/icone-jeu/' + m.icone + '.png'}" onerror="this.style.visibility='hidden'">
+      <span>${m.nom} <span style="color:var(--gris)">#${id}</span></span><span class="tag ${m.cree ? '' : 'jeu'}">${m.cree ? 'créé ici' : 'objet du jeu'}</span>
+      <button class="x" onclick="basculerVente(${id})">×</button></div>`; }).join('')
+    || '<span style="color:var(--gris);font-size:13px">boutique vide : ce PNJ ne vend rien</span>';
+  $('pnj-dialogue').style.display = $('pnj-parle').checked ? '' : 'none';
+}
+async function basculerVente(id, carte) {
+  if (pnjBoutique.includes(id)) pnjBoutique = pnjBoutique.filter(x => x !== id);
+  else { await infoMembre(id); pnjBoutique.push(id); }
+  if (carte) { const pris = pnjBoutique.includes(id); carte.classList.toggle('pris', pris); const b = carte.querySelector('b'); b.textContent = (pris ? '✓ ' : '') + b.textContent.replace(/^✓ /, ''); }
+  dessinerPnj(); apercuPnj();
+}
+function apercuPnj() {
+  if (!$('page-pnj').classList.contains('on')) return;
+  $('pnj-dialogue').style.display = $('pnj-parle').checked ? '' : 'none';
+  const nom = $('pnj-nom').value || 'Nom du PNJ';
+  const reps = lireReponses().filter(r => r.texte.trim());
+  const libelle = Object.fromEntries(ACTIONS_REP);
+  const dialogue = $('pnj-parle').checked ? `<div class="bulle"><div class="qui">${nom}</div>${($('pnj-accueil').value || '…').replace(/\n/g, '<br>')}
+    ${(reps.length ? reps : [{texte: 'Au revoir.', action: 'fermer'}]).map(r => `<div class="rep">▸ ${r.texte} <small>— ${libelle[r.action]}${r.action === 'objet' ? ' ' + r.p1 + ' ×' + (r.p2 || 1) : r.action === 'kamas' ? ' ' + r.p1 : ''}</small></div>`).join('')}</div>` : '';
+  const vente = pnjBoutique.length ? `<div class="titre" style="margin-top:12px">Boutique</div>${pnjBoutique.map(id => `<div class="eff" style="color:#ddd">• ${panoInfos[id]?.nom || 'objet ' + id}</div>`).join('')}` : '';
+  $('tooltip').innerHTML = `<div class="nom" style="color:var(--or)">${nom}</div><div class="niv">${pnjLook ? 'apparence : ' + pnjLook.nom : 'aucune apparence'}</div>${dialogue}${vente}`;
+}
+function prendrePosition() {
+  const p = persos.find(x => x.nom === $('pnj-perso').value); if (!p) return;
+  $('pnj-map').value = p.map; $('pnj-cell').value = p.cell;
+}
+async function chargerPersos() {
+  try { persos = await (await fetch('/api/personnages')).json(); } catch (e) { persos = []; }
+  if (!Array.isArray(persos)) persos = [];
+  $('pnj-perso').innerHTML = '<option value="">— choisir un personnage —</option>' + persos.map(p => `<option value="${p.nom}">${p.nom} (carte ${p.map}, cellule ${p.cell})</option>`).join('');
+}
+function choisirLookPnj(a) {
+  pnjLook = a; $('pnj-app-resultats').style.display = 'none'; $('pnj-app-q').value = '';
+  $('pnj-app-choisie').innerHTML = `apparence : <b>${a.nom}</b> <code>${a.look_client}</code>`;
+  if (a.source === 'PNJ') $('pnj-sexe').value = a.sexe || 0;
+  apercuPnj();
+}
+function brancherPnj() {
+  $('pnj-app-q').addEventListener('input', () => {
+    clearTimeout(pnjTimer);
+    pnjTimer = setTimeout(async () => {
+      const q = $('pnj-app-q').value.trim(), res = $('pnj-app-resultats');
+      if (q.length < 2) { res.style.display = 'none'; return; }
+      pnjHits = (await (await fetch('/api/apparences-pnj?q=' + encodeURIComponent(q))).json()).apparences;
+      res.innerHTML = pnjHits.map((a, n) => `<div onclick="choisirLookPnj(pnjHits[${n}])"><span class="src">${a.source}</span>${a.nom}<span>#${a.id}</span></div>`).join('') || '<div><span>aucune apparence</span></div>';
+      res.style.display = 'block';
+    }, 200);
+  });
+  chargerPersos();
+}
+async function creerPnj() {
+  $('pnj-erreur').textContent = '';
+  if (!pnjLook) { $('pnj-erreur').textContent = 'Choisis une apparence.'; return; }
+  const page = {id: pnjEditId, nom: $('pnj-nom').value, sexe: $('pnj-sexe').value, look_client: pnjLook.look_client, look_serveur: pnjLook.look_serveur,
+    look_nom: pnjLook.nom, parle: $('pnj-parle').checked, accueil: $('pnj-accueil').value, reponses: lireReponses(), boutique: pnjBoutique,
+    pose: {map: $('pnj-map').value, cell: $('pnj-cell').value, direction: $('pnj-dir').value}};
+  const rep = await (await fetch('/api/pnj', {method:'POST', body: JSON.stringify(page)})).json();
+  if (rep.erreur) { $('pnj-erreur').textContent = rep.erreur; return; }
+  $('pnj-creer').disabled = true; suivre();
+}
+async function chargerPnj(id) {
+  const p = await (await fetch('/api/pnj/' + id)).json();
+  if (p.erreur) { $('pnj-erreur').textContent = p.erreur; return; }
+  onglet('pnj');
+  pnjEditId = p.id; $('pnj-nom').value = p.nom; $('pnj-sexe').value = p.sexe || 0;
+  pnjLook = {nom: p.look_nom || 'apparence enregistrée', look_client: p.look_client, look_serveur: p.look_serveur, source: ''};
+  $('pnj-app-choisie').innerHTML = `apparence : <b>${pnjLook.nom}</b> <code>${p.look_client}</code>`;
+  $('pnj-parle').checked = !!p.parle; $('pnj-accueil').value = p.accueil || '';
+  $('pnj-reponses').innerHTML = ''; (p.reponses || []).forEach(r => ajouterReponse(r));
+  (p.boutique_infos || []).forEach(m => panoInfos[m.id] = m); pnjBoutique = (p.boutique || []).map(Number);
+  const po = (p.poses || [])[0] || p.pose || {};
+  $('pnj-map').value = po.map || ''; $('pnj-cell').value = po.cell ?? ''; $('pnj-dir').value = po.direction || 'DIRECTION_SOUTH_EAST';
+  $('pnj-edit-id').textContent = p.id + (po.spawn ? ' · pose ' + po.spawn : ''); $('pnj-edit-nom').textContent = p.nom; $('pnj-edit').style.display = 'flex';
+  $('pnj-creer').textContent = 'Enregistrer le PNJ';
+  dessinerPnj(); apercuPnj();
+}
+function pnjNouveau() {
+  pnjEditId = null; pnjLook = null; pnjBoutique = [];
+  ['pnj-nom', 'pnj-accueil', 'pnj-map', 'pnj-cell'].forEach(i => $(i).value = ''); $('pnj-parle').checked = true;
+  $('pnj-reponses').innerHTML = ''; $('pnj-app-choisie').textContent = 'aucune apparence choisie';
+  $('pnj-edit').style.display = 'none'; $('pnj-creer').textContent = 'Créer le PNJ en local';
+  dessinerPnj(); apercuPnj();
+}
+async function supprimerPnj(id, nom) {
+  if (!confirm(`Supprimer le PNJ « ${nom} » (id ${id}) de la base locale ?`)) return;
+  const rep = await (await fetch('/api/supprimer-pnj', {method:'POST', body: JSON.stringify({id})})).json();
+  $('info').className = rep.erreur ? 'erreur' : 'info';
+  $('info').textContent = rep.erreur || `PNJ ${id} retiré de la base. En jeu : .npcs pour le faire disparaître.`;
+  if (pnjEditId == id) pnjNouveau();
+  charger();
+}
+
+let setsPage = 0, setsTimer = null;
+async function chargerSets(ajout) {
+  const q = $('sets-q').value.trim();
+  const r = await (await fetch(`/api/panoplies-jeu?q=${encodeURIComponent(q)}&page=${setsPage}`)).json();
+  const html = r.panoplies.map(s => `<div class="set" onclick="fermerSets();chargerPanoplie(${s.id})">
+      ${s.icones.map(i => `<img src="/icone-jeu/${i}.png" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}
+      <b>${s.nom}</b><span class="info">${s.nb} pièces · niv. ${s.niveau} · id ${s.id}</span></div>`).join('');
+  if (ajout) $('sets-liste').insertAdjacentHTML('beforeend', html); else { $('sets-liste').innerHTML = html || '<span style="color:#7e93a8">aucune panoplie</span>'; $('sets-liste').scrollTop = 0; }
+  $('sets-total').textContent = `${r.total} panoplie(s) ·`;
+  $('sets-plus').style.display = (setsPage + 1) * 40 < r.total ? '' : 'none';
+}
+function ouvrirSets() { $('voile-sets').classList.add('ouvert'); setsPage = 0; chargerSets(); setTimeout(() => $('sets-q').focus(), 50); }
+function fermerSets() { $('voile-sets').classList.remove('ouvert'); }
+$('sets-q').addEventListener('input', () => { clearTimeout(setsTimer); setsTimer = setTimeout(() => { setsPage = 0; chargerSets(); }, 200); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerSets(); });
+let panoTimer = null;
+$('pano-cherche').addEventListener('input', () => {
+  clearTimeout(panoTimer);
+  panoTimer = setTimeout(async () => {
+    const q = $('pano-cherche').value.trim(), res = $('pano-resultats');
+    if (q.length < 2) { res.style.display = 'none'; return; }
+    const hits = (await (await fetch('/api/panoplies-jeu?q=' + encodeURIComponent(q))).json()).panoplies;
+    res.innerHTML = hits.map(s => `<div onclick="chargerPanoplie(${s.id})">${s.nom}<span>${s.nb} pièces · id ${s.id}</span></div>`).join('') || '<div><span>aucune panoplie</span></div>';
+    res.style.display = 'block';
+  }, 200);
+});
+
+brancherApparences();
+brancherPnj();
+charger();
+</script>
+</body>
+</html>

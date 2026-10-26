@@ -1,0 +1,10 @@
+INSERT INTO npcs (Id, Name, Actions, Sex, Look) VALUES (8673, 'Squall le Colporteur', '3,1', '0', '{1|120,2188,1199|1=16108576,2=5328946,3=16433417,4=15458240,5=11282754|160}') ON DUPLICATE KEY UPDATE Name=VALUES(Name), Actions=VALUES(Actions), Sex=VALUES(Sex), Look=VALUES(Look);
+INSERT INTO npc_spawns (Id, TemplateId, MapId, CellId, Direction) VALUES (9000007, 8673, 191106052, 426, 'DIRECTION_SOUTH_EAST') ON DUPLICATE KEY UPDATE MapId=VALUES(MapId), CellId=VALUES(CellId), Direction=VALUES(Direction);
+DELETE FROM npc_actions WHERE NpcSpawnId=9000007 AND Id>=9000000;
+DELETE FROM npc_replies WHERE NpcSpawnId=9000007 AND Id>=9000000;
+INSERT INTO npc_actions (Id, NpcSpawnId, Action, Param1, Param2, Param3, Criteria) VALUES (90000070, 9000007, 'TALK', '9000001', '', '', '');
+INSERT INTO npc_actions (Id, NpcSpawnId, Action, Param1, Param2, Param3, Criteria) VALUES (90000071, 9000007, 'BUYSELL', '32609,32432', '0', '', '');
+INSERT INTO npc_replies (Id, ReplyId, NpcSpawnId, MessageId, ActionIdentifier, Param1, Param2, Param3, Criteria) VALUES (900000701, 9000002, 9000007, 9000001, 'AddItem', '32432', '1', '', '');
+INSERT INTO npc_replies (Id, ReplyId, NpcSpawnId, MessageId, ActionIdentifier, Param1, Param2, Param3, Criteria) VALUES (900000702, 9000003, 9000007, 9000001, 'ContinueDialog', '9000004', '', '', '');
+INSERT INTO npc_replies (Id, ReplyId, NpcSpawnId, MessageId, ActionIdentifier, Param1, Param2, Param3, Criteria) VALUES (900000703, 9000006, 9000007, 9000001, 'None', '', '', '', '');
+INSERT INTO npc_replies (Id, ReplyId, NpcSpawnId, MessageId, ActionIdentifier, Param1, Param2, Param3, Criteria) VALUES (900000704, 9000005, 9000007, 9000004, 'None', '', '', '', '');

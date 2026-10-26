@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les invocations des monstres sont gonflées</title>
+<style>
+  :root{
+    --fond:#12141a; --carte:#1a1d26; --carte2:#212533; --bord:#2e3446;
+    --texte:#e8eaf0; --doux:#98a0b5; --accent:#7dd3a0; --accent2:#6ba3f5;
+    --alerte:#f5a86b; --rouge:#f57b7b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--texte);
+       font:15px/1.65 -apple-system,Segoe UI,Roboto,sans-serif;padding:26px 16px 60px}
+  .wrap{max-width:840px;margin:0 auto}
+  h1{font-size:27px;margin:0 0 6px;line-height:1.25}
+  .sous{color:var(--doux);margin:0 0 30px;font-size:14px}
+  h2{font-size:19px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--bord)}
+  p{margin:0 0 13px}
+  .bloc{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:16px 18px;margin:0 0 16px}
+  code{background:#0d0f14;color:var(--accent2);padding:1px 6px;border-radius:4px;
+       font:13px/1.5 Consolas,monospace}
+  pre{background:#0d0f14;border:1px solid var(--bord);border-radius:8px;padding:13px 15px;
+      overflow-x:auto;margin:12px 0;font:13px/1.6 Consolas,monospace;color:#cfd6e6}
+  pre b{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--bord)}
+  th{color:var(--doux);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+  td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gros{color:var(--alerte);font-weight:600}
+  .ok{color:var(--accent)}
+  .enc{background:#241d16;border:1px solid #5a452e;border-radius:8px;padding:12px 15px;margin:16px 0;
+       font-size:14px;color:#e6d3bd}
+  .reco{background:#16241c;border:1px solid #2e5a42;border-radius:8px;padding:14px 17px;margin:18px 0}
+  .reco b{color:var(--accent)}
+  .opt{background:var(--carte2);border-radius:8px;padding:13px 15px;margin:11px 0}
+  .opt b{display:block;margin-bottom:3px;color:var(--accent2)}
+  .opt .c{color:var(--doux);font-size:14px}
+  ul{margin:10px 0;padding-left:20px}
+  li{margin:6px 0}
+  .src{color:var(--doux);font-size:12.5px;margin-top:6px;font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Les invocations des monstres sortent gonflées</h1>
+<p class="sous">Alterya · 9 septembre 2026 · remonté par mcnito-Marlon sur le Tertre du long sommeil ·
+correctif écrit mais <b>pas appliqué</b> — on attend l'arbitrage</p>
+
+<h2>Ce qui se passe</h2>
+<p>Quand un <b>monstre</b> en invoque un autre, l'invocation ne sort pas avec les caractéristiques de sa fiche :
+elle sort multipliée par un coefficient calculé sur le niveau de l'invocateur. Dans un donjon de haut niveau,
+ça donne des invocations nettement plus dures que ce qu'annonce leur fiche.</p>
+
+<div class="bloc">
+<pre><b>SummonedMonster.CreateStats()</b>
+    double statsCoeff = 1 + (Summoner.Level / 100d);
+    return new FighterStats(Grade, Summoner, statsCoeff);
+
+<b>FighterStats</b> (constructeur monstre)
+    HIT_POINTS   = monsterGrade.LifePoints  * coeff
+    INTELLIGENCE = monsterGrade.Intelligence * coeff
+    SAGESSE / CHANCE / AGILITÉ / FORCE / VITALITÉ  * coeff</pre>
+<p class="src">Servers/Giny.World/Managers/Fights/Fighters/SummonedMonster.cs · Managers/Fights/Stats/FighterStats.cs:184-212</p>
+</div>
+
+<div class="enc">Ce n'est pas seulement une histoire de points de vie : <b>le coefficient touche aussi force,
+agilité et intelligence</b>. Une invocation gonflée tape aussi plus fort qu'elle ne le devrait.</div>
+
+<h2>Le coefficient selon le niveau de l'invocateur</h2>
+<table>
+<tr><th>Niveau du monstre invocateur</th><th>Coefficient appliqué</th><th>Une invocation de 2 000 PV devient</th></tr>
+<tr><td>Niveau 50</td><td class="n">× 1,5</td><td class="n">3 000 PV</td></tr>
+<tr><td>Niveau 100</td><td class="n">× 2,0</td><td class="n">4 000 PV</td></tr>
+<tr><td>Niveau 150 <span class="doux">(Tertre du long sommeil)</span></td><td class="n gros">× 2,5</td><td class="n gros">5 000 PV</td></tr>
+<tr><td>Niveau 200</td><td class="n">× 3,0</td><td class="n">6 000 PV</td></tr>
+</table>
+
+<h2>Pourquoi c'est écrit comme ça</h2>
+<p>La formule n'est pas une erreur en soi : elle est <b>pensée pour un invocateur joueur</b>. Un Osamodas qui
+monte en niveau doit voir ses invocations progresser avec lui — sinon son Bouftou reste inutile passé le niveau 30.
+Le problème est que le même code sert aux <b>monstres</b>, qui n'ont pas cette logique de progression : la fiche
+d'un Malterego dans les données d'Ankama donne déjà sa valeur définitive, par grade.</p>
+
+<div class="reco">
+<b>Ce que ça veut dire concrètement</b>
+<p style="margin:6px 0 0">Aujourd'hui, tous les donjons où un monstre en invoque un autre sont plus durs que
+l'original — d'autant plus durs que le donjon est de haut niveau. Ce n'est pas un choix d'équilibrage qui aurait
+été fait quelque part : c'est un effet de bord.</p>
+</div>
+
+<h2>Le correctif</h2>
+<p>Une ligne. Le coefficient ne s'applique plus que si l'invocateur est un personnage joueur :</p>
+<div class="bloc">
+<pre>    double statsCoeff = <b>Summoner is CharacterFighter ?</b> 1 + (Summoner.Level / 100d) <b>: 1d</b>;</pre>
+</div>
+<p>Les invocations de joueur — Osamodas, Altérés, Kromas — ne bougent pas d'un point : le test les préserve
+explicitement, et les stats des Altérés passent de toute façon par <code>OneAirAlteredex.ApplySummonStats</code>.
+Une invocation de monstre retrouve exactement les valeurs de son grade dans les données d'Ankama.</p>
+
+<h2>Ce qu'il faut trancher</h2>
+<p>Le correctif est trivial à écrire ; la question est d'équilibrage, et elle vous revient.</p>
+
+<div class="opt"><b>Option 1 — on applique</b>
+<span class="c">Les donjons à invocations reviennent à la difficulté officielle. Concrètement, ils deviennent
+sensiblement plus faciles qu'aujourd'hui. C'est le comportement d'Ankama et celui qu'attendent les joueurs qui
+connaissent le jeu.</span></div>
+
+<div class="opt"><b>Option 2 — on garde</b>
+<span class="c">On assume le gonflage comme une difficulté maison. Il faut alors le dire, parce que les fiches de
+monstre affichent des valeurs qui ne correspondent pas à ce que le joueur affronte — c'est précisément ce qui a
+fait remonter le ticket.</span></div>
+
+<div class="opt"><b>Option 3 — on plafonne</b>
+<span class="c">Garder un coefficient pour les monstres mais le borner (par exemple × 1,5 maximum, quel que soit
+le niveau). C'est un choix maison assumé, plus doux que l'option 1, mais il n'a aucune base dans les données :
+il faudra le documenter comme une règle Alterya.</span></div>
+
+<div class="reco">
+<b>Ma recommandation : l'option 1.</b>
+<p style="margin:6px 0 0">C'est la seule qui s'appuie sur la donnée plutôt que sur un nombre choisi par nous, et
+c'est la seule qui rend les fiches de monstre honnêtes. Si la difficulté baisse trop à l'usage, on la remonte
+ensuite là où on le décide vraiment — sur les donjons visés, pas par un effet de bord global.</p>
+</div>
+
+<h2>Si on l'applique</h2>
+<ul>
+<li>À livrer <b>séparément</b> des deux autres correctifs de combat du même ticket, pour pouvoir revenir en
+arrière sans perdre le reste.</li>
+<li>Preuve en jeu : <code>.monsters 6872</code> (un Malépik, niveau 150), engager, le laisser invoquer.
+Son Malterego doit afficher les PV de sa fiche, pas 2,5 fois plus.</li>
+<li>Portée : tous les donjons du serveur où un monstre invoque, pas seulement le Tertre.</li>
+</ul>
+
+<p class="src">Ticket d'origine : « dj tertre hell mina » (1547008303274397737). Les deux autres points du même
+ticket — les messages de debug envoyés dans le chat, et le sort qui déclenchait ses neuf invocations au lieu
+d'une — sont déjà corrigés et n'attendent que la recette.</p>
+
+</div>
+</body>
+</html>

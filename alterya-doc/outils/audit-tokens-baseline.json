@@ -1,0 +1,14 @@
+{
+  "session": "C:\\Users\\Nykaro\\.codex\\sessions\\2026\\09\\05\\rollout-2026-09-05T17-13-36-01a07221-d939-7601-ab78-c0e212deb802.jsonl",
+  "created": "2026-09-06T19:30:26.209096+00:00",
+  "line": 4264,
+  "timestamp": "2026-09-06T19:30:17.400Z",
+  "usage": {
+    "input_tokens": 28028478,
+    "cached_input_tokens": 27631232,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 59713,
+    "reasoning_output_tokens": 11135,
+    "total_tokens": 28088191
+  }
+}

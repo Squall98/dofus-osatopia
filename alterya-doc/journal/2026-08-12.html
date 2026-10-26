@@ -1,0 +1,541 @@
+<title>Alteria — journal du 12 août 2026</title>
+<style>
+  :root {
+    --ground:   #EDEFF2;
+    --surface:  #F8F9FB;
+    --sunken:   #E3E7EB;
+    --ink:      #1A2028;
+    --ink-soft: #55606E;
+    --rule:     #CBD2D9;
+    --accent:   #0F6E6E;
+    --verified: #2E6E3F;
+    --refuted:  #9E3232;
+    --pending:  #6B7480;
+
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --mono:  ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:   #12171D;
+      --surface:  #1A2129;
+      --sunken:   #0D1116;
+      --ink:      #E4E8EC;
+      --ink-soft: #96A2AF;
+      --rule:     #2B343E;
+      --accent:   #46AFA6;
+      --verified: #77C48D;
+      --refuted:  #E58079;
+      --pending:  #8A94A0;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:   #12171D;
+    --surface:  #1A2129;
+    --sunken:   #0D1116;
+    --ink:      #E4E8EC;
+    --ink-soft: #96A2AF;
+    --rule:     #2B343E;
+    --accent:   #46AFA6;
+    --verified: #77C48D;
+    --refuted:  #E58079;
+    --pending:  #8A94A0;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.62;
+    margin: 0;
+    padding: 0 1.25rem 6rem;
+  }
+
+  .page { max-width: 46rem; margin: 0 auto; }
+
+  /* ---- en-tête ---- */
+
+  .masthead {
+    padding: 3.5rem 0 1.75rem;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 2.7rem);
+    line-height: 1.12;
+    margin: 0;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  .standfirst {
+    color: var(--ink-soft);
+    font-size: 1.06rem;
+    margin: 0;
+    max-width: 34rem;
+  }
+
+  /* ---- structure ---- */
+
+  section { padding-top: 3rem; }
+
+  h2 {
+    font-size: 1.32rem;
+    font-weight: 400;
+    margin: 0 0 1.1rem;
+    padding-bottom: .45rem;
+    border-bottom: 1px solid var(--rule);
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 1.9rem 0 .5rem;
+  }
+
+  p { margin: 0 0 1rem; }
+  p:last-child { margin-bottom: 0; }
+
+  ul { margin: 0 0 1rem; padding-left: 1.15rem; }
+  li { margin-bottom: .4rem; }
+
+  code {
+    font-family: var(--mono);
+    font-size: .86em;
+    background: var(--sunken);
+    padding: .1em .35em;
+    border-radius: 3px;
+  }
+
+  strong { font-weight: 700; }
+
+  /* ---- relevés : le dispositif central ---- */
+
+  .releve {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    padding: 1.1rem 1.25rem;
+    margin: 1.25rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+  }
+
+  .releve--defaut { border-left-color: var(--refuted); }
+  .releve--acquis { border-left-color: var(--verified); }
+
+  .releve .label {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .releve .titre { font-weight: 700; }
+  .releve p { margin: 0; }
+
+  /* ---- correction : ce que j'ai retiré ---- */
+
+  .correction {
+    background: var(--surface);
+    border: 1px dashed var(--rule);
+    padding: 1rem 1.2rem;
+    margin: 1.1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .correction .avant {
+    text-decoration: line-through;
+    text-decoration-color: var(--refuted);
+    text-decoration-thickness: 2px;
+    color: var(--ink-soft);
+  }
+
+  .correction .apres::before {
+    content: "→ ";
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  /* ---- preuves brutes ---- */
+
+  pre {
+    font-family: var(--mono);
+    font-size: .8rem;
+    line-height: 1.55;
+    background: var(--sunken);
+    border: 1px solid var(--rule);
+    padding: .85rem 1rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    white-space: pre;
+  }
+
+  /* ---- tableaux ---- */
+
+  .scroll { overflow-x: auto; margin: 1.15rem 0; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: .92rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: .5rem .7rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  th {
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  td.num {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ok  { color: var(--verified); font-weight: 700; }
+  .ko  { color: var(--refuted);  font-weight: 700; }
+  .att { color: var(--pending); }
+
+  /* ---- questions ---- */
+
+  .question {
+    border-top: 1px solid var(--rule);
+    padding: 1.1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+  }
+
+  .question:last-of-type { border-bottom: 1px solid var(--rule); }
+
+  .question .q { font-weight: 700; }
+  .question .r { color: var(--ink-soft); font-size: .95rem; margin: 0; }
+
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: .74rem;
+    color: var(--ink-soft);
+    letter-spacing: .04em;
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="page">
+
+  <header class="masthead">
+    <div class="eyebrow">Serveur Alteria · Dofus 2.69 · journal de session</div>
+    <h1>Mercredi 12 août 2026</h1>
+    <p class="standfirst">
+      La matrice de test automatisable est passée de rien du tout à entièrement verte, et la
+      couche Osatopia a été ouverte. Sur les points passés au vert, la majorité l'ont été en
+      réparant l'instrument de mesure, pas le serveur.
+    </p>
+  </header>
+
+  <section>
+    <h2>D'où on partait</h2>
+
+    <p>
+      Le serveur de Gueks tourne sur son VPS avec ses joueurs. On en a rapatrié une copie
+      complète — 13 314 fichiers, 6,1 Go, base vivante comprise — et <strong>tout le travail de
+      la journée s'est fait en local</strong>. Rien n'a été déployé chez lui, rien n'a été
+      modifié chez lui.
+    </p>
+
+    <p>
+      Au départ, on ne savait de ce serveur que ce que son code et sa base racontaient. Aucune
+      observation en jeu. Il manquait les deux instruments qui avaient fait le travail sur notre
+      ancien 2.68 : l'API d'audit et le robot de test.
+    </p>
+  </section>
+
+  <section>
+    <h2>Ce qui a été monté</h2>
+
+    <div class="releve releve--acquis">
+      <div class="label">Outillage</div>
+      <div class="titre">L'API d'audit et le robot fonctionnent sur son serveur</div>
+      <p>
+        API <code>/OneAirAudit/</code> portée avec ses trois routes. Robot repointé sur le
+        protocole 2.69 — six blocages successifs levés, dont 183 désérialiseurs qui
+        remplissaient un tableau jamais alloué.
+      </p>
+    </div>
+
+    <div class="releve releve--acquis">
+      <div class="label">Contenu</div>
+      <div class="titre">Le monde est peuplé et les quêtes ont leurs objectifs</div>
+      <p>
+        PNJ posés : 283 → <strong>3 441</strong>. Actions de dialogue : 390 → <strong>3 453</strong>.
+        Objectifs de quête : 99 → <strong>15 477</strong>, et les 2 195 étapes résolvent
+        désormais le leur.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>La campagne de test</h2>
+
+    <p>
+      Le robot déroule 38 contrôles : combat, butin, expérience, métiers, banque, hôtel des
+      ventes, zaaps, donjons, quêtes, havre-sac, raccourcis. Sept passages dans la journée.
+    </p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Passage</th><th>Réussis</th><th>Échecs</th><th>Indéterminés</th><th>Ce qui a débloqué</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="num">31</td><td class="num">2</td><td class="num">5</td><td>premier déroulé complet</td></tr>
+          <tr><td class="num">2</td><td class="num">33</td><td class="num">0</td><td class="num">5</td><td>objectifs de quête importés</td></tr>
+          <tr><td class="num">3</td><td class="num">34</td><td class="num">0</td><td class="num">4</td><td>handler « démarre une quête »</td></tr>
+          <tr><td class="num">4</td><td class="num">35</td><td class="num">0</td><td class="num">3</td><td>commande <code>.questreset</code></td></tr>
+          <tr><td class="num">5</td><td class="num">35</td><td class="num">1</td><td class="num">2</td><td><code>.djsalles</code> — un silence devient un échec</td></tr>
+          <tr><td class="num">6</td><td class="num">35</td><td class="num">1</td><td class="num">2</td><td><code>.pv</code> — régénération mesurable</td></tr>
+          <tr><td class="num">7</td><td class="num"><span class="ok">38</span></td><td class="num">0</td><td class="num">0</td><td>trois assertions corrigées</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      Le cinquième passage est le plus instructif : le total <em>empire</em> en apparence. Un
+      « indéterminé » y devient un « échec » — parce qu'un instrument muet s'est mis à parler.
+      C'est un gain, pas une régression.
+    </p>
+  </section>
+
+  <section>
+    <h2>La couche Osatopia</h2>
+
+    <p>
+      C'est le cœur du serveur, et rien n'y avait jamais été observé. Trois points sur quinze
+      sont désormais prouvés en jeu, <strong>14 contrôles sur 14</strong> en un passage sur un
+      personnage neuf.
+    </p>
+
+    <div class="releve releve--acquis">
+      <div class="label">C1 · Le parcours de départ</div>
+      <div class="titre">Les quatre bébés sont invisibles tant qu'on n'a pas vu le Profèche</div>
+      <p>
+        Deux lectures de la même carte : <strong>0 bébé</strong> avant, <strong>4</strong> après.
+        La quête 2490 démarre, l'Altéré choisi est accordé avec ses valeurs individuelles.
+      </p>
+    </div>
+
+    <div class="releve releve--acquis">
+      <div class="label">C2 · Le Mobédex</div>
+      <div class="titre">Une entrée ouverte sur 150, les 149 autres closes</div>
+      <p>
+        C'est le contrôle qui compte. Un succès dont les objectifs ne sont pas chargés se
+        termine d'office — un Mobédex qui s'ouvrirait complet aurait paru fonctionner tout en
+        étant entièrement cassé.
+      </p>
+    </div>
+
+    <div class="releve releve--acquis">
+      <div class="label">C3 · La capture</div>
+      <div class="titre">La chaîne entière, jusqu'à la reconnexion</div>
+      <pre>spectre posé  →  « Un altéré se révèle : Zébuffle »
+              →  « Vous avez apprivoisé Zébuffle ! »
+              →  certificat 28710 sur la ligne de butin
+              →  ouvert : 2 Altérés possédés
+              →  session neuve : toujours 2</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>Les vrais défauts trouvés dans le serveur</h2>
+
+    <div class="releve releve--defaut">
+      <div class="label">ALT-011 · bloquant</div>
+      <div class="titre">Les quêtes n'avaient presque aucun objectif</div>
+      <p>
+        99 objectifs pour 1 937 quêtes. Sans eux, une quête s'accepte mais ne se termine jamais.
+        C'est ce que Gueks décrivait lui-même par « la première et la deuxième quête
+        fonctionnent ».
+      </p>
+    </div>
+
+    <div class="releve releve--defaut">
+      <div class="label">ALT-012 · majeur</div>
+      <div class="titre">Un objet censé démarrer une quête ne démarrait rien</div>
+      <p>
+        L'effet 34 n'avait aucun gestionnaire sur ce serveur. Porté depuis notre 2.68.
+      </p>
+    </div>
+
+    <div class="releve releve--defaut">
+      <div class="label">ALT-016 · majeur · touche à l'économie</div>
+      <div class="titre">Posséder un Altéré décernait le succès de <em>capture</em></div>
+      <p>
+        À chaque connexion, le serveur décernait « Chasseur de X » à tout Altéré possédé, quelle
+        qu'en soit la provenance — Altéré de départ, éclosion, échange. Or ce succès paie
+        <strong>2 Tempotons</strong>, et les Tempotons font avancer la frise qui débloque la
+        Potion de Troud'ver et les cinq Altérés cachés.
+      </p>
+      <p>
+        Le module se contredisait lui-même : deux lignes plus haut, son propre commentaire dit
+        « jamais l'échange ». Corrigé, et vérifié dans les deux sens — la vraie capture décerne
+        toujours le succès.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ce que j'ai dit puis retiré</h2>
+
+    <p>
+      C'est la partie la plus utile du journal. Trois affirmations de la journée étaient
+      fausses, et chacune l'était dans le sens rassurant.
+    </p>
+
+    <div class="correction">
+      <p class="avant">« 2 195 étapes de quête sur 2 195 sont pourvues. »</p>
+      <p class="apres">
+        Je mesurais par un lien que le serveur n'utilise pas. Par le bon lien, la couverture
+        réelle était de <strong>9 sur 2 195</strong> : l'import était inerte, 15 477 lignes en
+        base que personne ne regardait.
+      </p>
+    </div>
+
+    <div class="correction">
+      <p class="avant">« Le gardien de donjon ne propose pas “Reprendre” — fiche ALT-014. »</p>
+      <p class="apres">
+        J'ai ouvert une fiche de bug contre le serveur alors qu'il avait raison. Mon test
+        exigeait « au moins deux options » ; la clef venait d'être consommée, et l'unique option
+        restante <em>était</em> « Reprendre ». Fiche annulée.
+      </p>
+    </div>
+
+    <div class="correction">
+      <p class="avant">« Le test a rendu le taux de capture à 30 %. »</p>
+      <p class="apres">
+        Relecture en base : le monde était resté à <strong>100 %</strong>. Ma vérification de
+        persistance ouvrait une seconde session, ce qui éjectait la première — la commande de
+        restauration partait dans une socket morte. Le test s'auto-congratulait.
+      </p>
+    </div>
+
+    <h3>Le motif</h3>
+
+    <p>
+      Sur les points passés au vert aujourd'hui, la majorité l'ont été en corrigeant
+      l'instrument. Les défauts se ressemblent :
+    </p>
+
+    <ul>
+      <li>une commande qui n'existe pas ne fait rien <em>et ne dit rien</em> ;</li>
+      <li>compter des options au lieu d'observer l'effet ;</li>
+      <li>accepter une réponse du serveur sans vérifier ce qu'elle dit ;</li>
+      <li>mesurer au mauvais moment — le personnage avait rangé l'objet ;</li>
+      <li>relire par un autre chemin que celui du serveur ;</li>
+      <li>un test de démarrage qui relisait les journaux de la veille.</li>
+    </ul>
+
+    <p>
+      D'où la règle que je garde en tête pour la suite : <strong>quand un contrôle accuse le
+      serveur, le suspecter lui d'abord.</strong>
+    </p>
+  </section>
+
+  <section>
+    <h2>Ce qui n'a pas été fait</h2>
+
+    <ul>
+      <li><strong>Rien n'est parti chez Gueks.</strong> Sa VM n'a été touchée à aucun moment.</li>
+      <li>Les 12 points restants de la couche Osatopia (C4 à C15) : croquettes, équipe,
+        invocation, entraînement, évolution, couveuse, Kromas, Osatons, frise, arènes.</li>
+      <li>Le jeu dans le vrai client graphique — le robot ne voit pas les interfaces.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Ce que j'ai besoin de savoir</h2>
+
+    <div class="question">
+      <div class="q">ALT-016 — on le déploie ou pas ?</div>
+      <p class="r">
+        Ce correctif <em>retire</em> une source de Tempotons aux joueurs de Gueks. Ce n'est pas
+        un correctif technique anodin : ça change leur progression. Je ne le déploierais pas
+        sans son accord explicite. Tu veux que je te prépare de quoi lui expliquer ?
+      </p>
+    </div>
+
+    <div class="question">
+      <div class="q">Je purge les 15 379 objectifs orphelins ?</div>
+      <p class="r">
+        Reliquat de mon premier import raté. Ils sont inertes — aucun code ne les lit — mais ils
+        doublent la table. C'est un <code>DELETE</code>, donc j'attends ton feu vert.
+      </p>
+    </div>
+
+    <div class="question">
+      <div class="q">Je supprime les personnages de test ?</div>
+      <p class="r">
+        Le compte <code>robotix</code> en a cinq : <code>Robotix</code> et quatre témoins.
+        J'en crée un neuf à chaque fois qu'un contrôle a besoin d'un personnage vierge —
+        certains gestes ne se font qu'une fois dans une vie de personnage.
+      </p>
+    </div>
+
+  </section>
+
+  <section>
+    <h2>État à l'extinction</h2>
+
+    <p>
+      Mémoire du monde vidée vers la base, sauvegarde prise et vérifiée (12 Mo), six conteneurs
+      arrêtés. Le taux de capture est bien revenu à 30 %.
+    </p>
+
+    <pre>cd "D:\Dofus Osatopia\serveur-alteria\oneair" && docker compose up -d</pre>
+
+    <p>
+      Attendre <code>Action poller started</code> dans les journaux du monde (~30 s) avant de
+      lancer quoi que ce soit.
+    </p>
+  </section>
+
+  <footer>
+    Journal de session · 12 août 2026 · serveur Alteria (Dofus 2.69, Osatopia 2) ·
+    tout en local, rien de déployé
+  </footer>
+
+</div>

@@ -1,0 +1,22 @@
+[Unit]
+Description=Tableau de bord du bot de vote Dofus
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ebonhold
+WorkingDirectory=/home/ebonhold/bot_vote
+ExecStart=/home/ebonhold/bot_vote/venv/bin/python /home/ebonhold/bot_vote/tableau_bord.py
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=Europe/Paris
+
+Restart=always
+RestartSec=10
+MemoryMax=200M
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

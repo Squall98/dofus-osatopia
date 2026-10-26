@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Recette Dramak</title>
+<style>body{font:17px system-ui;max-width:850px;margin:40px auto;padding:20px;background:#111827;color:#e5e7eb}h1,h2{color:#fbbf24}label{display:block;padding:12px;background:#1f2937;margin:8px 0;border-radius:8px}input{margin-right:12px}code{color:#93c5fd}small{color:#9ca3af}</style>
+<h1>Dramak et Maître des Pantins</h1><p>Correctif local du 6 septembre — validation en combat attendue.</p>
+<p>Ferme puis relance complètement le client. Teste avec les attaques de tes Altérés, sans commande de mise à mort.</p>
+<h2>Dramak</h2><p><code>.betadramak</code> ou <code>.gotomap 118230016</code></p>
+<label><input type="checkbox">Dramak commence invulnérable et invoque un Pantin.</label>
+<label><input type="checkbox">Un gros coup laisse le Pantin au seuil de 10 % ; il ne meurt pas.</label>
+<label><input type="checkbox">Le joueur le plus proche reçoit le message de contrôle. Au tour du Pantin, sa barre de sorts apparaît.</label>
+<label><input type="checkbox">Dénouement se lance sur Dramak à 1 ou 2 cases : le Pantin disparaît et Dramak peut subir des dégâts.</label>
+<label><input type="checkbox">Sans tuer Dramak, sa protection revient après la fenêtre de deux tours.</label>
+<h2>Maître des Pantins</h2><p><code>.gotomap 118231040</code></p>
+<label><input type="checkbox">Les cinq marionnettes apparaissent et le boss est invulnérable.</label>
+<label><input type="checkbox">Après leur élimination, le boss devient vulnérable au début de son tour, puis retrouve sa protection deux tours après.</label>
+<label><input type="checkbox">En laissant des marionnettes vivantes, seules les couleurs manquantes reviennent à partir du tour 5 ; pas de doublon.</label>
+<label><input type="checkbox">Bunraku : un dégât d'un autre allié annule la petite marionnette.</label>
+<label><input type="checkbox">Sans annuler Bunraku, la petite marionnette apparaît au contact du porteur au début du prochain tour du boss.</label>
+<small>Ces cases enregistrent ton test dans ce navigateur. Une compilation ou un audit ne les coche pas automatiquement.</small>
+<script>document.querySelectorAll('input').forEach((e,i)=>{e.checked=localStorage.getItem('dramak-recette-v1-'+i)==='1';e.onchange=()=>localStorage.setItem('dramak-recette-v1-'+i,e.checked?'1':'0')})</script></html>

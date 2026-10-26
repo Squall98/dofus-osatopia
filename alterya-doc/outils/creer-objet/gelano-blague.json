@@ -1,0 +1,20 @@
+{
+  "effets_maison": [
+    {"id": 3005, "texte": "+#1{~1~2 à }#2 cm de teub", "priorite": 7000}
+  ],
+  "objets": [
+    {
+      "id": 32500,
+      "modele": 2469,
+      "nom": "Gelano",
+      "description": "Inutile de vous ronger les ongles avec cet anneau, léchez-vous les doigts !",
+      "type": 9,
+      "niveau": 60,
+      "pods": 5,
+      "prix": 6000,
+      "icone": 9047,
+      "panoplie": -1,
+      "effets": [[3005, 20], [128, 1], [111, 1]]
+    }
+  ]
+}

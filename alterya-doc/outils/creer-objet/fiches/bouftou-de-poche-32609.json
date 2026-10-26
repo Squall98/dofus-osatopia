@@ -1,0 +1,30 @@
+{
+  "effets_maison": [],
+  "objets": [
+    {
+      "id": 32609,
+      "modele": 1711,
+      "nom": "Bouftou de poche",
+      "description": "Un Bouftou miniature qui suit son maître partout.",
+      "type": 18,
+      "niveau": 1,
+      "pods": 1,
+      "prix": 5000,
+      "panoplie": -1,
+      "effets": [
+        [
+          125,
+          50
+        ],
+        [
+          176,
+          10
+        ]
+      ],
+      "utilisable": false,
+      "look": "{563|||60}",
+      "look_nom": "Bouftou",
+      "icone": 18006
+    }
+  ]
+}

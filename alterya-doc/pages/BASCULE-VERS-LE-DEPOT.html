@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bascule vers le dépôt Altérya — 19 septembre 2026</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--bord:#30363d;--txt:#e6edf3;--doux:#9198a1;
+--or:#e3b341;--vert:#3fb950;--rouge:#f85149;--bleu:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 system-ui,Segoe UI,sans-serif;padding:24px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:1.9rem;margin:0 0 4px;color:var(--or)}
+.sous{color:var(--doux);margin-bottom:28px}
+h2{font-size:1.25rem;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--bord)}
+.carte{background:var(--card);border:1px solid var(--bord);border-radius:10px;padding:16px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.94rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bord);vertical-align:top}
+th{color:var(--doux);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+code{background:#0b0f14;border:1px solid var(--bord);border-radius:4px;padding:1px 5px;font-size:.88em}
+pre{background:#0b0f14;border:1px solid var(--bord);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.88rem}
+.ok{color:var(--vert);font-weight:600}
+.danger{color:var(--rouge);font-weight:600}
+.attn{color:var(--or);font-weight:600}
+.pastille{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:600}
+.p-ok{background:rgba(63,185,80,.15);color:var(--vert)}
+.p-risque{background:rgba(248,81,73,.15);color:var(--rouge)}
+.p-attn{background:rgba(227,179,65,.15);color:var(--or)}
+ul{margin:8px 0;padding-left:22px}
+li{margin:5px 0}
+.encadre{border-left:3px solid var(--or);padding-left:14px;margin:14px 0;color:var(--doux)}
+a{color:var(--bleu)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Bascule vers le dépôt d'Anubis</h1>
+<div class="sous">État au 19 septembre 2026 — ce qui a été fait, ce qui reste, et ce qui risque d'être perdu.</div>
+
+<h2>1. Ce qui change</h2>
+<div class="carte">
+<p>Le serveur ne se met plus à jour par greffe vers la machine de Gueks. Tout passe maintenant
+par le dépôt <code>hystoriadev/alterya</code> : on travaille en local, on pousse une branche,
+quelqu'un relit, et c'est le propriétaire du dépôt qui met en ligne.</p>
+<p><span class="attn">Règle de l'équipe :</span> personne ne pousse directement sur la branche
+principale, même pour une ligne. Une branche, une demande de fusion, une relecture.</p>
+<p>Le dépôt a cinq branches : la principale, celle de Gueks, et trois chantiers en cours —
+les animations à 40 images par seconde, le butin rayonnant, et un Kolizéum d'Altérés en un
+contre un.</p>
+</div>
+
+<h2>2. Ce qui est déjà fait</h2>
+<table>
+<tr><th>Étape</th><th>État</th></tr>
+<tr><td>Dépôt copié dans <code>D:\Dofus Osatopia\alterya\</code> (4 413 fichiers, 168 Mo)</td><td><span class="pastille p-ok">fait</span></td></tr>
+<tr><td>Les deux fichiers d'exécution du serveur, absents du dépôt, repris sur l'ancienne installation</td><td><span class="pastille p-ok">fait</span></td></tr>
+<tr><td>Les huit fichiers de base de données d'origine (149 Mo), absents du dépôt, repris aussi</td><td><span class="pastille p-ok">fait</span></td></tr>
+<tr><td>Les deux commandes de chat locales ajoutées au module de sauvegarde</td><td><span class="pastille p-ok">fait</span></td></tr>
+<tr><td>Copie de sécurité du module dans <code>sauvegardes\module-nyx-20260919\</code> (29 Mo)</td><td><span class="pastille p-ok">fait</span></td></tr>
+<tr><td>Fichier de configuration local avec des secrets neufs</td><td><span class="pastille p-attn">script prêt</span></td></tr>
+<tr><td>Démarrage de la nouvelle pile</td><td><span class="pastille p-attn">t'attend</span></td></tr>
+</table>
+
+<h2>3. Ce qui risque d'être effacé</h2>
+<div class="encadre">Rien n'a été supprimé. L'ancienne installation est intacte. Ce tableau dit
+ce qui disparaîtrait le jour où tu voudras supprimer <code>serveur-alteria\</code> ou écraser le
+client de test, et où chaque chose est déjà mise à l'abri.</div>
+
+<h3>Travail local absent du dépôt</h3>
+<table>
+<tr><th>Ce que c'est</th><th>Où ça vit</th><th>Mis à l'abri ?</th></tr>
+<tr>
+  <td><b>Nyx</b> — le premier Altéré entièrement maison : sprite de combat, illustration,
+      modèle 3D, trois sorts, icônes</td>
+  <td>client de test et base locale</td>
+  <td><span class="pastille p-ok">oui</span> module Nyx (sprite 14 Mo et modèle 8 Mo inclus)</td>
+</tr>
+<tr>
+  <td><b>L'effet moteur 2886</b> — exécute un sous-sort seulement si la cible porte un état.
+      Écrit à la main, il n'existe nulle part ailleurs</td>
+  <td>code serveur</td>
+  <td><span class="pastille p-ok">oui</span> module Nyx</td>
+</tr>
+<tr>
+  <td><b>Les bonbons maison</b> — durée comptée en combats</td>
+  <td>deux fichiers du code serveur</td>
+  <td><span class="pastille p-ok">oui</span> module Nyx, avec les versions d'avant</td>
+</tr>
+<tr>
+  <td><b>Le garde-fou de la boutique de bêta</b> — corrigé hier, il empêchait un objet hors
+      plage de figer le personnage</td>
+  <td>code serveur</td>
+  <td><span class="pastille p-ok">oui</span> module Nyx</td>
+</tr>
+<tr>
+  <td><b>Deux commandes de chat</b> — vider l'inventaire, interrupteur de bêta</td>
+  <td><code>commands\</code></td>
+  <td><span class="pastille p-ok">oui</span> ajoutées au module aujourd'hui</td>
+</tr>
+<tr>
+  <td><b>Deux outils client</b> — graveur d'archives du jeu, planche des 1 916 effets animés</td>
+  <td>outils du client</td>
+  <td><span class="pastille p-ok">oui</span> module Nyx</td>
+</tr>
+<tr>
+  <td><b>Les objets, PNJ et monstres créés à l'atelier</b> — anneau, bonbon, panoplie,
+      familier, PNJ 8673, monstre 20173</td>
+  <td>base locale et client de test</td>
+  <td><span class="pastille p-attn">partiel</span> les scripts les rejouent, mais ils ne sont
+      pas prouvés en jeu après rejeu</td>
+</tr>
+<tr>
+  <td><b>Le lien « Bot Discord »</b> dans le menu d'administration</td>
+  <td>un gabarit du site</td>
+  <td><span class="pastille p-risque">non</span> une ligne, à remettre à la main</td>
+</tr>
+</table>
+
+<h3>Ce qui n'est concerné par rien</h3>
+<div class="carte">
+<p>L'import ne touche <b>aucun</b> de ces dossiers, ils vivent à côté du code :</p>
+<ul>
+<li><b>Toute la documentation</b> — <code>alterya-doc\</code> : l'état, les fiches de bugs,
+    le journal, les lots, les pages, l'atelier de création d'objets, le mode d'emploi pour
+    créer un Altéré de A à Z.</li>
+<li><b>La base de connaissances des IA</b> — <code>ia\</code>, les compétences, le moteur de
+    recherche.</li>
+<li><b>La clé de signature du client</b> — <code>Key client\</code>. Elle ne se régénère pas :
+    sans elle, impossible de publier une mise à jour aux joueurs.</li>
+<li><b>Les sauvegardes</b> — <code>sauvegardes\</code>, dont la copie complète de l'ancien
+    serveur et les dumps.</li>
+</ul>
+</div>
+
+<h2>4. Les trois pièges du basculement</h2>
+<div class="carte">
+<p><span class="danger">1. Les deux serveurs ne peuvent pas tourner ensemble.</span>
+L'ancien et le nouveau utilisent les mêmes noms de conteneurs. Il faut arrêter l'ancien avant
+de démarrer le nouveau. Ce n'est pas grave : rien n'est perdu, chacun garde sa propre base.</p>
+
+<p><span class="danger">2. La nouvelle base démarrera vide, puis se remplira des données
+d'origine.</span> Elle ne reprend pas ta base actuelle : Nyx, les objets de l'atelier et tes
+personnages de test n'y seront pas. C'est le module Nyx qui les repose. Si tu veux repartir de
+la vraie production, il faudra demander un dump à jour à Anubis.</p>
+
+<p><span class="danger">3. Le client de test garde le travail local.</span> Tant qu'on ne le
+remplace pas, le sprite de Nyx et les objets maison restent dedans. Ne pas le réécraser par le
+client du dépôt sans avoir rejoué le module.</p>
+</div>
+
+<h2>5. La suite : ça se passera sur le PC dédié</h2>
+<div class="carte">
+<p>Rien ne bascule sur cette machine : elle reste telle quelle le temps que le PC dédié soit
+prêt. Le kit de migration est monté et t'attend dans <code>MIGRATION\</code>.</p>
+<pre>pwsh -File "MIGRATION\preparer-le-kit.ps1" -Vers "E:\KitAlterya"</pre>
+<p>Environ 2 Go sur un disque externe, ou 8 Go avec <code>-AvecClient</code>. Le mode d'emploi
+complet, avec la suite côté nouveau PC, est dans
+<code>MIGRATION\LISEZ-MOI.md</code>.</p>
+<p>Une fois là-bas : copier le dépôt, remonter le kit, créer la configuration locale, démarrer,
+puis rejouer le module Nyx. Trois commandes, dans cet ordre, toutes écrites dans le mode
+d'emploi.</p>
+</div>
+
+<h2>6. À voir avec Anubis dimanche</h2>
+<div class="carte">
+<ul>
+<li><b>Un dump à jour de la production</b>, sans la table des comptes — pour débuguer sur les
+    vraies données plutôt que sur celles du 1<sup>er</sup> août.</li>
+<li><b>Les huit fichiers de base d'origine ne sont pas dans le dépôt</b> et ne sont pas
+    mentionnés dans son mode d'emploi. Sans eux la base démarre vide : à signaler, sinon le
+    prochain qui installe se retrouvera bloqué.</li>
+<li><b>Comment on se répartit le travail</b> : qui touche quoi, comment on évite de se marcher
+    dessus sur les mêmes fichiers.</li>
+<li><b>Le travail maison des trois derniers jours</b> (Nyx, l'effet 2886, l'atelier de création)
+    a-t-il vocation à partir dans le dépôt, et sous quelle forme.</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>

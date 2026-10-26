@@ -1,0 +1,28 @@
+{
+  "url_cible": "https://serveur-prive.net/dofus/alterya/vote",
+  "fichier_cookies": "cookies.json",
+  "webhook_discord": "COLLE_ICI_TON_URL_WEBHOOK_DISCORD",
+  "webhook_discord_logs": "",
+  "webhook_discord_recap": "",
+  "discord_verbeux": true,
+  "recap_quotidien_actif": true,
+  "recap_quotidien_heure": "09:00",
+  "discord_user_id": "",
+
+  "chemin_chromium": "/usr/bin/chromium",
+  "headless": true,
+  "user_agent": "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+
+  "selecteur_temoin_deconnecte": "a[href*='/connexion']",
+  "selecteur_temoin_connecte": "a[href*='/deconnexion'], a[href*='/mon-compte'], .header-user, .user-menu",
+  "selecteur_formulaire_vote": "#voteForm",
+  "selecteur_bouton_vote": "#voteBtn",
+  "selecteur_compte_a_rebours": ".ajax-msg, .bloc-vote",
+
+  "vote_automatique": true,
+  "marge_securite_secondes": 20,
+  "intervalle_verification_secondes": 300,
+  "intervalle_rappel_secondes": 3600,
+  "pause_erreur_secondes": 300,
+  "max_erreurs_avant_alerte": 3
+}

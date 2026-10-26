@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal — 2 septembre 2026 — Le coffre de guilde, de zéro à la production</title>
+<style>
+  :root{ --gold:#d9a441; --ink:#eaf2f9; --muted:#9fb2c4; --bg:#0b1220; --panel:#111c2e; --border:#1e2c3e; --ok:#4ec98a; --warn:#e2b24a; --red:#e2795a; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,sans-serif;line-height:1.6;padding:40px 20px}
+  main{max-width:860px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  .date{color:var(--muted);font-size:14px;margin-bottom:24px}
+  h2{font-size:18px;margin:30px 0 10px;border-bottom:1px solid var(--border);padding-bottom:6px}
+  h3{font-size:15px;margin:22px 0 6px;color:var(--gold)}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .panel.red{border-color:#5a2e28;background:#1c1310}
+  .panel.ok{border-color:#26543f;background:#0e1a15}
+  .panel.warn{border-color:#5a4a28;background:#1c1810}
+  ul{margin:8px 0 8px 4px;padding-left:20px} li{margin:5px 0}
+  code{background:#0a121e;border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+  th{background:#0e1826;color:var(--muted);font-weight:600}
+  td.num{text-align:right}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .red{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Le coffre de guilde, de zéro à la production</h1>
+  <div class="date">Journal du 2 septembre 2026 · serveur Alteria (Dofus 2.69)</div>
+
+  <div class="panel ok">
+    <strong class="ok">Fait dans la journée :</strong>
+    <p>Le <strong>coffre de guilde</strong> écrit de zéro (il n'existait pas dans Giny), corrigé sur le
+    devblog officiel d'Ankama, puis le <strong>journal de guilde</strong> — dont le volet Coffre
+    renvoyait un tableau vide en dur. Plus six correctifs, dont une faille qui laissait
+    <strong>n'importe qui exclure le meneur</strong>. <strong>18 fichiers déployés en production</strong>,
+    dont 2 par greffe, <span class="ok">0 exception au démarrage</span>.</p>
+  </div>
+
+  <h2>Les fausses pistes du matin</h2>
+
+  <h3>Le Bestiologue « sans recettes » n'avait rien de cassé</h3>
+  <p>Le livre restait vide, mais le serveur était sain : le filtre de la fenêtre était réglé sur
+  <strong>« niveau 1 à 1 »</strong> alors que la recette la plus basse du métier est de niveau 10, et le
+  personnage était Bestiologue <strong>niveau 1</strong>. Filtre élargi et métier monté : les 29 recettes
+  apparaissent.</p>
+  <p>Vérification faite ensuite sur la donnée : le client 2.69 porte <strong>29 recettes</strong> en
+  compétence 402, et <strong>les 29 sont en base</strong>. Rien ne manquait. Les 5 « Sacs de Croquettes »
+  écartés par <code>IsDormant()</code> n'existent pas dans les <code>Items.d2o</code> du client — ils ne
+  pouvaient pas s'afficher de toute façon.</p>
+
+  <h3>La mégaltération : un décalage documenté, pas un bug</h3>
+  <p>Le livre annonce « Certificat d'adoption de Batravage », le serveur produit l'altéré
+  <strong>Batravage</strong> lui-même. Alerte lancée, puis démentie par le <code>CLAUDE.md</code> du
+  projet : le repointage des résultats est un <strong>choix assumé du 10 août</strong> — les items
+  29032-29229 attendus par le client n'existent pas en base, et produire le certificat du roster est
+  la seule façon que le craft ne rende pas un objet inerte. <code>.mega</code> existe pour compenser.</p>
+
+  <h2>Le coffre de guilde</h2>
+  <p>Giny n'en avait rien : les deux messages d'abonnement du client tombaient dans les
+  <code>OneAirNoopHandlers</code>. Cinq fichiers neufs, une table, une colonne.</p>
+
+  <table>
+    <tr><th>Pièce</th><th>Rôle</th></tr>
+    <tr><td><code>GuildChestItemRecord</code></td><td>jumeau de <code>BankItemRecord</code>, possédé par une guilde</td></tr>
+    <tr><td><code>GuildChestItemCollection</code></td><td>notifie <em>tous</em> les membres devant le coffre, pas un seul</td></tr>
+    <tr><td><code>OneAirGuildChest</code></td><td>une instance par guilde, partagée ; liste des spectateurs</td></tr>
+    <tr><td><code>GuildChestExchange</code></td><td>protocole multi-onglets, droits vérifiés côté serveur</td></tr>
+    <tr><td><code>OneAirGuildChestHandler</code></td><td>remplace les deux no-op</td></tr>
+  </table>
+
+  <h3>Ce que le devblog d'Ankama a corrigé dans mes suppositions</h3>
+  <p>Nykaro a fourni le devblog de la 2.63. Quatre choix devinés étaient faux :</p>
+  <table>
+    <tr><th>Point</th><th>Deviné</th><th>Officiel</th></tr>
+    <tr><td>Capacité</td><td>2000</td><td class="ok">100 emplacements</td></tr>
+    <tr><td>Kamas</td><td>dépôt/retrait</td><td class="ok">objets seulement</td></tr>
+    <tr><td>« Tout transférer »</td><td>actif</td><td class="ok">désactivé, un par un</td></tr>
+    <tr><td>Numéro d'onglet</td><td>0, puis 6</td><td class="ok">1 — l'<em>index</em>, pas le <code>tabId</code></td></tr>
+  </table>
+
+  <div class="panel warn">
+    <strong class="warn">Le piège du <code>tabNumber</code>.</strong>
+    <p><code>GuildChestTabs.d2o</code> définit 8 onglets répartis par <code>serverType</code>. Alteria
+    s'annonce en <strong>Temporis (5)</strong>, donc la famille <code>tabId</code> 6-7-8-9. Mais le
+    protocole ne transporte pas le <code>tabId</code> : il transporte le champ <strong><code>index</code></strong>,
+    et le client indexe son tableau <strong>par position</strong> (<code>guildChestTabs[n-1]</code>).
+    Envoyer 6 sort des bornes. La bonne valeur est <strong>1</strong>.</p>
+  </div>
+
+  <h2>Le journal de guilde</h2>
+  <p>Le volet <em>Coffre</em> renvoyait <code>new List&lt;&gt;().ToArray()</code> — vide pour toujours.
+  Le volet général n'enregistrait que 3 événements sur 7.</p>
+  <ul>
+    <li><strong>Journal du coffre</strong> : dépôts et retraits tracés, avec l'objet reconstruit
+      (<code>ObjectGId</code>, <code>ObjectUId</code>, <code>TabNumber</code> ajoutés au record protobuf).</li>
+    <li><strong>Deux droits</strong>, bien distincts : le 8 décide si on voit l'historique, le 25 si on
+      voit <em>qui</em>. Le client ne teste jamais le 25 — il regarde si le nom est vide et bascule sur
+      ses libellés « anonyme ». <strong>L'anonymat est une décision du serveur, à la lecture.</strong></li>
+    <li><strong>Départs</strong> ajoutés (les arrivées y étaient depuis toujours, pas les départs).</li>
+    <li><strong>Nominations</strong> ajoutées — écriture <em>et</em> lecture : le type
+      <code>PLAYER_RANK</code> était ignoré à la relecture, l'écrire seul n'aurait rien affiché.</li>
+    <li><strong>Plafond de 50</strong> (valeur du devblog) : rien ne tronquait le blob, réécrit entier
+      à chaque événement.</li>
+  </ul>
+
+  <h2>Les correctifs de la fenêtre de guilde</h2>
+  <div class="panel red">
+    <strong class="red">Faille :</strong> <code>HandleGuildKickRequestMessage</code> ne vérifiait
+    <strong>aucun droit</strong>. Un client modifié pouvait exclure n'importe qui, <em>le meneur
+    compris</em>. Désormais : quitter sa guilde reste toujours permis, exclure exige
+    <code>RIGHT_KICK_MEMBER</code>, et le maître de guilde est intouchable.
+  </div>
+  <ul>
+    <li><strong>Note de membre</strong> : le droit 14 était exigé même pour sa <em>propre</em> note. Le
+      client affiche pourtant le crayon sans droit — le joueur tapait sa note et rien ne se passait.</li>
+    <li><strong>Membre promu</strong> : <code>GetOnlineMember(member.CharacterId)</code> rafraîchissait
+      la fiche de <em>celui qui promeut</em>. Le promu gardait son ancien rang jusqu'au relog.</li>
+    <li><strong>Message et bulletin</strong> : droits 7 et 15, jamais vérifiés.</li>
+  </ul>
+
+  <h2>L'enquête sur les onglets manquants</h2>
+  <p>Nykaro signale qu'il manque des onglets. Sa capture montre <strong>Membres · Journal · Enclos ·
+  Maisons · Annuaire</strong>, là où le devblog en montre sept.</p>
+  <p>Première conclusion — « rien ne manque » — <strong>trop rapide</strong> : la capture du devblog
+  date de mars 2022. La preuve est venue de la comparaison de deux clients installés :</p>
+  <table>
+    <tr><th></th><th>Retrozia (<strong>2.64</strong>)</th><th>Alteria (<strong>2.69</strong>)</th></tr>
+    <tr><td><code>btn_taxCollector</code> dans <code>guild.xml</code></td><td class="ok">présent</td><td class="red">absent</td></tr>
+    <tr><td><code>btn_customization</code></td><td class="ok">présent</td><td class="red">absent</td></tr>
+    <tr><td><code>guildTaxCollector.xml</code></td><td class="ok">présent</td><td class="red">absent</td></tr>
+    <tr><td>classe <code>GuildTaxCollector</code></td><td class="ok">dans le SWF</td><td class="red">supprimée</td></tr>
+  </table>
+  <p><strong>Ankama a retiré ces onglets entre la 2.64 et la 2.69</strong> et les a basculés côté
+  Alliance (<code>alliance.xml</code> porte toujours son <code>btn_taxCollector</code>). Aucun code
+  serveur ne peut les faire apparaître : les ajouter serait une <strong>greffe du SWF</strong>. Étude
+  lancée, décision laissée à Nykaro.</p>
+
+  <div class="panel warn">
+    <strong class="warn">Leçon d'outillage :</strong> une première lecture de <code>Guild.as</code>
+    concluait « aucune mention de percepteur » — sur un fichier que <strong>FFDec avait échoué à
+    décompiler</strong> (<code>OutOfMemoryError</code>), et qui ne contenait qu'un
+    <code>throw</code>. Toujours vérifier qu'un <code>.as</code> exporté n'est pas une coquille avant
+    d'en tirer une conclusion. Le tas doit être forcé : <code>java -Xmx3g -jar ffdec.jar</code>.
+  </div>
+
+  <h2>Le déploiement</h2>
+  <p>18 fichiers, base sauvegardée avant, 0 joueur connecté. Les sources d'avant sont dans
+  <code>/opt/oneair-sources-avant-coffre-20260902-032438</code>.</p>
+  <div class="panel">
+    <strong>Deux fichiers greffés, pas copiés</strong> — la VM avait divergé du local :
+    <ul>
+      <li><code>Inventory.cs</code> : la prod portait le <strong>verrou des emplacements de badge</strong></li>
+      <li><code>Character.cs</code> : la prod portait l'accroche du <strong>panneau staff</strong></li>
+    </ul>
+    <p>Les écraser aurait supprimé les deux en silence. Correctifs injectés dans la version de prod,
+    code existant intact — vérifié après greffe.</p>
+  </div>
+  <p>Base : table <code>guild_chest_items</code> créée, colonne <code>guilds.ChestKamas</code> ajoutée
+  <strong>en dernière position</strong> (l'ORM lit les colonnes par position — une insertion au milieu
+  casse le chargement de la table entière). Compilation en prod, puis
+  <code>up -d --force-recreate</code> — un simple <code>restart</code> ne prendrait pas la nouvelle
+  image. <span class="ok">0 exception, 1 guilde chargée sans erreur.</span></p>
+
+  <h2>Une erreur de canal</h2>
+  <div class="panel red">
+    <p>« Mets dans l'annonce les correctifs » a été compris comme <em>article sur le site</em>. Publié
+    sur <code>alterya.online</code>, puis retiré à la demande de Nykaro : <strong>les annonces vont sur
+    Discord, dans <code>#annonces-bêta</code></strong>. Article dépublié puis supprimé, message posté au
+    bon endroit. Règle notée en mémoire.</p>
+  </div>
+
+  <h2>Ce qui reste</h2>
+  <ul>
+    <li><strong>Éprouver le journal de guilde en jeu</strong> — seul morceau déployé non testé.</li>
+    <li>Le <strong>plan de greffe de l'onglet Percepteurs</strong>, avec l'alternative par l'onglet
+      Alliance qui ne demande aucun patch client.</li>
+    <li>Onglets <strong>Maisons</strong> et <strong>Annuaire</strong> : sans handler côté serveur.
+      L'Annuaire renvoie <code>offset=0, count=1, total=1</code> en dur et ignore ses 13 filtres.</li>
+    <li>Les <strong>candidatures</strong> restent 7 no-op : bouton « Voir les candidatures » gris à vie.</li>
+  </ul>
+
+</main>
+</body>
+</html>

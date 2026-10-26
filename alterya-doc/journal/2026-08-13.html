@@ -1,0 +1,306 @@
+<title>Journal du 13 août 2026 — Alteria</title>
+<style>
+  :root {
+    --ground: #f7f5f1; --surface: #ffffff; --ink: #1c1a17; --ink-soft: #5b554c;
+    --line: #e2ddd4; --accent: #00845a; --warn: #b4531a; --ok: #1f7a4d;
+    --code-bg: #f0ede7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #14161a; --surface: #1b1e24; --ink: #e8e6e1; --ink-soft: #a29b90;
+      --line: #2c313a; --accent: #35d29a; --warn: #e08b4c; --ok: #4fd18c;
+      --code-bg: #232830;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #14161a; --surface: #1b1e24; --ink: #e8e6e1; --ink-soft: #a29b90;
+    --line: #2c313a; --accent: #35d29a; --warn: #e08b4c; --ok: #4fd18c;
+    --code-bg: #232830;
+  }
+  body {
+    background: var(--ground); color: var(--ink);
+    font: 16px/1.65 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0; padding: 2rem 1rem 5rem;
+  }
+  main { max-width: 46rem; margin: 0 auto; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .3rem; letter-spacing: -.02em; }
+  .date { color: var(--ink-soft); margin: 0 0 2.5rem; }
+  h2 {
+    font-size: 1.25rem; margin: 3rem 0 .8rem; padding-bottom: .4rem;
+    border-bottom: 2px solid var(--line);
+  }
+  h3 { font-size: 1.02rem; margin: 1.8rem 0 .5rem; color: var(--accent); }
+  p, li { color: var(--ink); }
+  .lede { color: var(--ink-soft); font-size: 1.05rem; }
+  section.card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 1.2rem 1.4rem; margin: 1.2rem 0;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0 2rem; }
+  .chip {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: .6rem .9rem; flex: 1 1 9rem;
+  }
+  .chip b { display: block; font-size: 1.35rem; color: var(--accent); }
+  .chip span { color: var(--ink-soft); font-size: .84rem; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: .8rem 0; }
+  th, td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-soft); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code {
+    background: var(--code-bg); padding: .12em .38em; border-radius: 4px;
+    font-size: .88em; font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  blockquote {
+    margin: 1.2rem 0; padding: .8rem 1.1rem; border-left: 3px solid var(--warn);
+    background: var(--surface); border-radius: 0 8px 8px 0; color: var(--ink);
+  }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  footer { margin-top: 4rem; color: var(--ink-soft); font-size: .88rem; }
+</style>
+
+<main>
+
+<h1>Ce qui a été fait le 13 août</h1>
+<p class="date">Serveur Alteria — Dofus 2.69 / Osatopia 2. Journée arrêtée à 16 h 15,
+base sauvegardée, conteneurs éteints.</p>
+
+<div class="chips">
+  <div class="chip"><b>79,5 → 88,4 %</b><span>effets de sort avec lecteur</span></div>
+  <div class="chip"><b>33</b><span>effets remis en service</span></div>
+  <div class="chip"><b>38 / 0 / 0</b><span>campagne, sans régression</span></div>
+  <div class="chip"><b>7</b><span>défauts de mes propres instruments</span></div>
+</div>
+
+<h2>Le gros morceau : trente-trois effets de sort qui ne faisaient rien</h2>
+
+<p class="lede">Le serveur les lisait, les reconnaissait, et n'en tirait rien. Aucune erreur,
+aucune trace dans le journal des actions non gérées — un silence parfait. C'est le mode de panne
+le plus coûteux du projet, parce que rien ne le signale : ni au joueur, ni à nous.</p>
+
+<section class="card">
+<h3>Ce qui ne marchait pas, en français</h3>
+<div class="scroll"><table>
+  <thead><tr><th>Ce qui était mort</th><th class="num">sorts touchés</th></tr></thead>
+  <tbody>
+    <tr><td>Les bonus et malus <strong>en pourcentage</strong> (« +50 % PA », « −10 % Force »)</td><td class="num">32</td></tr>
+    <tr><td>Les <strong>poussées et attirances</strong> — personne ne bougeait d'une case</td><td class="num">52</td></tr>
+    <tr><td>Les <strong>éclaboussures de dégâts par élément</strong> — les bombes du Roublard</td><td class="num">22</td></tr>
+    <tr><td>Le <strong>renvoi de dommages</strong>, dont la Bandelette Ancestrale</td><td class="num">16</td></tr>
+    <tr><td>Les malus élémentaires, retirer des points de vie, poser un temps de relance…</td><td class="num">10</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<p><strong>Aucune règle n'a été inventée.</strong> Trois familles seulement, toutes déjà écrites
+côté serveur : des identifiants en double (Ankama donne parfois deux numéros au même effet, et
+le code le dit lui-même), des variantes par élément d'un lecteur qui savait déjà travailler avec
+un élément, et un calcul complet qui n'était branché que sur <em>un</em> effet sur quinze — le
+fichier des malus portait même déjà, en dur, des cas pour deux effets que personne ne lui avait
+branchés.</p>
+
+<blockquote>
+<p><strong>Cinq effets fréquents ont été laissés exprès.</strong> Ils se branchaient en trois
+lignes sur le système de modificateurs de sort — nombre de lancers par tour, bonus de soin, coup
+critique. Mais ce système déclare dix-huit sortes de modificateurs et le serveur n'en
+<em>lit</em> que quatre : les poser aurait mis une ligne dans l'infobulle et rien en combat. Un
+faux vert de plus.</p>
+</blockquote>
+
+<p>La campagne complète a été rejouée après coup : <span class="ok">38 réussis, 0 échec,
+0 indéterminé</span>. Aucune régression.</p>
+
+<h2>La récompense d'arène, dernière case blanche de la matrice Osatopia</h2>
+
+<p>Chaîne complète chez Fallanster : portail de la Tour du Conseil → défi → combat gagné →
+dialogue de victoire → remise de la Spiritite.</p>
+
+<p><strong>Ce que j'ai mesuré, et ce que j'ai refusé de mesurer.</strong> Le serveur écrit « Vous
+obtenez une Spiritite — 5 % de dommages aux sorts » <em>avant</em> toute conséquence : il
+l'écrirait encore si le bonus n'était appliqué nulle part. J'ai donc lu le pourcentage de dommages
+aux sorts <strong>du combattant</strong>, seul endroit où ce bonus vit — <span class="ok">0 %
+avant, 5 % après</span>, le palier exact. Et reparler au champion ne le cumule pas : le serveur
+avait eu ce défaut (six passages montaient à 30 %), il ne l'a plus.</p>
+
+<h2>Ce qui est prouvé en jeu, et ce qui ne l'est pas</h2>
+
+<p class="lede">Compter trente-trois effets comme « couverts » est une mesure. Les dire
+« prouvés » en serait une autre. Voici la ligne exacte entre les deux.</p>
+
+<div class="scroll"><table>
+  <thead><tr><th>Famille</th><th>En jeu ?</th><th>Ce qu'on a vu</th></tr></thead>
+  <tbody>
+    <tr><td>Déplacements forcés</td><td class="ok">prouvée</td><td>attirances sur des ennemis à 10 et 20 cases, déplacements annoncés par le serveur avec nous comme lanceur</td></tr>
+    <tr><td>Renvoi de dommages</td><td class="ok">prouvé</td><td>774 points de vie encaissés, un renvoi annoncé — le serveur a un message rien que pour ça</td></tr>
+    <tr><td>Bonus en pourcentage</td><td class="warn">mesure en cours</td><td>interrompue par l'arrêt ; tout est en place pour la relancer</td></tr>
+    <tr><td>Éclaboussures par élément</td><td class="warn">non prouvable ainsi</td><td>elles ne se lancent pas — voir ci-dessous</td></tr>
+  </tbody>
+</table></div>
+
+<section class="card">
+<h3>Pourquoi les éclaboussures ne se lancent pas</h3>
+<p>Leur lecteur commence par réclamer un <em>jeton de dégâts</em> — le coup qui les déclenche — et
+rend la main sans rien faire s'il n'y en a pas. Or ce jeton n'est posé qu'à un seul endroit du
+serveur : quand l'effet est exécuté <strong>par un déclencheur</strong>, pas par un lancer de
+joueur. C'est cohérent avec ce que sont ces sorts — les bombes du Roublard et les renvois, qui
+n'existent qu'en réaction à un coup. Les sorts porteurs sont d'ailleurs presque tous à 0 PA et
+portée 0-0 : ce sont des sous-sorts.</p>
+<p>Prouver cette famille demande de reproduire la mécanique de bombe. Un chantier à part entière,
+et non un défaut.</p>
+</section>
+
+<h2>Sept instruments ont menti — tous écrits par moi</h2>
+
+<p class="lede">Le serveur, lui, n'a pas eu tort une seule fois depuis le lot d'effets du matin.
+C'est la partie de la journée qui aura le plus de valeur demain.</p>
+
+<div class="scroll"><table>
+  <thead><tr><th>Ce que le test faisait</th><th>Pourquoi il mentait</th></tr></thead>
+  <tbody>
+    <tr><td>Viser l'ennemi le plus proche pour prouver une attirance</td><td>il était à une case — on ne rapproche pas ce qui touche déjà</td></tr>
+    <tr><td>Choisir un sort sans regarder sa <strong>zone</strong></td><td>une croix qui <em>exclut sa propre case</em> : elle attire ce qui entoure la cible, jamais la cible</td></tr>
+    <tr><td>Choisir un sort sans ses <strong>contraintes de lancer</strong></td><td>tir en ligne droite exigé ; le robot ne vise pas en ligne</td></tr>
+    <tr><td>Enchaîner deux mesures avec un scénario neuf</td><td>on ne change pas de carte entre les deux, donc le serveur ne renvoie pas ses informations</td></tr>
+    <tr><td>Gagner le combat d'Emmie sans avoir fait l'enquête</td><td>la progression de quête est <strong>séquentielle</strong> — l'objectif de combat n'était pas validable</td></tr>
+    <tr><td>Prendre les refus de sort des <strong>monstres</strong> pour les siens</td><td>le serveur les diffuse à tout le combat : le robot passait ses combats à marcher sans lancer</td></tr>
+    <tr><td>Refermer la fenêtre d'attribution sur ses <strong>propres</strong> sous-sorts</td><td>le passif de la classe en enchaîne trois après chaque action : tous les coups mesurés étaient perdus</td></tr>
+  </tbody>
+</table></div>
+
+<blockquote>
+<p><strong>Deux règles en sont sorties, et elles valent bien au-delà de ces cas.</strong></p>
+<p>Un <strong>sort d'épreuve</strong> doit avoir une zone d'une seule case, un masque de cible
+ennemi, aucune contrainte de lancer, une portée suffisante, et le moins d'effets possible — un
+seul si l'on veut attribuer ce qu'on observe sans discussion.</p>
+<p>Un <strong>message de combat</strong> est diffusé à toute l'assemblée sauf preuve du contraire.
+Avant de le lire comme parlant de soi, vérifier qui l'envoie et à qui.</p>
+</blockquote>
+
+<h2>Outillage</h2>
+
+<ul>
+  <li><strong>Trois routes d'audit</strong> — la liste entière des effets sans lecteur
+    <em>et</em> de ceux qui en ont un (c'est en comparant les deux qu'on repère un jumeau) ; un
+    sort tel que le serveur le lit, effets, zones, coût et portée ; et quels sorts portent un
+    effet donné. Le choix du prochain sort d'épreuve prendra une minute au lieu d'une
+    demi-heure.</li>
+  <li><strong><code>.carac</code> portée</strong> — la dernière commande d'outillage qui manquait,
+    et un chantier ouvert depuis le 12 août qui se referme. Elle existe pour une raison précise :
+    un effet qui multiplie une caractéristique ne se mesure pas quand cette caractéristique vaut
+    zéro.</li>
+  <li><strong>Mode <code>effets</code> du robot</strong> — les trois familles mesurées à la
+    suite, chacune avec sa preuve propre.</li>
+</ul>
+
+<h2>La soirée — quatre chantiers, et une leçon qui vaut plus que les quatre</h2>
+
+<h3>1. L'équipe de six Altérés décide enfin de quelque chose (ALT-020)</h3>
+
+<p>Le joueur composait son équipe, le serveur la persistait et l'affichait… et <em>rien ne la
+lisait</em> : <code>IsInDeck</code>, la garde censée interdire d'invoquer un Altéré hors équipe,
+n'avait aucun appelant dans les 2 806 fichiers. Elle en a un maintenant, à l'entrée du lancer.</p>
+
+<p>Prouvé dans un <strong>seul combat</strong>, deux témoins à deux tours — mêmes PA, même
+terrain, donc comparaison honnête : le sort 26503, hors équipe, se fait refuser avec un message au
+joueur ; le 26497, dans l'équipe, sort avec 7 PA et 3 PM. Une invocation pour deux lancers.</p>
+
+<p><strong>Deux de mes propres contrôles auraient menti.</strong> <code>C6c</code> affirmait
+l'inverse de la règle — il notait ECHEC quand l'Altéré hors équipe sortait, ce qui était juste tant
+que la garde n'existait pas. Et <code>C5</code> remplissait l'équipe avec les six <em>premiers</em>
+Altérés de la liste, dont ceux du roster <strong>dormant</strong> d'Osatopia 1 : le premier essai
+après correctif a conclu « l'invocation ne sort pas » sur un Altéré qui n'avait aucune raison de
+sortir. Le serveur n'y était pour rien.</p>
+
+<h3>2. 4 461 sorts avaient perdu leur plafond d'empilement (ALT-030)</h3>
+
+<p>L'import Osatopia 2 ne portait pas le champ <code>maxStack</code> d'Ankama : tout sort importé
+est arrivé à zéro, et zéro veut dire « empilement sans limite ». Le défaut dormait depuis l'import
+<em>parce que rien ne lisait le cumul</em>.</p>
+
+<p>Il est sorti de l'ombre le jour où l'on a branché le lecteur du modificateur « lancers maximum
+par tour » : « Barristion », qui s'accorde +1 lancer à chaque lancer, est devenu
+<strong>infini</strong> — 8 lancers acceptés dans un tour là où sa fiche en autorise 2. Après
+correction depuis les <code>SpellLevels.d2o</code> du client : <strong>3</strong>, soit 2 + 1,
+exactement ce que dit Ankama. 4 492 plafonds rattrapés au démarrage, relus en base après avoir
+forcé l'écriture.</p>
+
+<p><strong>La leçon</strong> : brancher un lecteur, c'est aussi mettre à l'épreuve la donnée qu'il
+lit. Et c'est un résultat <em>trop beau</em> — 8 sur 8 — qui l'a trahi.</p>
+
+<h3>3. 🔑 La mécanique est dans la description du SORT, pas dans celle de l'effet (ALT-031)</h3>
+
+<p>Ce n'est pas un bug du serveur, c'est un défaut de méthode, et il a coûté plus cher que
+n'importe quelle fiche de la journée.</p>
+
+<p>Pour brancher un effet j'avais sa description officielle — « Transfère X % de la caractéristique
+Y » — qui laisse ouverte la seule question qui décide de tout : <em>le lanceur perd-il ce qu'il
+donne ?</em> J'ai cherché une heure sur internet, sans rien trouver de concluant, et j'allais
+classer l'effet « non spécifié ». La réponse était dans le client depuis le début, à un endroit que
+je n'avais jamais ouvert : la description du <strong>sort</strong>, qu'Ankama écrit pour le joueur,
+en français, sans jargon.</p>
+
+<ul>
+  <li>« Piqûre » : <em>« Lui <strong>transmet</strong> 50 % des caractéristiques élémentaires
+    primaires et de la Puissance du lanceur. »</em> — transmettre, pas prendre.</li>
+  <li>« Laisse Spirituelle » : <em>« Ressuscite le dernier Altéré mort du lanceur avec la totalité
+    de ses points de vie. »</em></li>
+  <li>« Châtiment » : <em>« Augmente leur Puissance à hauteur des dommages qu'ils ont reçus. »</em></li>
+  <li>« Transposition Vitalesque » : <em>« le soigne d'une partie de ses dommages subis »</em>.</li>
+  <li>« Ondulation » : <em>« Provoque l'ennemi ciblé »</em>.</li>
+</ul>
+
+<p><strong>Cinq effets que j'avais classés « mécanique inexistante nulle part » sont décrits noir
+sur blanc</strong>, dans un fichier qu'on lit déjà tous les jours pour les noms d'objets. La règle
+désormais : quand la description d'un effet est générique, lire celle du sort qui le porte.
+L'effet décrit une brique de moteur, le sort décrit le comportement — et c'est le comportement
+qu'on doit reproduire. Internet vient <em>après</em>.</p>
+
+<h3>4. Sept effets branchés, deux non prouvés — et c'est dit comme tel</h3>
+
+<p>Couverture des effets de sort : <strong>88,4 % → 90,3 %</strong>. Cinq modificateurs de sort
+(intervalle de relance, lancers par tour, lancers par cible, et les deux conditions de case), tous
+arrivés <em>avec leur lecteur</em> — le protocole en déclare 18 types, le serveur n'en consultait
+que 4, et les poser seuls aurait été le défaut « effet inerte » dans sa forme la plus pure.</p>
+
+<p>Puis la transmission de caractéristiques et la résurrection. <strong>Aucune des deux n'est
+vérifiée en jeu</strong>, et la seconde est même contredite : le contrôle déroule pourtant tout —
+l'Altéré est invoqué, il meurt, le sort part sur une case libre — et rien ne revient. Refus
+silencieux ou effet sans suite : à départager, pas à supposer.</p>
+
+<p>Le <strong>Châtiment du Sacrieur</strong> (109 occurrences, le plus fréquent des effets sans
+lecteur) reste non branché : même avec la description du sort, le rythme de montée et le sens du
+plafond ne sont pas établis. <em>Je ne sais pas</em> — mais on est passé de « mécanique inconnue »
+à « une formule à préciser », ce qui n'est pas la même fiche.</p>
+
+<h2>Où reprendre</h2>
+
+<ul>
+  <li><strong>Le silence de « Laisse Spirituelle »</strong> — le plus proche d'aboutir. Lire le
+    journal du World au moment du lancer, et vérifier les critères d'état du sort
+    (<code>/OneAirAudit/sort?id=27644</code>) : sa description dit « soumis aux contraintes de
+    lancer d'un Altéré », ce qui peut cacher un verrou.</li>
+  <li><strong>Prouver la transmission de caractéristiques</strong> — plus délicat :
+    <code>Fighter.OnStatsBuff</code> est vide, donc le serveur ne rediffuse rien. Il faut lire le
+    delta annoncé <em>et</em> mesurer les dégâts réels de l'Altéré, parce qu'« annoncé » n'est pas
+    « appliqué ».</li>
+  <li><strong>Porter <code>maxStack</code> dans l'extracteur</strong> — le rattrapage au démarrage
+    répare la base, mais la source reste incomplète : un futur import recréerait le défaut.</li>
+  <li><strong>Les plafonds d'invocations simultanées</strong> (2 par joueur, 3 par groupe), suite
+    d'ALT-020 : ils demandent un compteur d'Altérés vivants, pas une lecture d'équipe.</li>
+</ul>
+
+<h2>Ce qui attend Gueks, et ne doit pas partir sans lui</h2>
+
+<p>Trois changements se voient côté joueur et exigent son accord avant tout déploiement : la
+<strong>garde d'équipe</strong> (un joueur qui invoquait hier un Altéré hors équipe ne le pourra
+plus), les <strong>Tempotons</strong> retirés d'une source qui les donnait à tort, et le
+<strong>monde repeuplé</strong> de 283 à 3 441 PNJ.</p>
+
+<footer>
+Serveur arrêté et base sauvegardée en fin de soirée. Rien n'a été déployé chez Gueks — tout reste
+local, comme depuis le premier jour.
+</footer>
+
+</main>

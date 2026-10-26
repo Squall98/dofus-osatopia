@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autopilotage - reparation du 5 septembre 2026</title>
+<style>
+:root{--bg:#12141a;--card:#1b1e26;--line:#2c3140;--txt:#e6e8ee;--dim:#9aa2b4;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--acc:#7dd3fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 system-ui,Segoe UI,sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sub{color:var(--dim);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.stop{border-left:3px solid var(--bad)}.go{border-left:3px solid var(--ok)}.warnb{border-left:3px solid var(--warn)}
+code{background:#0d0f14;padding:1px 5px;border-radius:4px;color:var(--acc);font-size:13px}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--dim);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.jauge{height:26px;border-radius:6px;background:#0d0f14;border:1px solid var(--line);overflow:hidden;display:flex;margin:6px 0 2px}
+.jauge i{display:block;height:100%}
+.leg{font-size:12px;color:var(--dim);margin-bottom:14px}
+.big{font-size:34px;font-weight:700;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi span{color:var(--dim);font-size:13px;display:block;margin-top:2px}
+ul{margin:8px 0 0 0;padding-left:20px}li{margin:5px 0}
+</style></head><body><div class="wrap">
+<h1>Autopilotage &mdash; ce qui n'allait pas, ce qui est r&eacute;par&eacute;</h1>
+<p class="sub">Serveur local, 5 septembre 2026 &middot; fiche ALT-052 &middot; rien n'est encore d&eacute;ploy&eacute;</p>
+
+<h2>Le r&eacute;sultat</h2>
+<div class="grid">
+<div class="kpi"><div class="big" style="color:var(--bad)">76,4 %</div><span>des trajets du client jouables avant</span></div>
+<div class="kpi"><div class="big" style="color:var(--ok)">95,4 %</div><span>apr&egrave;s correctif</span></div>
+<div class="kpi"><div class="big">30&nbsp;728</div><span>trajets v&eacute;rifi&eacute;s un par un</span></div>
+<div class="kpi"><div class="big">5&nbsp;552</div><span>portes pos&eacute;es ou redress&eacute;es</span></div>
+</div>
+<div class="jauge">
+  <i style="width:95.4%;background:linear-gradient(90deg,#22c55e,#4ade80)"></i>
+  <i style="width:4.5%;background:#f87171"></i>
+</div>
+<p class="leg">29&nbsp;309 trajets jouables &middot; 1&nbsp;387 encore bloqu&eacute;s (d&eacute;taill&eacute;s plus bas) &middot; 23 bords, 9 cartes absentes</p>
+
+<h2>Ce qu'on cherchait au mauvais endroit</h2>
+<div class="card stop">
+<p><b>Les 3&nbsp;368 &laquo;&nbsp;sorties mortes&nbsp;&raquo; des bords de carte n'y &eacute;taient pour rien.</b> V&eacute;rification
+faite, les 2&nbsp;649 cartes d'arriv&eacute;e manquantes sont absentes des <code>maps*.d2p</code> du client 2.69
+aussi&nbsp;: ce sont des liens fant&ocirc;mes d'Ankama. Le client ne propose jamais ces trajets, il n'y a
+rien &agrave; importer, et surtout rien &agrave; &laquo;&nbsp;relinker&nbsp;&raquo; (le 30&nbsp;ao&ucirc;t, l'avoir fait avait cass&eacute; les
+changements de carte en production).</p>
+</div>
+
+<h2>La vraie cause</h2>
+<div class="card">
+<p><b>L'autopilotage ne demande rien au serveur.</b> Le client lit son propre fichier
+<code>content/maps/world-graph.binary</code> &mdash; 30&nbsp;728 trajets, 31&nbsp;086 &eacute;tapes &mdash; et les joue
+une par une&nbsp;: marcher vers un bord, puis <b>cliquer telle porte, de telle carte, avec telle
+comp&eacute;tence</b>. D&egrave;s qu'une &eacute;tape n'existe pas c&ocirc;t&eacute; serveur, le trajet s'arr&ecirc;te ou d&eacute;vie.</p>
+<p>Ce fichier n'avait jamais &eacute;t&eacute; d&eacute;cod&eacute;. Une fois lu, les trois trous sautent aux yeux&nbsp;:</p>
+<table>
+<tr><th>Ce qui manquait</th><th class="n">trajets perdus</th></tr>
+<tr><td><b>La comp&eacute;tence que le client cherche.</b> Il attend le skill <b>184</b> sur les portes ordinaires ; la base n'en avait <b>pas une seule</b>, tout &eacute;tait en 114. Le clic manuel marchait, l'autopilotage non.</td><td class="n">4&nbsp;693</td></tr>
+<tr><td><b>2&nbsp;900 portes absentes de la base</b>, alors que leurs &eacute;l&eacute;ments sont bien l&agrave; &mdash; le dump 2.68 a perdu les passages, pas le d&eacute;cor.</td><td class="n">2&nbsp;426</td></tr>
+<tr><td><b>1&nbsp;078 sorties de b&acirc;timent</b> sans destination ou avec une destination p&eacute;rim&eacute;e : le serveur la recalculait seul et se trompait de b&acirc;timent.</td><td class="n">733</td></tr>
+<tr><td><b>Les passages en diagonale</b> : le serveur n'acceptait que les 4 voisines cardinales, le client en d&eacute;clare 164 en diagonale.</td><td class="n">134</td></tr>
+</table>
+</div>
+
+<h2>Ce qui a &eacute;t&eacute; fait</h2>
+<div class="card go">
+<ul>
+<li><code>client/decode-world-graph.py</code> &mdash; le d&eacute;codeur du graphe. Format retrouv&eacute; en lisant le binaire ; le pi&egrave;ge est la longueur du crit&egrave;re, sur <b>quatre</b> octets &mdash; lue sur deux, tout d&eacute;raille &agrave; la 39<sup>e</sup> ar&ecirc;te.</li>
+<li><code>client/auditer-autopilotage.py</code> &mdash; confronte chaque trajet &agrave; ce que le serveur sait faire. C'est lui qui donne le pourcentage.</li>
+<li><code>client/generer-portes-world-graph.py</code> &rarr; <code>OneAirWorldGraphDoors.cs</code>, <b>g&eacute;n&eacute;r&eacute;</b> : 4&nbsp;441 portes pos&eacute;es avec la comp&eacute;tence et le type du client, 33 align&eacute;es, 1&nbsp;078 sorties. Les cellules d'arriv&eacute;e d&eacute;j&agrave; relev&eacute;es en jeu sont <b>pr&eacute;serv&eacute;es</b>.</li>
+<li><code>MapsHandler.HandleChangeMap</code> &mdash; le repli g&eacute;om&eacute;trique passe de 4 &agrave; <b>8</b> voisines. Bords non d&eacute;clar&eacute;s : 1&nbsp;136 &rarr; 23.</li>
+</ul>
+</div>
+
+<h2>Ce qui reste, et pourquoi on n'y touche pas</h2>
+<div class="card warnb">
+<table>
+<tr><th>Cas</th><th class="n">trajets</th><th>Raison</th></tr>
+<tr><td>&Eacute;l&eacute;ment &agrave; plusieurs destinations</td><td class="n">716</td><td>un t&eacute;l&eacute;porteur &agrave; choix ; une ligne serveur n'en porte qu'une</td></tr>
+<tr><td>Transition &agrave; crit&egrave;re</td><td class="n">399</td><td>le champ existe mais <b>personne ne l'&eacute;value</b> dans Giny &mdash; les poser ouvrirait des passages ferm&eacute;s</td></tr>
+<tr><td>&Eacute;toile de sortie absente du dump</td><td class="n">247</td><td>il faudrait l'injecter en m&eacute;moire, comme les portes du Hub</td></tr>
+<tr><td>&Eacute;l&eacute;ment d&eacute;j&agrave; pris par un m&eacute;tier</td><td class="n">9</td><td>y poser une t&eacute;l&eacute;portation casserait la p&ecirc;che ou le b&ucirc;cheronnage</td></tr>
+</table>
+<p style="margin-bottom:0">&Agrave; part&nbsp;: <b>1&nbsp;755 portes que nous avons pos&eacute;es et que le client ignore</b>
+(<code>client/portes-hors-graphe.tsv</code>) &mdash; &agrave; trier &agrave; la main, jamais supprim&eacute;es
+automatiquement ; et <b>55 cartes</b> o&ugrave; l'on entre sans qu'aucune sortie du graphe soit jouable
+(dont des faux positifs, comme le Hub qui sort par ses PNJ).</p>
+</div>
+
+<h2>Ce que tu fais maintenant</h2>
+<div class="card">
+<p><b>La preuve en jeu, sur le client local</b> &mdash; le serveur local est d&eacute;j&agrave; recharg&eacute; avec le
+correctif.</p>
+<ol>
+<li>Zaap de Pandala &rarr; autopilotage vers la qu&ecirc;te Osatopia dans la taverne. Le personnage doit
+franchir les portes, plus cliquer la bouteille du bar.</li>
+<li>Un long trajet &agrave; travers la Montagne des Koalaks.</li>
+<li>Une porte que tu sais bonne (banque d'Astrub, Br&acirc;kmar) &mdash; c'est le contr&ocirc;le de
+non-r&eacute;gression&nbsp;: leur comp&eacute;tence a chang&eacute; (114 &rarr; 184).</li>
+</ol>
+<p><code>.doors</code> sur la carte de d&eacute;part montre les portes telles que le serveur les envoie ;
+<code>.gotomap 211026944</code> pose directement dans la taverne interdite.</p>
+<p style="margin-bottom:0"><b>Rien n'est d&eacute;ploy&eacute;.</b> Le lot pour la VM part apr&egrave;s ta preuve.</p>
+</div>
+
+<p style="color:var(--dim);font-size:13px;margin-top:40px">Fiche compl&egrave;te : <code>alterya-doc/suivi/BUGS.md</code>, ALT-052.
+&Eacute;tat de reprise : <code>alterya-doc/REPRENDRE.md</code>.</p>
+</div></body></html>

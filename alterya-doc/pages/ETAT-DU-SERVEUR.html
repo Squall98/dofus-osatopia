@@ -1,0 +1,399 @@
+<title>Alteria — état du serveur</title>
+
+<style>
+  :root {
+    --ground:#E9EAEE; --surface:#F5F6F8; --surface-2:#DDDFE6; --line:#C6C9D4;
+    --ink:#16181D; --ink-soft:#4A4E5A; --ink-faint:#787D8B;
+    --accent:#8A6114; --accent-bg:#F0E4C8;
+    --ok:#2F6340; --ok-bg:#D9E9DE;
+    --partiel:#8A6114;
+    --ko:#963528; --ko-bg:#F2DAD5;
+    --radius:6px; --shadow:0 1px 2px rgba(18,20,28,.06), 0 6px 18px rgba(18,20,28,.05);
+    --display:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+    --body:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#131519; --surface:#1B1E24; --surface-2:#242832; --line:#353A47;
+      --ink:#E6E8EE; --ink-soft:#A8ADBB; --ink-faint:#787D8B;
+      --accent:#D7A84B; --accent-bg:#2E2718;
+      --ok:#79B993; --ok-bg:#1C2A22;
+      --partiel:#D7A84B;
+      --ko:#DE8878; --ko-bg:#37211D;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#131519; --surface:#1B1E24; --surface-2:#242832; --line:#353A47;
+    --ink:#E6E8EE; --ink-soft:#A8ADBB; --ink-faint:#787D8B;
+    --accent:#D7A84B; --accent-bg:#2E2718;
+    --ok:#79B993; --ok-bg:#1C2A22;
+    --partiel:#D7A84B;
+    --ko:#DE8878; --ko-bg:#37211D;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  }
+
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font-family:var(--body);
+         line-height:1.55; font-size:16px; }
+  .wrap { max-width:1040px; margin:0 auto; padding:28px 20px 64px; }
+
+  header.top { display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+               flex-wrap:wrap; margin-bottom:6px; }
+  header.top h1 { font-family:var(--display); font-size:1.8rem; margin:0 0 4px; letter-spacing:-.01em; }
+  header.top .sub { color:var(--ink-soft); font-size:.95rem; }
+
+  .source { border-left:3px solid var(--accent); background:var(--accent-bg);
+            border-radius:0 var(--radius) var(--radius) 0; padding:10px 16px; margin:14px 0 22px;
+            font-size:.9rem; }
+  .source.direct { border-left-color:var(--ok); background:var(--ok-bg); }
+  .source.fige { border-left-color:var(--ko); background:var(--ko-bg); }
+  .source code { background:transparent; padding:0; font-size:.92em; }
+
+  section { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+            box-shadow:var(--shadow); padding:20px 22px; margin-bottom:18px; }
+  h2 { font-family:var(--display); font-size:1.3rem; margin:0 0 4px; }
+  section > p.intro { color:var(--ink-soft); margin:0 0 16px; max-width:68ch; font-size:.93rem; }
+  h3.sub { font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint);
+           margin:24px 0 10px; }
+  code { font-family:var(--mono); font-size:.86em; background:var(--surface-2);
+         padding:1px 5px; border-radius:4px; }
+
+  /* --- anneaux --- */
+  .jauges { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; }
+  .jauge { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 8px; }
+  .jauge .val { position:relative; }
+  .jauge .val .txt { position:absolute; inset:0; display:grid; place-items:center;
+                     font-family:var(--display); font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .jauge .nom { font-size:.85rem; color:var(--ink-soft); text-align:center; }
+  .jauge .det { font-size:.75rem; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+
+  /* --- chiffres --- */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  .chip { background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);
+          padding:12px 14px; }
+  .chip b { display:block; font-size:1.35rem; font-family:var(--display);
+            font-variant-numeric:tabular-nums; }
+  .chip span { color:var(--ink-soft); font-size:.84rem; }
+
+  /* --- barres segmentées --- */
+  .barres { display:grid; gap:7px; }
+  .ligne { display:grid; grid-template-columns:130px 1fr 70px; align-items:center; gap:12px;
+           font-size:.87rem; }
+  .etiq { color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .piste { display:flex; background:var(--surface-2); border-radius:20px; height:10px;
+           overflow:hidden; }
+  .seg { height:100%; }
+  .seg.ok { background:var(--ok); }
+  .seg.ko { background:var(--ko); }
+  .seg.neutre { background:var(--accent); }
+  .chiffre { text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-soft);
+             font-size:.82rem; }
+
+  /* --- services --- */
+  .etat { display:flex; align-items:center; gap:10px; padding:8px 0;
+          border-bottom:1px solid var(--line); font-size:.9rem; }
+  .etat:last-child { border-bottom:0; }
+  .pastille { width:9px; height:9px; border-radius:50%; flex:none; }
+  .pastille.on { background:var(--ok); box-shadow:0 0 0 3px var(--ok-bg); }
+  .pastille.off { background:var(--ko); box-shadow:0 0 0 3px var(--ko-bg); }
+  .etat .nom { font-family:var(--mono); font-size:.84rem; min-width:128px; }
+  .etat .detail { color:var(--ink-soft); }
+
+  table { border-collapse:collapse; width:100%; font-size:.88rem; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--ink-faint); font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr:last-child td { border-bottom:0; }
+  .scroll { overflow-x:auto; }
+
+  .note { border-left:3px solid var(--accent); background:var(--accent-bg);
+          border-radius:0 var(--radius) var(--radius) 0; padding:11px 15px; margin:16px 0 0;
+          font-size:.89rem; }
+  .note p { margin:.3em 0; max-width:70ch; }
+
+  .theme-btn { appearance:none; border:1px solid var(--line); background:var(--surface);
+               color:var(--ink-soft); border-radius:20px; padding:5px 12px; font-size:.8rem;
+               cursor:pointer; font-family:var(--body); }
+  .theme-btn:hover { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Alteria — état du serveur</h1>
+      <div class="sub">Dofus 2.69 · Osatopia 2 · pile Docker en local</div>
+    </div>
+    <button class="theme-btn" id="themeToggle" type="button">Thème clair / sombre</button>
+  </header>
+
+  <div class="source" id="source">Lecture de l'API…</div>
+
+  <section>
+    <h2>D'un coup d'œil</h2>
+    <p class="intro">Trois mesures, calculées par le serveur lui-même. Aucune n'est écrite à la
+    main.</p>
+    <div class="jauges" id="jauges"></div>
+    <div class="note" id="noteCouverture"></div>
+  </section>
+
+  <section>
+    <h2>Les effets de sort</h2>
+    <p class="intro">Chaque effet présent dans les données est confronté au registre des lecteurs
+    du serveur. Un effet sans lecteur ne fait rien en jeu — le sort part, l'animation aussi, et
+    rien ne se passe.</p>
+    <div class="barres" id="barreEffets"></div>
+    <h3 class="sub">Les manquants les plus fréquents</h3>
+    <div class="scroll"><table id="tableEffets"></table></div>
+    <div class="note">
+      <p><strong>« Sans lecteur » ne veut pas dire « bug ».</strong> Une partie de ces effets
+      n'est décrite nulle part dans les données d'Ankama : leur inventer un comportement serait
+      pire que de les laisser. Cette liste est une matière à trier, pas une liste de tâches.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Les 19 classes jouables</h2>
+    <p class="intro">Un sort n'est compté complet que si <em>tous</em> les effets de <em>tous</em>
+    ses niveaux ont un lecteur. Volontairement sévère : un sort dont un seul effet manque se
+    comporte mal en jeu.</p>
+    <div class="barres" id="barreClasses"></div>
+  </section>
+
+  <section>
+    <h2>Le monde</h2>
+    <p class="intro">Ce que le serveur a réellement chargé en mémoire.</p>
+    <div class="grid" id="monde"></div>
+
+    <h3 class="sub">Le peuplement</h3>
+    <p class="intro">Un monde peut être entièrement chargé et rester vide. Ce sont les PNJ
+    <em>posés sur une carte</em> et les monstres <em>déclarés dans une sous-zone</em> qui font
+    qu'un joueur trouve quelque chose en avançant.</p>
+    <div class="barres" id="peuplement"></div>
+    <div class="note" id="notePnj"></div>
+  </section>
+
+  <section>
+    <h2>Les services</h2>
+    <div id="conteneurs"></div>
+    <h3 class="sub">Ports</h3>
+    <div id="ports"></div>
+  </section>
+
+  <section>
+    <h2>Actions non gérées</h2>
+    <p class="intro">Relevées par <code>OneAirUnhandledLogger</code> pendant que le serveur
+    tournait en production chez Gueks, du 1<sup>er</sup> au 11 août 2026. De vraies parties.</p>
+    <div class="barres" id="categories"></div>
+    <div class="note">
+      <p><strong>Ce journal raconte l'historique, pas le présent.</strong> Onze jours pendant
+      lesquels Gueks a corrigé des choses — une entrée ancienne peut désigner un bug déjà réglé.
+      Relire le code actuel avant d'ouvrir une fiche.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+/* INSTANTANE-DEBUT */
+const INSTANTANE = {"date":"2026-08-13 19:17","ports":[{"ouvert":true,"port":15555},{"ouvert":true,"port":15556},{"ouvert":true,"port":3307},{"ouvert":true,"port":80}],"api":{"monde":{"cartes":12111,"sousZones":460,"monstres":5134,"pnj":5923,"objets":19188,"objetsAvecHandlerDUsage":16,"sorts":19471,"niveauxDeSort":40954,"effetsDObjetAvecHandler":95,"pnjPoses":3441,"cartesAvecPnj":2453,"donjons":124,"spawnsDeMonstres":2656,"sousZonesPeuplees":365},"resume":{"niveauxDeSortAnalyses":40954,"effetsRencontresEnJeu":370,"effetsAvecHandler":327,"effetsManquants":43,"couverturePourcent":88.4,"sortsImpactes":268,"manquantsLesPlusFrequents":[{"id":788,"nom":"Effect_Punishment","occurrences":109},{"id":9,"nom":"Effect_DodgeDamages","occurrences":85},{"id":2872,"nom":"Effect_HealthThreshold","occurrences":55},{"id":672,"nom":"Effect_Punishment_Damage","occurrences":54},{"id":290,"nom":"Effect_IncreaseMaxNumberOfCastPerTurn","occurrences":50},{"id":2028,"nom":"Effect_TransmitCharacteristic","occurrences":43},{"id":106,"nom":"Effect_ReflectSpell","occurrences":36},{"id":1097,"nom":"Effect_Illusions","occurrences":34},{"id":283,"nom":"Effect_IncreaseDamageOfTheSpell","occurrences":26},{"id":183,"nom":"Effect_AddMagicDamageReduction","occurrences":25},{"id":184,"nom":"Effect_AddPhysicalDamageReduction","occurrences":25},{"id":287,"nom":"Effect_AddCriticalForSpell","occurrences":24},{"id":671,"nom":"Effect_DamagePercentNeutral_671","occurrences":20},{"id":2876,"nom":"Effect_ValidateChallenge","occurrences":18},{"id":798,"nom":"Effect_BoostVisibleTargetOnCellOn","occurrences":16},{"id":147,"nom":"Effect_ReviveAlly","occurrences":12},{"id":267,"nom":"Effect_StealVitality","occurrences":11},{"id":284,"nom":"Effect_AddHealBonusOnSpell","occurrences":11},{"id":2883,"nom":"Effect_SetTurnWaitingTime","occurrences":11},{"id":1034,"nom":"Effect_ReviveAlly_1034","occurrences":10}]},"classes":{"totalSorts":418,"totalComplets":416,"pourcent":99.5,"classes":[{"nom":"Féca","total":22,"complets":21,"pourcent":95.5,"incomplets":[{"id":12997,"effetsManquants":[{"id":1166,"nom":"Effect_IncreaseGlyphDamages"}]}]},{"nom":"Osamodas","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Enutrof","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Sram","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Xélor","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Ecaflip","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Eniripsa","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Iop","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Crâ","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Sadida","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Sacrieur","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Pandawa","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Roublard","total":22,"complets":21,"pourcent":95.5,"incomplets":[{"id":13431,"effetsManquants":[{"id":1097,"nom":"Effect_Illusions"}]}]},{"nom":"Zobal","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Steamer","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Eliotrope","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Huppermage","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Ouginak","total":22,"complets":22,"pourcent":100,"incomplets":[]},{"nom":"Forgelance","total":22,"complets":22,"pourcent":100,"incomplets":[]}]}},"categories":{"net_error":6,"item_use":47,"interactive_err":3,"net_message":57,"item_effect":6,"npc_action":14,"spell_effect":10},"compte":{"comptes":4,"pnj":5923,"alterations":194,"nonGeres":143,"souszones":460,"quetes":1937,"cartes":12111,"alteresDeck":32,"alteresTemplates":301,"alteresZones":1494,"personnages":11,"alteresEvolutions":30,"sorts":19471,"objets":18455,"recettes":4517,"alteresPossedes":60,"monstres":5134},"conteneurs":[{"nom":"giny-world","actif":true,"etat":"Up 36 minutes"},{"nom":"giny-auth","actif":true,"etat":"Up 36 minutes"},{"nom":"giny-backup","actif":true,"etat":"Up 2 hours"},{"nom":"giny-dbgate","actif":true,"etat":"Up 2 hours"},{"nom":"giny-web","actif":true,"etat":"Up 2 hours"},{"nom":"giny-mysql","actif":true,"etat":"Up 2 hours (healthy)"}]};
+/* INSTANTANE-FIN */
+
+(function () {
+  var API = 'http://127.0.0.1:19000/OneAirAudit/';
+  var root = document.documentElement, btn = document.getElementById('themeToggle');
+  if (btn) btn.addEventListener('click', function () {
+    var a = root.getAttribute('data-theme');
+    if (!a) a = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.setAttribute('data-theme', a === 'dark' ? 'light' : 'dark');
+  });
+
+  function n(x) {
+    return (x === undefined || x === null) ? '—' : Number(x).toLocaleString('fr-FR');
+  }
+  function teinte(p) {
+    if (p >= 90) return 'var(--ok)';
+    if (p >= 60) return 'var(--partiel)';
+    return 'var(--ko)';
+  }
+  function anneau(pourcent, couleur) {
+    var r = 30, c = 2 * Math.PI * r;
+    var rempli = Math.max(0, Math.min(100, pourcent)) / 100 * c;
+    return '<svg width="76" height="76" viewBox="0 0 76 76" role="img" aria-hidden="true">' +
+      '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="8"/>' +
+      '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="' + couleur + '" stroke-width="8"' +
+      ' stroke-linecap="round" stroke-dasharray="' + rempli.toFixed(1) + ' ' +
+      (c - rempli).toFixed(1) + '" transform="rotate(-90 38 38)"/></svg>';
+  }
+  function jauge(pourcent, nom, detail) {
+    var p = Math.round(pourcent * 10) / 10;
+    return '<div class="jauge"><div class="val">' + anneau(p, teinte(p)) +
+      '<div class="txt">' + p + '&nbsp;%</div></div>' +
+      '<div class="nom">' + nom + '</div><div class="det">' + detail + '</div></div>';
+  }
+  function barre(etiquette, segments, chiffre) {
+    var total = segments.reduce(function (s, x) { return s + x[0]; }, 0) || 1;
+    var parts = segments.map(function (s) {
+      return '<div class="seg ' + s[1] + '" style="width:' + (s[0] / total * 100).toFixed(2) + '%"></div>';
+    }).join('');
+    return '<div class="ligne"><div class="etiq">' + etiquette + '</div>' +
+      '<div class="piste">' + parts + '</div>' +
+      '<div class="chiffre">' + chiffre + '</div></div>';
+  }
+
+  function dessiner(d, enDirect, quand) {
+    var s = document.getElementById('source');
+    if (enDirect) {
+      s.className = 'source direct';
+      s.innerHTML = '<strong>Mesuré en direct</strong> — le serveur a répondu à l\'instant. ' +
+        'Ces chiffres sont calculés, jamais recopiés.';
+    } else {
+      var age = Math.floor((Date.now() - new Date(quand.replace(' ', 'T')).getTime()) / 86400000);
+      s.className = 'source' + (age >= 1 ? ' fige' : '');
+      s.innerHTML = '<strong>Instantané du ' + quand + '</strong>' +
+        (age >= 1 ? ' — <strong>' + age + ' jour' + (age > 1 ? 's' : '') + '</strong>' : '') +
+        '. Le serveur n\'a pas répondu : démarrer la pile Docker, ou remesurer avec ' +
+        '<code>pwsh alteria\\outils\\rafraichir-etat.ps1</code>.';
+    }
+
+    var r = d.resume || {}, m = d.monde || {}, c = d.classes || {};
+
+    document.getElementById('jauges').innerHTML =
+      jauge(r.couverturePourcent || 0, 'Effets de sort avec lecteur',
+            n(r.effetsAvecHandler) + ' / ' + n(r.effetsRencontresEnJeu)) +
+      jauge(c.pourcent || 0, 'Sorts de classe complets',
+            n(c.totalComplets) + ' / ' + n(c.totalSorts)) +
+      jauge(m.cartes ? 100 : 0, 'Monde chargé', n(m.cartes) + ' cartes');
+
+    document.getElementById('noteCouverture').innerHTML =
+      '<p><strong>' + n(r.sortsImpactes) + ' sorts</strong> portent au moins un effet sans ' +
+      'lecteur, sur ' + n(r.niveauxDeSortAnalyses) + ' niveaux de sort analysés. ' +
+      'Pour comparaison, notre ancien serveur 2.68 atteignait 96,8 % — après des semaines ' +
+      'passées précisément là-dessus.</p>';
+
+    var avec = r.effetsAvecHandler || 0, sans = r.effetsManquants || 0;
+    document.getElementById('barreEffets').innerHTML =
+      barre('Avec lecteur', [[avec, 'ok'], [sans, 'ko']], avec + ' / ' + (avec + sans));
+
+    var manquants = r.manquantsLesPlusFrequents || [];
+    document.getElementById('tableEffets').innerHTML =
+      '<thead><tr><th>Effet</th><th class="num">id</th><th class="num">occurrences</th></tr></thead><tbody>' +
+      (manquants.length
+        ? manquants.map(function (e) {
+            return '<tr><td>' + e.nom + '</td><td class="num">' + e.id +
+                   '</td><td class="num">' + n(e.occurrences) + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="3">aucun</td></tr>') + '</tbody>';
+
+    var classes = (c.classes || []).slice().sort(function (a, b) { return a.pourcent - b.pourcent; });
+    document.getElementById('barreClasses').innerHTML = classes.map(function (cl) {
+      return barre(cl.nom, [[cl.complets, 'ok'], [cl.total - cl.complets, 'ko']],
+                   cl.complets + ' / ' + cl.total);
+    }).join('') || '<div class="etiq">aucune donnée</div>';
+
+    document.getElementById('monde').innerHTML = [
+      ['cartes', 'cartes'], ['sousZones', 'sous-zones'], ['monstres', 'monstres'],
+      ['pnj', 'PNJ'], ['objets', 'objets'], ['sorts', 'sorts'],
+      ['niveauxDeSort', 'niveaux de sort'], ['effetsDObjetAvecHandler', 'effets d’objet lus'],
+      ['donjons', 'donjons'], ['spawnsDeMonstres', 'spawns de monstres'],
+    ].map(function (p) {
+      var v = m[p[0]];
+      // -1 = mesure indisponible, pas zéro. On le dit plutôt que de l'afficher.
+      return '<div class="chip"><b>' + (v === -1 ? 'n.d.' : n(v)) + '</b><span>' + p[1] + '</span></div>';
+    }).join('');
+
+    /*  Le peuplement.
+     *
+     *  ⚠️ CES CHIFFRES N'ONT PAS DE CIBLE, ET LES AFFICHER EN RATIO MENTAIT.
+     *
+     *  Version précédente : trois barres de progression « 3 441 / 5 923 »,
+     *  « 2 453 / 12 111 », « 365 / 460 ». Un ratio suggère un objectif — or
+     *  aucun de ces dénominateurs n'en est un :
+     *
+     *    · 5 923 est le nombre de MODÈLES de PNJ connus du client, pas une
+     *      liste à remplir. Un modèle peut être posé zéro, une ou trente fois,
+     *      et beaucoup ne servent à rien en 2.69 ;
+     *    · la plupart des 12 111 cartes n'ont AUCUN PNJ par conception —
+     *      donjons, plaines, intérieurs vides ;
+     *    · villes et intérieurs n'ont aucun combat, donc aucun monstre.
+     *
+     *  Nykaro a lu ces barres comme un reste à faire. C'est ma page qui l'a
+     *  induit en erreur, pas le serveur qui est incomplet. On affiche donc des
+     *  VALEURS, avec le seul point de comparaison qui ait un sens : notre 2.68,
+     *  qu'on a fini.
+     */
+    var pnjPoses = m.pnjPoses || 0;
+    var peupl = m.sousZonesPeuplees || 0, sz = m.sousZones || 0;
+    var mapsPnj = m.cartesAvecPnj || 0, maps = m.cartes || 0;
+
+    // Notre 2.68 terminé, comme étalon.
+    var REF_PNJ = 3404, REF_MAPS_PNJ = 2432, REF_SZ = 366;
+
+    function compare(titre, valeur, ref, unite) {
+      var ecart = valeur - ref;
+      var teinte = ecart >= 0 ? 'ok' : 'ko';
+      return barre(titre, [[Math.min(valeur, ref), 'ok'],
+                           [Math.max(0, ecart), 'ok'],
+                           [Math.max(0, -ecart), 'ko']],
+                   n(valeur) + ' ' + unite);
+    }
+
+    document.getElementById('peuplement').innerHTML =
+      compare('PNJ posés', pnjPoses, REF_PNJ, 'posés') +
+      compare('Cartes portant un PNJ', mapsPnj, REF_MAPS_PNJ, 'cartes') +
+      compare('Sous-zones avec des monstres', peupl, REF_SZ, 'sous-zones');
+
+    document.getElementById('notePnj').innerHTML =
+      '<p><strong>' + n(pnjPoses) + ' PNJ posés, contre ' + n(REF_PNJ) +
+      ' sur notre 2.68 terminé.</strong> Le monde est peuplé : ce chantier est fait. ' +
+      'Il l\'était si peu au départ — 283 PNJ — que la barre de progression d\'origine ' +
+      'avait un sens ; elle n\'en a plus.</p>' +
+      '<p><strong>Ces trois nombres n\'ont pas de cible.</strong> Il n\'existe pas de « toutes ' +
+      'les cartes doivent avoir un PNJ » : donjons et plaines n\'en ont aucun par conception, ' +
+      'et villes et intérieurs n\'ont aucun combat. Les ' + n(sz - peupl) + ' sous-zones sans ' +
+      'monstre ne sont donc pas un reste à faire — sur le 2.68 terminé, ' + n(460 - REF_SZ) +
+      ' étaient dans le même cas.</p>';
+
+    var inst = INSTANTANE || {};
+    document.getElementById('conteneurs').innerHTML = (inst.conteneurs || []).map(function (x) {
+      return '<div class="etat"><span class="pastille ' + (x.actif ? 'on' : 'off') + '"></span>' +
+        '<span class="nom">' + x.nom + '</span><span class="detail">' + x.etat + '</span></div>';
+    }).join('') || '<div class="etat"><span class="detail">non mesuré</span></div>';
+
+    var role = { 15555: 'authentification', 15556: 'monde', 3307: 'MySQL', 80: 'site et panel admin' };
+    document.getElementById('ports').innerHTML = (inst.ports || []).map(function (p) {
+      return '<div class="etat"><span class="pastille ' + (p.ouvert ? 'on' : 'off') + '"></span>' +
+        '<span class="nom">' + p.port + '</span><span class="detail">' + (role[p.port] || '') +
+        (p.ouvert ? '' : ' — fermé') + '</span></div>';
+    }).join('') || '<div class="etat"><span class="detail">non mesuré</span></div>';
+
+    var cats = Object.keys(inst.categories || {}).map(function (k) { return [k, inst.categories[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; });
+    var max = cats.length ? cats[0][1] : 1;
+    document.getElementById('categories').innerHTML = cats.map(function (x) {
+      return barre(x[0], [[x[1], 'neutre'], [max - x[1], '']], x[1]);
+    }).join('') || '<div class="etiq">non mesuré</div>';
+  }
+
+  // Lecture en direct d'abord ; l'instantané n'est qu'un filet.
+  Promise.all(['resume', 'monde', 'classes'].map(function (r) {
+    return fetch(API + r, { cache: 'no-store' }).then(function (x) {
+      if (!x.ok) throw new Error(r + ' ' + x.status);
+      return x.json();
+    });
+  })).then(function (v) {
+    dessiner({ resume: v[0], monde: v[1], classes: v[2] }, true, null);
+  }).catch(function () {
+    var i = INSTANTANE;
+    if (!i || !i.api) {
+      var s = document.getElementById('source');
+      s.className = 'source fige';
+      s.innerHTML = '<strong>Aucune donnée.</strong> Le serveur ne répond pas et aucun ' +
+        'instantané n\'a été pris. Démarrer la pile, puis ' +
+        '<code>pwsh alteria\\outils\\rafraichir-etat.ps1</code>.';
+      return;
+    }
+    dessiner(i.api, false, i.date);
+  });
+})();
+</script>

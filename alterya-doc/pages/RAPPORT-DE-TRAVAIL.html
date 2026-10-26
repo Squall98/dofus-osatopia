@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport de travail — Altérya</title>
+<style>
+  :root{
+    --ground:#F4F2ED; --surface:#FFFDF8; --sunken:#EAE6DC; --line:#DCD6C8;
+    --ink:#1E1C17; --ink-2:#565144; --ink-3:#8B8474;
+    --accent:#6B4E9E; --accent-bg:#EAE3F5;
+    --ok:#2F7D52; --ok-bg:#DDEDE1;
+    --warn:#96690F; --warn-bg:#F5E9CE;
+    --bad:#A33B33; --bad-bg:#F4DCD8;
+    --display:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --body:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    --radius:4px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#16151A; --surface:#1E1D23; --sunken:#282730; --line:#37353F;
+      --ink:#EBE7DE; --ink-2:#ACA598; --ink-3:#7D7669;
+      --accent:#B79BE8; --accent-bg:#2A2340;
+      --ok:#6FBF8D; --ok-bg:#1B2E22;
+      --warn:#D8A648; --warn-bg:#31280F;
+      --bad:#DE8078; --bad-bg:#341D1A;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#16151A; --surface:#1E1D23; --sunken:#282730; --line:#37353F;
+    --ink:#EBE7DE; --ink-2:#ACA598; --ink-3:#7D7669;
+    --accent:#B79BE8; --accent-bg:#2A2340;
+    --ok:#6FBF8D; --ok-bg:#1B2E22;
+    --warn:#D8A648; --warn-bg:#31280F;
+    --bad:#DE8078; --bad-bg:#341D1A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+       font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:62rem;margin:0 auto;padding:clamp(1.5rem,4vw,3rem) 16px 6rem}
+  header.top{border-bottom:2px solid var(--line);padding-bottom:1.4rem;margin-bottom:1.6rem}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;
+           text-transform:uppercase;color:var(--ink-3)}
+  h1{font-family:var(--display);font-size:clamp(1.9rem,5vw,2.9rem);margin:.3rem 0 .4rem;
+     line-height:1.12;font-weight:600}
+  .sub{color:var(--ink-2);max-width:48rem}
+  .themebtn{position:absolute;top:1rem;right:1rem;background:var(--surface);
+     border:1px solid var(--line);border-radius:var(--radius);color:var(--ink-2);
+     font-size:.78rem;padding:.35rem .7rem;cursor:pointer;font-family:var(--mono)}
+  nav.tabs{display:flex;flex-wrap:wrap;gap:.3rem;margin:1.4rem 0 2rem;
+     border-bottom:1px solid var(--line);padding-bottom:.4rem}
+  nav.tabs button{background:none;border:0;border-radius:var(--radius);color:var(--ink-2);
+     font-family:var(--body);font-size:.88rem;padding:.45rem .8rem;cursor:pointer}
+  nav.tabs button:hover{background:var(--sunken);color:var(--ink)}
+  nav.tabs button[aria-selected="true"]{background:var(--accent-bg);color:var(--accent);font-weight:600}
+  section.tab{display:none}
+  section.tab.on{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  h2{font-family:var(--display);font-size:1.5rem;margin:2.2rem 0 .7rem;font-weight:600}
+  h2:first-child{margin-top:0}
+  h3{font-size:1.02rem;margin:1.6rem 0 .5rem;font-weight:650}
+  p{margin:.6rem 0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin:1.4rem 0}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+       padding:.85rem .9rem}
+  .kpi b{display:block;font-family:var(--display);font-size:1.75rem;line-height:1.1;color:var(--accent)}
+  .kpi span{display:block;font-size:.78rem;color:var(--ink-2);margin-top:.25rem}
+  table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.9rem;
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        overflow:hidden}
+  th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--sunken);font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;
+     color:var(--ink-2);font-weight:650}
+  tr:last-child td{border-bottom:0}
+  td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+  .tw{overflow-x:auto}
+  code{font-family:var(--mono);font-size:.86em;background:var(--sunken);
+       padding:.08em .35em;border-radius:3px}
+  .pill{display:inline-block;font-size:.72rem;padding:.1rem .45rem;border-radius:99px;
+        font-weight:600;white-space:nowrap}
+  .p-ok{background:var(--ok-bg);color:var(--ok)}
+  .p-warn{background:var(--warn-bg);color:var(--warn)}
+  .p-bad{background:var(--bad-bg);color:var(--bad)}
+  .p-acc{background:var(--accent-bg);color:var(--accent)}
+  .note{background:var(--surface);border-left:3px solid var(--accent);
+        border-radius:0 var(--radius) var(--radius) 0;padding:.8rem 1rem;margin:1.2rem 0;
+        font-size:.92rem;color:var(--ink-2)}
+  .note strong{color:var(--ink)}
+  .warnbox{border-left-color:var(--warn);background:var(--warn-bg)}
+  ul{padding-left:1.15rem;margin:.6rem 0}
+  li{margin:.3rem 0}
+  .src{font-family:var(--mono);font-size:.76rem;color:var(--ink-3)}
+  footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--line);
+         font-size:.82rem;color:var(--ink-3)}
+  @media print{
+    nav.tabs,.themebtn{display:none}
+    section.tab{display:block!important;page-break-before:always}
+    section.tab:first-of-type{page-break-before:avoid}
+    body{background:#fff;color:#000;font-size:11pt}
+  }
+</style>
+</head>
+<body>
+<button class="themebtn" id="tb">clair / sombre</button>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Serveur privé Dofus · Osatopia · rapport d'activité</div>
+  <h1>Ce qui a été fait sur Altérya</h1>
+  <p class="sub">Du 3 août au 20 septembre 2026 — sept semaines. Deux serveurs successifs,
+  de l'installation d'un émulateur brut à un serveur ouvert au public avec sa bêta,
+  son suivi de bugs et ses outils de production.</p>
+  <p class="src">Rapport bâti à partir des traces du dépôt : fiches de bug, lots de
+  déploiement, journaux datés, base du board bêta. Chaque chiffre renvoie au fichier
+  qui le porte.</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="t1">Vue d'ensemble</button>
+  <button role="tab" aria-selected="false" data-t="t2">Les deux chantiers</button>
+  <button role="tab" aria-selected="false" data-t="t3">Débogage</button>
+  <button role="tab" aria-selected="false" data-t="t4">Bêta &amp; joueurs</button>
+  <button role="tab" aria-selected="false" data-t="t5">Outils construits</button>
+  <button role="tab" aria-selected="false" data-t="t6">Recherche &amp; données</button>
+  <button role="tab" aria-selected="false" data-t="t7">Méthode</button>
+  <button role="tab" aria-selected="false" data-t="t8">Où en est le projet</button>
+</nav>
+
+<!-- ============ 1 ============ -->
+<section class="tab on" id="t1">
+  <h2>En un coup d'œil</h2>
+
+  <div class="kpis">
+    <div class="kpi"><b>141</b><span>fiches de bug écrites, avec preuve<br>85 DOF + 56 ALT</span></div>
+    <div class="kpi"><b>220</b><span>tickets de bêta-testeurs traités</span></div>
+    <div class="kpi"><b>147</b><span>tickets passés en « Corrigé »</span></div>
+    <div class="kpi"><b>91</b><span>lots de déploiement constitués</span></div>
+    <div class="kpi"><b>3 074</b><span>PNJ replacés au bon endroit</span></div>
+    <div class="kpi"><b>8</b><span>recettes de débogage rédigées</span></div>
+    <div class="kpi"><b>31</b><span>fiches de module du code serveur</span></div>
+    <div class="kpi"><b>220</b><span>commandes d'administration documentées</span></div>
+  </div>
+
+  <h2>Le trajet, en sept étapes</h2>
+  <div class="tw"><table>
+    <tr><th>Quand</th><th>Étape</th><th>Résultat</th></tr>
+    <tr><td class="num">3–5 août</td><td>Reconnaissance</td>
+        <td>Lecture de l'émulateur Giny / OneAir, cahier des charges écrit, périmètre posé :
+        « on reprend un serveur 2.68, on le comprend, on le finit ».</td></tr>
+    <tr><td class="num">6 août</td><td>Installation native</td>
+        <td>Serveur monté sans Docker sur Windows, 4 services en ligne, client Windows
+        reconstruit (4,66 Go).</td></tr>
+    <tr><td class="num">6–11 août</td><td>Campagne 2.68</td>
+        <td>Outil d'audit créé, robot de test écrit, 85 fiches de bug, couverture des effets
+        passée de 84 % à 100 % du mesurable.</td></tr>
+    <tr><td class="num">12–16 août</td><td>Bascule sur le 2.69</td>
+        <td>Rapatriement du serveur Osatopia 2 de Gueks, remontage en local, découverte de la
+        mécanique réelle du jeu (le joueur ne tape pas).</td></tr>
+    <tr><td class="num">17 août – 5 sept</td><td>Production</td>
+        <td>56 fiches ALT, déploiements par lots, outils de mesure, contenu client
+        (sprites, Kromas, vitesse), panel d'administration.</td></tr>
+    <tr><td class="num">28 août – 12 sept</td><td>Bêta publique</td>
+        <td>220 tickets reçus et triés, board de suivi construit, 147 corrections livrées,
+        remise à zéro et ouverture du serveur le 12 septembre.</td></tr>
+    <tr><td class="num">18–20 sept</td><td>Nouveau dispositif</td>
+        <td>Passage au dépôt d'équipe <code>hystoriadev/alterya</code> : plus d'accès direct à
+        la production, tout passe par branche et demande de fusion.</td></tr>
+  </table></div>
+
+  <div class="note">
+    <strong>Ce que ce rapport ne prétend pas.</strong> Il ne dit pas « le jeu est fini ».
+    Il dit ce qui a été mesuré, corrigé, prouvé en jeu et livré, avec la trace de chaque
+    élément. Les points restés ouverts sont listés dans le dernier onglet, pas effacés.
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="tab" id="t2">
+  <h2>Deux serveurs, pas un</h2>
+  <p>Le projet a changé de socle en cours de route. C'est une décision, pas un accident :
+  le 2.68 ne pouvait faire qu'Osatopia&nbsp;1, alors que la saison visée est Osatopia&nbsp;2.</p>
+
+  <h3>Chantier 1 — le serveur 2.68 (3 au 11 août)</h3>
+  <p>Un émulateur récupéré brut, installé, mesuré, réparé. L'audit du 6 août partait de&nbsp;:</p>
+  <div class="tw"><table>
+    <tr><th>Mesure</th><th>Au départ</th><th>À l'arrivée</th></tr>
+    <tr><td>Effets de sort couverts</td><td class="num">84 %</td><td class="num">100 % du spécifiable</td></tr>
+    <tr><td>Sorts rendus inertes</td><td class="num">551</td><td class="num">98 puis 0</td></tr>
+    <tr><td>PNJ placés dans le monde</td><td class="num">250 / 5 878</td><td class="num">3 308 restaurés</td></tr>
+    <tr><td>Monstres qui apparaissent</td><td class="num">1 394 / 4 971</td><td class="num">97,9 %</td></tr>
+    <tr><td>Campagne du robot</td><td class="num">—</td><td class="num">38 / 38, 0 échec</td></tr>
+    <tr><td>Fiches de bug</td><td class="num">0</td><td class="num">85</td></tr>
+  </table></div>
+  <p class="src">Sources : <code>archive-NE-PAS-USE/ancien-2.68/suivi/AUDIT-CONTENU.md</code>,
+  <code>suivi/BUGS.md</code>, <code>TABLEAU-DE-BORD.html</code>, 10 rapports d'étape datés.</p>
+
+  <p>Trois pages de référence ont été produites pour ce socle : un tableau de bord de 232 Ko
+  à neuf onglets, une page d'état branchée en direct sur l'API d'audit du serveur, et une
+  page recensant ce qu'Ankama n'a jamais publié — 118 boîtes-cadeaux sans contenu,
+  14 effets de sort impossibles à écrire, 101 monstres qu'aucune sous-zone ne déclare,
+  chacun avec la raison.</p>
+
+  <h3>Chantier 2 — Altérya, le serveur 2.69 (depuis le 12 août)</h3>
+  <p>Rapatriement du serveur de Gueks, remontage en réplique locale sous Docker
+  (ports 15555 / 15556 / 3307), client de test dédié, puis travail de fond sur la couche
+  Osatopia&nbsp;2 : Altérés, Kromas, Osatons, croquettes, Tempotons, mobédex.</p>
+
+  <div class="note">
+    <strong>La découverte qui a tout recadré (16 août).</strong> Sur Osatopia, le joueur ne
+    fait pas de dégâts&nbsp;: sur 105 sorts de classe et 19 classes, un seul inflige des dégâts
+    directs. Ce sont les Altérés qui frappent — un jeu de dresseur. Deux heures de recherche
+    d'une « régression du serveur » ont été perdues avant de comprendre que la question était
+    fausse. Cette découverte est devenue une règle d'or du projet, et elle explique la moitié
+    des fausses pistes évitées depuis.
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="tab" id="t3">
+  <h2>Le travail de débogage</h2>
+
+  <p><strong>141 fiches de bug</strong> ont été écrites, chacune avec son domaine, sa sévérité,
+  sa source, son diagnostic appuyé sur une ligne de code ou une ligne de base, et sa preuve.
+  85 sur le 2.68 (<code>DOF-000</code> → <code>DOF-079</code>), 56 sur Altérya
+  (<code>ALT-001</code> → <code>ALT-056</code>).</p>
+
+  <h3>Ce que ces fiches ont trouvé — échantillon représentatif</h3>
+  <div class="tw"><table>
+    <tr><th>Fiche</th><th>Le problème</th><th>La portée</th></tr>
+    <tr><td><code>ALT-008</code></td><td>183 désérialiseurs du protocole remplissaient un
+        tableau jamais alloué</td><td>Plantage provoquable à distance</td></tr>
+    <tr><td><code>ALT-038</code></td><td>L'authentification locale renvoyait les clients de test
+        sur la <em>production</em></td><td>Risque de pollution des données réelles</td></tr>
+    <tr><td><code>ALT-024</code></td><td>33 effets de sort n'agissaient pas alors que leur
+        mécanisme était écrit</td><td>Combat</td></tr>
+    <tr><td><code>ALT-032</code></td><td>L'import perdait six contraintes de lancer sur
+        <em>tous</em> les sorts d'Osatopia 2</td><td>Tout le combat</td></tr>
+    <tr><td><code>ALT-030</code></td><td>Tous les sorts importés avaient perdu leur plafond
+        d'empilement</td><td>Équilibrage général</td></tr>
+    <tr><td><code>ALT-045</code></td><td>3 074 PNJ posés au centre de leur carte au lieu de leur
+        vraie case</td><td>Monde entier</td></tr>
+    <tr><td><code>ALT-043</code></td><td>L'ultime de l'Osamodas était injouable</td>
+        <td>Une classe sur dix-neuf</td></tr>
+    <tr><td><code>ALT-044</code></td><td>Les monstres ignoraient les Altérés et fonçaient sur
+        le dresseur</td><td>Cœur de la mécanique du jeu</td></tr>
+    <tr><td><code>ALT-046</code></td><td>Le trousseau de clefs n'existait pas</td>
+        <td>Construit de zéro, prouvé, déployé</td></tr>
+    <tr><td><code>ALT-056</code></td><td>L'autopilotage : 24 % des trajets du client étaient
+        injouables</td><td>Confort de tous les joueurs</td></tr>
+    <tr><td><code>ALT-047</code></td><td>Relevé de 90 actions non gérées, dépouillées et
+        corrigées en un jour</td><td>Journal de production</td></tr>
+  </table></div>
+
+  <h3>Les fiches qui disent « je me suis trompé »</h3>
+  <p>Une partie du registre documente des <em>erreurs de mesure</em>, pas des bugs du serveur.
+  C'est volontaire et c'est ce qui donne sa valeur au reste&nbsp;:</p>
+  <ul>
+    <li><code>ALT-027</code> — « aucun joueur ne peut infliger de dégâts » : c'est la mécanique du jeu.</li>
+    <li><code>ALT-014</code> — fiche annulée, le serveur avait raison.</li>
+    <li><code>ALT-025</code> — quatre instruments de mesure accusaient le serveur de leurs propres défauts.</li>
+    <li><code>ALT-028</code> — un contrôle qui mesurait sa chance au tirage de dés.</li>
+    <li><code>ALT-026</code> — le robot prenait les refus des monstres pour les siens.</li>
+  </ul>
+  <p>Sur le 2.68, le même exercice avait donné une liste de neuf familles de « ce qui trompe »,
+  avec la fiche correspondante pour chacune. La conclusion, retenue comme règle&nbsp;:
+  <strong>un instrument de mesure neuf a plus de chances d'être faux que le serveur qu'il mesure.</strong></p>
+
+  <h3>Livraison</h3>
+  <div class="tw"><table>
+    <tr><th>Élément</th><th>Compte</th></tr>
+    <tr><td>Lots de déploiement constitués</td><td class="num">91</td></tr>
+    <tr><td>Dont munis d'un script de greffe contrôlé</td><td class="num">66</td></tr>
+    <tr><td>Journaux datés de production</td><td class="num">11 fichiers</td></tr>
+  </table></div>
+  <p>Chaque lot suit le même découpage&nbsp;: <code>--controle</code> (on vérifie), puis
+  <code>--appliquer</code> (on greffe et on compile, rien n'est actif), puis
+  <code>--recharger</code> — lancé seulement sur ordre explicite, après annonce aux joueurs et
+  sauvegarde de la base. Un rechargement coupe le serveur 4 à 5 minutes.</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="tab" id="t4">
+  <h2>La bêta et les joueurs</h2>
+
+  <div class="kpis">
+    <div class="kpi"><b>220</b><span>tickets de bug reçus</span></div>
+    <div class="kpi"><b>173</b><span>fermés</span></div>
+    <div class="kpi"><b>147</b><span>tagués « Corrigé »</span></div>
+    <div class="kpi"><b>32</b><span>suggestions reçues</span></div>
+  </div>
+
+  <h3>Qui a rapporté quoi</h3>
+  <div class="tw"><table>
+    <tr><th>Testeur</th><th>Tickets</th></tr>
+    <tr><td>mcnito-Marlon</td><td class="num">123</td></tr>
+    <tr><td>Nykaro Admin (reprises du staff)</td><td class="num">19</td></tr>
+    <tr><td>stimilord</td><td class="num">14</td></tr>
+    <tr><td>Lox</td><td class="num">12</td></tr>
+    <tr><td>zeekerzi</td><td class="num">11</td></tr>
+    <tr><td>SSlsaphir47x</td><td class="num">11</td></tr>
+    <tr><td>Don Goro</td><td class="num">9</td></tr>
+    <tr><td>Autres (RICK, Rhecks, VidaLoca, Apark, Satirique…)</td><td class="num">21</td></tr>
+  </table></div>
+
+  <h3>Répartition du traitement</h3>
+  <div class="tw"><table>
+    <tr><th>Tag</th><th>Compte</th><th>Sens</th></tr>
+    <tr><td><span class="pill p-ok">Corrigé</span></td><td class="num">147</td>
+        <td>Correction livrée</td></tr>
+    <tr><td><span class="pill p-acc">Nykaro</span></td><td class="num">128</td>
+        <td>Traité de notre côté</td></tr>
+    <tr><td><span class="pill p-acc">Gueks</span></td><td class="num">38</td>
+        <td>Renvoyé à l'autre développeur</td></tr>
+    <tr><td><span class="pill p-warn">Sans tag</span></td><td class="num">51</td>
+        <td>Arriéré réel, à trier</td></tr>
+    <tr><td><span class="pill p-warn">À tester</span></td><td class="num">9</td>
+        <td>Corrigé, en attente de revérification en jeu</td></tr>
+    <tr><td><span class="pill p-bad">Pas un bug</span></td><td class="num">9</td>
+        <td>Comportement voulu, fermé avec explication</td></tr>
+  </table></div>
+  <p class="src">Source : base du board bêta, <code>cache.json</code> + <code>fiches.json</code>,
+  relevé du 20 septembre 2026.</p>
+
+  <h3>L'ouverture du serveur — 12 septembre 2026</h3>
+  <p>Sortie de bêta menée de bout en bout, 0 joueur en ligne, avec sauvegarde à chaque
+  étape&nbsp;:</p>
+  <ul>
+    <li>Onglet « Ouverture » du panel d'administration livré (téléchargement, connexions,
+    plafond de joueurs, connexions simultanées — tous modifiables sans redémarrage).</li>
+    <li>Téléchargement du launcher ouvert et vérifié (79 Mo, page contrôlée dans un navigateur).</li>
+    <li>Outils de bêta coupés, lien privé retiré, PNJ de bêta retiré.</li>
+    <li>Table des pseudos réservés créée, avec son onglet.</li>
+    <li>Remise à zéro : 42 personnages, 12 952 objets, 4 771 Altérés, 3 000 objets de banque,
+    8 ventes, 23 comptes de liste blanche et 1 guilde supprimés. 205 comptes et les
+    12 personnages du staff conservés.</li>
+    <li>Rechargement du World à 0 h, 0 exception au démarrage.</li>
+  </ul>
+  <p>Une réserve a été consignée honnêtement dans le journal&nbsp;: 11 lignes de banque de plus
+  que prévu sont parties, récupérables dans la sauvegarde. Trois vérifications exigeant deux
+  comptes simultanés ont été signalées comme <em>non prouvées</em> plutôt qu'annoncées faites.</p>
+
+  <h3>Communication</h3>
+  <p>Annonces de reboot, messages de retour de serveur, clôtures de tickets, sondage sur le mode
+  spectateur, textes d'ouverture. Règles tenues&nbsp;: on écrit « on », jamais « je »&nbsp;;
+  on annonce ce que la mise à jour apporte, pas « maintenance »&nbsp;; on ne liste jamais
+  publiquement ce qui manque.</p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="tab" id="t5">
+  <h2>Les outils construits</h2>
+  <p>Ce n'est pas du code de jeu, mais c'est ce qui a rendu le reste possible : sans instrument,
+  regarder quelqu'un jouer ne permet de mesurer aucun effet.</p>
+
+  <h3>Mesure et preuve</h3>
+  <div class="tw"><table>
+    <tr><th>Outil</th><th>À quoi il sert</th></tr>
+    <tr><td><strong>API d'audit</strong> <code>/OneAirAudit/</code></td>
+        <td>Les chiffres mesurés par le serveur lui-même : couverture des effets, lecture d'un
+        sort tel que le serveur le voit (grades, zones, cibles, contraintes), porteurs d'un effet.
+        C'est elle qui tranche au lieu de deviner.</td></tr>
+    <tr><td><strong>Journal des dégâts</strong></td>
+        <td>Une ligne par coup porté : tour, sort, critique, source, cible, PV réellement perdus.
+        Rend mesurable une partie jouée à la main.</td></tr>
+    <tr><td><strong>Robot de test</strong></td>
+        <td>Client sans interface qui entre en jeu seul et déroule une campagne de contrôles.
+        A trouvé 5 bugs serveur dès sa première sortie.</td></tr>
+    <tr><td><strong>Journal des actions non gérées</strong></td>
+        <td>Table <code>unhandled_log</code> : chaque action que le serveur ne sait pas exécuter,
+        en 11 catégories, avec panneau de dépouillement.</td></tr>
+    <tr><td><strong>Sniffeur de connecteurs</strong></td>
+        <td>Relève sur un serveur de référence les entrées, portes, PNJ et objets réels, pour
+        les recréer à l'identique au lieu de les inventer.</td></tr>
+    <tr><td><strong>Cartographe</strong></td>
+        <td>Lecture et contrôle des cartes et de leurs connexions.</td></tr>
+  </table></div>
+
+  <h3>Administration et production</h3>
+  <ul>
+    <li><strong>Panel d'administration web</strong> — ouverture du serveur, liste blanche,
+    pseudos réservés, actions non gérées, observation des combats, réglages de drop,
+    capture et Kromas, profil MJ.</li>
+    <li><strong>Board bêta</strong> — interface locale qui présente les deux forums Discord
+    en mieux : gravité, filtres cumulables, tags, notes internes, réponses types, doublons,
+    statistiques. C'est l'outil de tri quotidien des 220 tickets.</li>
+    <li><strong>Kanban / hub en ligne</strong> — suivi partagé des chantiers.</li>
+    <li><strong>Atelier de création d'objets</strong> — page locale pour créer équipements,
+    consommables et panoplies sans écrire de SQL à la main.</li>
+    <li><strong>Sauvegarde quotidienne</strong> automatisée, et procédure de restauration.</li>
+    <li><strong>Liste blanche de connexions</strong> et gestion des comptes de test.</li>
+  </ul>
+
+  <h3>Côté client</h3>
+  <ul>
+    <li><strong>Patch du SWF</strong> (ActionScript) et reconstruction du bundle signé —
+    la clé de signature a été récupérée le 21 août, ce qui a rendu le projet autonome
+    sur les mises à jour du client.</li>
+    <li><strong>Vitesse de déplacement ×2</strong> — réglage purement client, redéployé signé.</li>
+    <li><strong>Sprites Kroma</strong> — vrais sprites de combat recolorés à partir des
+    illustrations, pas une teinte appliquée par-dessus. Preuve de concept validée le 22 août.</li>
+    <li><strong>Léviator, Nyx</strong> — intégration de créatures et de leurs planches
+    d'animation, avec l'outil de montage <code>frames-to-swl.py</code>.</li>
+    <li><strong>Format SWL documenté</strong> — anatomie des squelettes Dofus 2 et du Look,
+    ce qui a permis tout le reste du travail sur les créatures.</li>
+  </ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="tab" id="t6">
+  <h2>Recherche, données, base de connaissances</h2>
+  <p>Une grande part du travail n'est ni du code ni un correctif : c'est <em>établir ce que
+  le jeu est censé faire</em>, avant de coder quoi que ce soit.</p>
+
+  <h3>Ce qui a été établi</h3>
+  <ul>
+    <li><strong>Le kit de classe d'Osatopia 2</strong> — balayage des 105 sorts des 19 classes
+    pour établir qu'un seul inflige des dégâts directs. Confirmé en jeu.</li>
+    <li><strong>Les cases réelles des PNJ</strong> — recherche épuisée sur toutes les sources
+    disponibles : Ankama ne livre pas la case. 217 vraies cases retrouvées, le reste placé
+    provisoirement et documenté comme tel, avec la consigne de ne pas relancer la recherche.</li>
+    <li><strong>Les 14 effets de sort impossibles à écrire</strong> — chacun avec la raison
+    précise (paramètres à zéro, contrainte inexistante, unité indéterminée, règle vivant dans
+    un script d'IA absent de l'émulateur). C'est ce qui a permis de dire « je ne sais pas »
+    sans inventer.</li>
+    <li><strong>Les 118 boîtes-cadeaux sans contenu</strong> — et la correction publique d'une
+    première estimation fausse de ~914, qui comptait autre chose.</li>
+    <li><strong>Les mécaniques officielles</strong> — recherche systématique (encyclopédies,
+    serveurs de référence relevés au sniffeur) avant toute règle de jeu non dictée par la donnée.</li>
+  </ul>
+
+  <h3>La base de connaissances</h3>
+  <div class="tw"><table>
+    <tr><th>Élément</th><th>Compte</th><th>Ce que c'est</th></tr>
+    <tr><td>Fiches de module</td><td class="num">31</td>
+        <td>Une par zone du code serveur : à quoi elle sert, où elle est, ses pièges</td></tr>
+    <tr><td>Recettes de débogage</td><td class="num">8</td>
+        <td>Une par famille de bug : symptômes, mécanique, causes habituelles, étapes,
+        preuve à faire, pièges</td></tr>
+    <tr><td>Commandes documentées</td><td class="num">220</td>
+        <td>Toutes les commandes d'administration du serveur</td></tr>
+    <tr><td>Compétences de relève</td><td class="num">14</td>
+        <td>Procédures rejouables à l'identique par n'importe quel intervenant</td></tr>
+    <tr><td>Profils spécialisés</td><td class="num">7</td>
+        <td>Client, base &amp; contenu, design, code C#, infra, test, web</td></tr>
+    <tr><td>Pages de référence</td><td class="num">22</td>
+        <td>Guides, recettes de test, plans, checklists</td></tr>
+  </table></div>
+
+  <p>Le tout est interrogeable : un serveur de recherche sémantique a été monté sur cette base,
+  de sorte qu'une question se pose en français et retourne la recette, la fiche ou le journal
+  concerné — au lieu de relire le code à chaque fois.</p>
+
+  <div class="note">
+    <strong>Pourquoi ça compte.</strong> Les huit recettes existent parce que le même bug
+    revient sous des visages différents. La recette « transition de carte » a servi à des
+    dizaines de tickets de bords de map ; la recette « donjons » a permis de corriger d'un coup
+    des donjons qui n'avaient pas encore été signalés, en cherchant les frères du même bug.
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="tab" id="t7">
+  <h2>La méthode, et pourquoi elle tient</h2>
+  <p>Le projet a une discipline écrite, appliquée du premier jour au dernier. C'est ce qui
+  distingue « beaucoup de travail » de « du travail dont on peut répondre ».</p>
+
+  <h3>Les règles</h3>
+  <div class="tw"><table>
+    <tr><th>Règle</th><th>Ce qu'elle empêche</th></tr>
+    <tr><td><strong>Rien n'est corrigé sans preuve en jeu.</strong> Pas « le serveur a répondu » :
+        l'effet observé.</td>
+        <td>Fermer un ticket qui revient. Un échange n'est pas validé parce que la fenêtre
+        s'ouvre, mais parce que les kamas ont changé de poche.</td></tr>
+    <tr><td><strong>On n'implémente jamais ce que les données ne spécifient pas.</strong>
+        « Je ne sais pas » est acceptable ; une règle inventée ne l'est pas.</td>
+        <td>Un serveur qui diverge silencieusement du jeu officiel.</td></tr>
+    <tr><td><strong>Un instrument neuf ment plus souvent que le serveur.</strong></td>
+        <td>Des journées passées à chercher un bug qui n'existe pas. Une trentaine
+        d'instruments de mesure ont menti sur ce projet — tous documentés.</td></tr>
+    <tr><td><strong>Calculer l'écart attendu avant de conclure.</strong></td>
+        <td>Une matinée perdue le 17 août sur un effet « jamais lu » qui l'était depuis le
+        début : à +2 % par coup, l'effet est dans le bruit des dés avant vingt coups.</td></tr>
+    <tr><td><strong>Un correctif = un symptôme.</strong> Tout ajout hors ticket va dans
+        « Reste ».</td>
+        <td>Des livraisons impossibles à relire et à annuler.</td></tr>
+    <tr><td><strong>Écrire l'état avant de rendre la main.</strong></td>
+        <td>Refaire un travail déjà fait. C'est ce qui permet à un autre intervenant de
+        reprendre sans repartir de zéro.</td></tr>
+  </table></div>
+
+  <h3>Les garde-fous</h3>
+  <ul>
+    <li>Aucun secret dans le dépôt : ni mot de passe, ni clé, ni jeton, ni adresse de serveur,
+    pas même en commentaire.</li>
+    <li>Jamais de <code>DROP</code>, <code>TRUNCATE</code>, <code>DELETE</code>, ni de mise à
+    jour sans condition, sans accord explicite et sans sauvegarde préalable.</li>
+    <li>Sauvegarde systématique avant toute manipulation de masse.</li>
+    <li>Le rechargement du serveur n'est jamais déclenché de soi-même : il coupe le jeu
+    4 à 5 minutes et demande une annonce préalable aux joueurs.</li>
+    <li>La table des comptes contient des mots de passe en clair : jamais rediffusée.</li>
+  </ul>
+
+  <h3>La traçabilité</h3>
+  <p>Chaque chantier laisse quatre traces : une fiche de bug numérotée, un lot de déploiement
+  avec son mode d'emploi, une entrée datée dans le journal du mois, et une ligne dans l'état
+  courant. C'est cette chaîne qui permet, aujourd'hui, de produire ce rapport sans rien
+  reconstituer de mémoire.</p>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="tab" id="t8">
+  <h2>Où en est le projet — 20 septembre 2026</h2>
+
+  <h3>Acquis</h3>
+  <ul>
+    <li>Serveur Altérya 2.69 en ligne, sorti de bêta le 12 septembre, launcher téléchargeable.</li>
+    <li>Réplique locale complète et reproductible, avec son client de test dédié.</li>
+    <li>141 fiches de bug, 91 lots, 11 journaux datés — l'histoire du projet est écrite.</li>
+    <li>Base de connaissances interrogeable et procédures rejouables par un tiers.</li>
+    <li>Autonomie sur le client : clé de signature en main, chaîne de patch maîtrisée.</li>
+  </ul>
+
+  <h3>Le nouveau dispositif (18–19 septembre)</h3>
+  <p>Partenariat avec Anubis. Le jeu tourne sur sa machine&nbsp;; on n'y a plus accès et on n'en
+  veut pas. Tout passe désormais par le dépôt <code>hystoriadev/alterya</code>&nbsp;: branche,
+  demande de fusion, relecture, mise en ligne par le propriétaire du dépôt. Personne ne pousse
+  sur la branche principale.</p>
+  <p>Le dépôt a été copié en local (4 413 fichiers) et complété avec les pièces qu'il ne contient
+  pas et qui n'existaient que sur l'ancienne installation. Un kit de migration est prêt pour
+  transporter sur un PC dédié tout ce qui ne se retélécharge pas.</p>
+
+  <h3>Ce qui reste ouvert — dit franchement</h3>
+  <div class="tw"><table>
+    <tr><th>Sujet</th><th>État</th></tr>
+    <tr><td>51 tickets de bêta sans tag</td>
+        <td><span class="pill p-warn">à trier</span> L'arriéré réel du board.</td></tr>
+    <tr><td>9 tickets « À tester »</td>
+        <td><span class="pill p-warn">à revérifier</span> Corrigés, pas encore revus en jeu.</td></tr>
+    <tr><td>Sorts de classe</td>
+        <td><span class="pill p-warn">non couverts</span> Le correctif des boosts n'a été
+        revérifié que sur une classe sur dix-neuf, faute d'une table de référence des valeurs
+        attendues par rang.</td></tr>
+    <tr><td>Effets branchés mais non prouvés</td>
+        <td><span class="pill p-warn">dette assumée</span> Un effet qui a un lecteur et fait
+        monter l'audit n'est pas pour autant prouvé agissant.</td></tr>
+    <tr><td>Contenu hors périmètre v1 (2.68)</td>
+        <td><span class="pill p-acc">reporté</span> Montures, guildes, alliances, percepteurs,
+        nourriture — implémentables, placés après la v1, chacun étiqueté dans le code.</td></tr>
+    <tr><td>Boîtes-cadeaux sans contenu</td>
+        <td><span class="pill p-bad">décision de design</span> 118 boîtes dont Ankama n'a jamais
+        publié le contenu. Leur donner un butin est un choix de game design, pas un correctif.</td></tr>
+  </table></div>
+
+  <div class="note warnbox">
+    <strong>La phrase à retenir si une seule devait rester.</strong> Le chiffre de complétude
+    atteint sur le premier serveur ne disait qu'une chose&nbsp;: plus rien de ce que les données
+    permettent d'écrire ne manque. Il ne disait pas que le jeu était complet — et le projet a
+    toujours affiché ce que son dénominateur excluait, et pourquoi. C'est cette honnêteté de
+    mesure qui rend les chiffres de ce rapport défendables.
+  </div>
+</section>
+
+<footer>
+  Rapport établi le 20 septembre 2026 à partir des enregistrements du projet :
+  <code>alterya-doc/suivi/BUGS.md</code> · <code>alterya-doc/transfert/</code> ·
+  <code>alterya-doc/journal/</code> · <code>alterya-doc/REPRENDRE.md</code> ·
+  <code>archive-NE-PAS-USE/ancien-2.68/</code> · base du board bêta.
+  Aucun chiffre n'est estimé : chacun est relevé dans l'un de ces fichiers.
+</footer>
+
+</div>
+<script>
+  (function(){
+    var tabs=document.querySelectorAll('nav.tabs button');
+    tabs.forEach(function(b){
+      b.addEventListener('click',function(){
+        tabs.forEach(function(x){x.setAttribute('aria-selected','false')});
+        b.setAttribute('aria-selected','true');
+        document.querySelectorAll('section.tab').forEach(function(s){s.classList.remove('on')});
+        document.getElementById(b.dataset.t).classList.add('on');
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+    });
+    var tb=document.getElementById('tb');
+    tb.addEventListener('click',function(){
+      var cur=document.documentElement.getAttribute('data-theme');
+      var dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var next=cur? (cur==='dark'?'light':'dark') : (dark?'light':'dark');
+      document.documentElement.setAttribute('data-theme',next);
+    });
+  })();
+</script>
+</body>
+</html>
