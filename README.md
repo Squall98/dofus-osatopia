@@ -1,5 +1,8 @@
 # Dofus Osatopia / Altérya — documentation et outils
 
+📖 **Présentation illustrée** : https://nykaro.fr/mes-pages/p/162 (copie privée) (aussi dans `docs/index.html`)
+
+
 Le travail fait autour du serveur privé **Altérya** (Dofus 2.69, saison Osatopia 2), de l'été à l'automne 2026 : documentation du serveur, base de connaissances pour les IA, bot de vote, lanceurs et outils.
 
 Ce dépôt est une **version épurée** (26/10/2026). Il ne contient pas le serveur lui-même, les fichiers du jeu (propriété d'Ankama), les sauvegardes de base de données, ni aucun mot de passe. Les secrets sont remplacés par `XXX` et les adresses des serveurs par `IP-DU-SERVEUR`.
